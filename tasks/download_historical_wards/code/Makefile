@@ -11,5 +11,5 @@ WARD_FILES = \
 all: $(addprefix ../output/,$(WARD_FILES))
 include ../../shared/code/generic.make
 
-$(addprefix ../%/,$(WARD_FILES)): download_historical_wards.R | ../output ../report ../temp
+$(addprefix ../%/,$(WARD_FILES)): download_historical_wards.R | $(OOPR)
 	$(R) $<

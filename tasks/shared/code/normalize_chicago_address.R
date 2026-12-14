@@ -20,11 +20,3 @@ normalize_address <- function(x) {
     str_squish() %>%
     na_if("")
 }
-
-# Building-level geocoding may omit a trailing unit, but never a direction or street type.
-geocode_street_address <- function(x) {
-  address <- normalize_address(stringr::str_remove(x, ",.*$"))
-  parts <- stringr::str_match(address, paste0("^([0-9]+ [NSEW] .+? (?:AVE|ST|RD|BLVD|DR|PL|CT|PKWY|TER|HWY|LN))",
-    "(?: (?:APT |UNIT |STE )?[A-Z0-9]+(?:[-/][A-Z0-9]+)?)?$"))
-  parts[, 2]
-}

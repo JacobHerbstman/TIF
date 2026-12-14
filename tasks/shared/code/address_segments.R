@@ -1,8 +1,6 @@
 # Street segments of Chicago addresses, for matching projects and rezoning filings at the same site.
 # Requires normalize_address (normalize_chicago_address.R).
 segment_street_types <- "AVE|AV|ST|RD|BLVD|DR|PL|CT|PKWY|PKY|TER|HWY|LN|WAY|SQ|CIR|BROADWAY"
-printed_address <- function(address) str_replace_all(address, c("(?<=[0-9])\\s*-\\s*\\.?(?=[0-9])" = "-",
-  "(?<=[0-9])[^A-Za-z0-9\\s,;/&-]+" = "", "(?i)(?<=[0-9])(?:st|nd|rd|th)\\b" = ""))
 address_segments <- function(id, address) {
   tibble(id, address) |>
     filter(!is.na(address)) |>

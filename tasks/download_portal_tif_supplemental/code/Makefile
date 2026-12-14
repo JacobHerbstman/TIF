@@ -14,5 +14,5 @@ SUPP_FILES = \
 all: $(addprefix ../output/,$(SUPP_FILES))
 include ../../shared/code/generic.make
 
-$(addprefix ../%/,$(SUPP_FILES)): download_portal_tif_supplemental.R | ../output ../report ../temp
+$(addprefix ../%/,$(SUPP_FILES)): download_portal_tif_supplemental.R | $(OOPR)
 	$(R) $<

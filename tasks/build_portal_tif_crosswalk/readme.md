@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Normalizes Chicago Data Portal TIF datasets across all 7 historical Chicago ward eras (**1981, 1986, 1992, 1998, 2003, 2015, 2023**), locates `72uz-ikdv` yearly payment rows to projects or single-ward TIF districts, builds tightened Portal↔eLMS, Portal↔Journal, cross-era parent, and TIF↔rezoning links, and compiles `tif_project_timelines.parquet` comparing proposed RDA schedules against actual completion dates (Portal COC dates and Annual Report Active→Completed transitions) across 1984–2026.
+Normalizes Chicago Data Portal TIF datasets across all 7 historical Chicago ward eras (**1981, 1986, 1992, 1998, 2003, 2015, 2023**, using exact Council inauguration dates plus the Apr 1986 *Ketchum v. Byrne* special-election refinement), locates `72uz-ikdv` yearly site-level payment rows to located projects or single-ward TIF districts (separating multi-ward CTA transit corridors as `multi_ward_transit_corridor`), builds Portal↔eLMS, Portal↔Journal, cross-era parent, and TIF↔rezoning links, and compiles `tif_project_timelines.parquet` comparing proposed RDA Section 3.01 schedules against strict Portal Certificate of Completion dates (keeping Annual Report payout-closeout transitions in separate `payout_closeout_*` columns) across 1984–2026.
 
 ## Inputs
 

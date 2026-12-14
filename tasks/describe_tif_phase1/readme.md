@@ -10,7 +10,17 @@ Produces strictly descriptive Phase 1 audit tables and summary statistics coveri
 4. In-flight substitutes (`SO`), post-passage RDA amendments/restatements, and TIF district/plan extensions (`desc_amendments_summary.csv`).
 5. Match rates and descriptive comparisons for projects appearing in both TIF and rezoning datasets (`desc_tif_rezoning_overlap.csv`).
 6. Pre-2010 Council Journals summary strictly excluding Dec 2010 eLMS overlap (`desc_pre2010_journals_summary.csv`).
-7. Proposed vs. actual project completion timelines by era and channel (`desc_project_timelines_summary.csv`).
+7. Proposed vs. actual project completion timelines by era and channel (`desc_project_timelines_summary.csv`) and private-RDA timeline sample-selection diagnostics (`desc_timeline_selection_audit.csv`).
+
+## Inputs
+
+- `input/elms_tif_matters.parquet`, `input/elms_tif_actions.parquet` (from `tasks/build_elms_tif_tables`)
+- `input/elms_tif_amendment_parsed.parquet` (from `tasks/parse_rda_amendments`)
+- `input/journal_tif_ordinances.parquet` (from `tasks/parse_council_journals_tif`)
+- `input/portal_tif_crosswalk.parquet`, `input/tif_elms_portal_links.parquet`, `input/tif_journal_portal_links.parquet`, `input/tif_elms_to_journal_parent_links.parquet`, `input/tif_rezoning_links.parquet`, `input/tif_district_ward_overlap.parquet`, `input/tif_project_timelines.parquet` (from `tasks/build_portal_tif_crosswalk`)
+- `input/tif_sweeps_district_year.parquet` (from `tasks/build_tif_sweeps`)
+- `input/chicago_alderman_terms.csv` (from `tasks/create_alderman_data`)
+- `input/alderman_zoning_measures.csv`, `input/rezoning_filings.csv` (from `data_external/`)
 
 ## Outputs
 
@@ -22,3 +32,4 @@ Produces strictly descriptive Phase 1 audit tables and summary statistics coveri
 - `output/desc_tif_rezoning_overlap.csv`
 - `output/desc_pre2010_journals_summary.csv`
 - `output/desc_project_timelines_summary.csv`
+- `output/desc_timeline_selection_audit.csv`

@@ -6,9 +6,9 @@
 # Preserves the Ward-TIF boundary distinction:
 #   - Parcel/site-level records (RDAs, site IGAs, Economic Development TIF projects, SBIF, TIFWorks)
 #     receive an exact historical ward via spatial point-in-polygon against the ward map effective on
-#     the project's approval/CDC/completion date (2003 map < 2015-05-18; 2015 map < 2023-05-15; 2023 map >= 2023-05-15),
-#     falling back to portal-reported ward only when coordinates are missing (flagged in ward_source).
-#   - District-level records (itemized expenditures and annual-report district programs/aggregates)
+#     the project's approval/CDC/payment date across all 7 Chicago ward eras (1981, 1986, 1992, 1998,
+#     2003, 2015, 2023), falling back to portal-reported ward only when coordinates are missing (ward_source).
+#   - District-level records (itemized expenditures, district-wide programs, and multi-ward CTA corridors)
 #     are explicitly flagged is_district_level = TRUE and never force-assigned to a single ward.
 source("../../setup_environment/code/packages.R")
 source("../../shared/code/save_data.R")
@@ -164,27 +164,6 @@ extract_iga_agency <- function(x) {
 
 agencies_compatible <- function(a, b) {
   is.na(a) | is.na(b) | a == b
-}
-
-# Effective dates use exact Chicago City Council inauguration dates (when aldermen elected
-# under each redistricting map actually took office), NOT referendum/adoption dates:
-#   - 1986 Ketchum map: full 50-ward map effective Apr 16, 1987 inauguration (7 special-election wards seated Apr-May 1986)
-#   - 1992 referendum map (Mar 17, 1992): first used in 1995 election -> May 1, 1995 inauguration
-#   - 1998 Barnett v. Daley remand map (Aug 1998): first used in 1999 election -> May 3, 1999 inauguration
-#   - 2003 map -> May 5, 2003; 2015 map -> May 18, 2015; 2023 map -> May 15, 2023
-boundary_era_from_date <- function(dt) {
-  dt <- as.Date(dt)
-  case_when(
-    is.na(dt) ~ NA_integer_,
-    dt < as.Date("1981-01-01") ~ NA_integer_,
-    dt < as.Date("1987-04-16") ~ 1981L,
-    dt < as.Date("1995-05-01") ~ 1986L,
-    dt < as.Date("1999-05-03") ~ 1992L,
-    dt < as.Date("2003-05-05") ~ 1998L,
-    dt < as.Date("2015-05-18") ~ 2003L,
-    dt < as.Date("2023-05-15") ~ 2015L,
-    TRUE ~ 2023L
-  )
 }
 
 # --- 1. Load ALL 7 historical & current Chicago Ward maps (1981-2023) and TIF district boundaries ---
@@ -794,7 +773,18 @@ portal_all <- bind_rows(rda_iga, econ_dev, sbif, tifworks, annual_proj, itemized
       event_date < as.Date("2010-12-01") ~ "1990_2010_pre_elms",
       TRUE ~ "2010_present_elms"
     ),
-    map_year = boundary_era_from_date(event_date)
+    # Effective dates use exact City Council inauguration dates (when aldermen elected under each map
+    # actually took office), not referendum/adoption dates (Ketchum 1986 special-election wards refined below).
+    map_year = case_when(
+      is.na(event_date) | event_date < as.Date("1981-01-01") ~ NA_integer_,
+      event_date < as.Date("1987-04-16") ~ 1981L,
+      event_date < as.Date("1995-05-01") ~ 1986L,
+      event_date < as.Date("1999-05-03") ~ 1992L,
+      event_date < as.Date("2003-05-05") ~ 1998L,
+      event_date < as.Date("2015-05-18") ~ 2003L,
+      event_date < as.Date("2023-05-15") ~ 2015L,
+      TRUE ~ 2023L
+    )
   )
 stopifnot(!anyDuplicated(portal_all$portal_record_id))
 
@@ -1846,7 +1836,8 @@ SaveData(portal_tif_crosswalk, "portal_record_id", "../output/portal_tif_crosswa
 #   - Legislative intro & passage dates from eLMS (2010-2026) or Council Journals (1984-2010, excluding Dec 2010 overlap)
 #   - Full-agreement Section 3.01 scheduled commencement & completion dates / relative months + covenants
 #   - Post-passage amendment count, deadline extensions, and revised completion dates
-#   - Actual completion dates from Portal COC dates AND Annual Report Active->Completed transitions
+#   - Actual construction completion dates strictly from Portal COC dates (with Annual Report Active->Completed
+#     payout closeout transitions kept in separate payout_closeout_* columns)
 #   - True historical ward (1981-2023 maps), alderman (1983-2026), and aldermanic strictness measures
 tic_raw <- read_csv("../input/tif_investment_committee_decisions.csv", col_types = cols(.default = col_character()), show_col_types = FALSE) |>
   transmute(

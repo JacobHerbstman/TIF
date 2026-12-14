@@ -24,20 +24,6 @@ norm_tif_ref <- function(x) {
   if_else(!is.na(m), sprintf("T-%03d", as.integer(m)), NA_character_)
 }
 
-# Exact ward-map effective years (evaluated at July 1 of FY, after May Council inaugurations)
-map_year_for_fy <- function(yr) {
-  case_when(
-    is.na(yr) ~ NA_integer_,
-    yr < 1987L ~ 1981L,
-    yr < 1995L ~ 1986L,
-    yr < 1999L ~ 1992L,
-    yr < 2003L ~ 1998L,
-    yr < 2015L ~ 2003L,
-    yr < 2023L ~ 2015L,
-    TRUE ~ 2023L
-  )
-}
-
 # Chicago declares annual TIF surpluses in the autumn (Oct-Nov) budget of year t-1 for fiscal year t.
 # FY2011 ($263.2M) reflects both Mayor Daley's Fall 2010 FY2011 budget ($180M) and Mayor Emanuel's
 # May-Oct 2011 actions (Calumet/Cermak + supplemental 2011 surplus). FY2019 was declared in Emanuel's
@@ -223,7 +209,17 @@ sweeps_dy <- bind_rows(panel_01_14, panel_17_25) |>
     expiration_year = coalesce(expiration_year, inactive_expiration_year),
     mayor_declaring_budget = mayor_declaring_budget_for_fy(report_year),
     mayor_in_office_july1 = mayor_in_office_july1_for_fy(report_year),
-    ward_map_year = map_year_for_fy(report_year),
+    # Exact ward-map effective years evaluated at July 1 of FY (after May Council inaugurations)
+    ward_map_year = case_when(
+      is.na(report_year) ~ NA_integer_,
+      report_year < 1987L ~ 1981L,
+      report_year < 1995L ~ 1986L,
+      report_year < 1999L ~ 1992L,
+      report_year < 2003L ~ 1998L,
+      report_year < 2015L ~ 2003L,
+      report_year < 2023L ~ 2015L,
+      TRUE ~ 2023L
+    ),
     mid_year_date = as.Date(paste0(report_year, "-07-01")),
     is_swept = if_else(is.na(surplus_distributed), NA, surplus_distributed > 0),
     available_balance_pre_sweep = if_else(

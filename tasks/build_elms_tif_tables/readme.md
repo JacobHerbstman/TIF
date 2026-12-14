@@ -10,6 +10,7 @@ Transforms the raw eLMS JSONL detail records for TIF-related City Council matter
 ## Inputs
 
 - `input/elms_tif_details.jsonl` (symlinked from `../../download_elms_tif/output/elms_tif_details.jsonl`)
+- `input/elms_tif_pdf_manifest.csv` and `input/elms_tif_pdfs/` (symlinked from `../../download_elms_tif/output/`)
 - `input/chicago_alderman_terms.csv` (symlinked from `../../create_alderman_data/output/chicago_alderman_terms.csv`)
 
 ## Outputs

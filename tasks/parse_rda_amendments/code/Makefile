@@ -13,8 +13,6 @@ include ../../shared/code/generic.make
 	$(R) $<
 
 ../output/elms_tif_amendment_parsed.parquet: parse_rda_amendments.R \
-	../../shared/code/extract_rda_timelines.R \
-	../../shared/code/address_segments.R \
 	../output/elms_rda_pdf_text.parquet \
 	../input/elms_tif_matters.parquet | $(OOPR)
 	$(R) $<

@@ -20,5 +20,5 @@ PORTAL_FILES = \
 all: $(addprefix ../output/,$(PORTAL_FILES))
 include ../../shared/code/generic.make
 
-$(addprefix ../%/,$(PORTAL_FILES)): download_portal_tif.R | ../output ../report ../temp
+$(addprefix ../%/,$(PORTAL_FILES)): download_portal_tif.R | $(OOPR)
 	$(R) $<
