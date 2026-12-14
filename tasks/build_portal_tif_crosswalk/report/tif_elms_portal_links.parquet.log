@@ -1,0 +1,26 @@
+File: tif_elms_portal_links.parquet
+Rows: 451
+Columns: 16
+SHA-256 (saved bytes): 390824679ca58332b4ef4ec1c1621dfcc425ce5e4924d5463f88a8b5802a8d15
+Key: portal_record_id, matter_id
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                 column inferred_type non_missing distinct   min  max              mean                 sd
+       portal_record_id       VARCHAR         451      421     -    -                 -                  -
+              matter_id       VARCHAR         451      403     -    -                 -                  -
+          portal_source       VARCHAR         451        2     -    -                 -                  -
+       spending_channel       VARCHAR         451        2     -    -                 -                  -
+          record_number       VARCHAR         451      403     -    -                 -                  -
+           link_methods       VARCHAR         451       11     -    -                 -                  -
+    primary_link_method       VARCHAR         451        4     -    -                 -                  -
+   entity_token_overlap       INTEGER         125        4     2    5               2.4 0.6475761258027332
+               cdc_date          DATE         446      184     -    -                 -                  -
+         ordinance_date          DATE          43       30     -    -                 -                  -
+ elms_introduction_date          DATE         451      144     -    -                 -                  -
+       elms_passed_date          DATE         448      144     -    -                 -                  -
+               coc_date          DATE         175      138     -    -                 -                  -
+ days_cdc_to_elms_intro       INTEGER         451       69  -217 5481 81.99556541019956  587.7304068120025
+days_elms_passed_to_coc       INTEGER         175      145 -3303 2777 899.3085714285714  710.3100801646979
+      is_amendment_link       BOOLEAN         451        2     -    -                 -                  -

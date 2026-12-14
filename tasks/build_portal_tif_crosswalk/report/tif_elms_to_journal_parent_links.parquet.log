@@ -1,0 +1,27 @@
+File: tif_elms_to_journal_parent_links.parquet
+Rows: 19
+Columns: 17
+SHA-256 (saved bytes): 4c0cf44f4965bdd2367ca8b9e82e9b3d39598d9386ebcf660d6a1d111acdcfe9
+Key: elms_matter_id
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                     column inferred_type non_missing distinct                min                max               mean                 sd
+             elms_matter_id       VARCHAR          19       19                  -                  -                  -                  -
+         elms_record_number       VARCHAR          19       19                  -                  -                  -                  -
+         amendment_sequence       VARCHAR          19        5                  -                  -                  -                  -
+     elms_introduction_date          DATE          19       17                  -                  -                  -                  -
+      elms_developer_entity       VARCHAR          19       19                  -                  -                  -                  -
+          cited_parent_date          DATE          19       17                  -                  -                  -                  -
+ cited_parent_journal_pages       VARCHAR          13       13                  -                  -                  -                  -
+     parent_journal_item_id       VARCHAR          14       13                  -                  -                  -                  -
+        parent_journal_date          DATE          14       12                  -                  -                  -                  -
+  parent_printed_page_start       INTEGER          13       12                566              92334  45346.61538461538  33522.41639693868
+    parent_spending_channel       VARCHAR          14        1                  -                  -                  -                  -
+               parent_title       VARCHAR          14       13                  -                  -                  -                  -
+      parent_stated_tif_cap        DOUBLE          11       10           850000.0         18389768.0 6837354.7272727275   6654624.60967735
+       parent_is_substitute       BOOLEAN          14        2                  -                  -                  -                  -
+          parent_yeas_count       INTEGER          14        8                 42                 50  46.07142857142857 2.4950500446433392
+         parent_link_method       VARCHAR          14        2                  -                  -                  -                  -
+years_original_to_amendment        DOUBLE          14       14 3.2799452429842573 21.869952087611225  9.830253251197812  5.191427795000293

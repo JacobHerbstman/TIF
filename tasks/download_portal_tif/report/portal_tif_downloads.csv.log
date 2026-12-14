@@ -1,0 +1,20 @@
+File: portal_tif_downloads.csv
+Rows: 13
+Columns: 10
+SHA-256 (saved bytes): d2756923f8d22ce5dfa0afdc948efde532fbd9b739f45e68ece67e1acff7fef8
+Key: slug
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+       column inferred_type non_missing distinct   min     max               mean                 sd
+         slug       VARCHAR          13       13     -       -                  -                  -
+   dataset_id       VARCHAR          13       13     -       -                  -                  -
+       format       VARCHAR          13        2     -       -                  -                  -
+  description       VARCHAR          13       13     -       -                  -                  -
+          url       VARCHAR          13       13     -       -                  -                  -
+expected_rows        BIGINT          13       12    40    5782  940.6153846153846 1600.9006079111396
+received_rows        BIGINT          13       12    40    5782  940.6153846153846 1600.9006079111396
+        bytes        BIGINT          13       13 20522 3813501 1480683.3846153845 1456152.7730031474
+       sha256       VARCHAR          13       13     -       -                  -                  -
+ retrieved_on          DATE          13        1     -       -                  -                  -

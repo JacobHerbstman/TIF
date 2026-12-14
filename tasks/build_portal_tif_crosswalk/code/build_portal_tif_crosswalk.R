@@ -1,0 +1,1246 @@
+# setwd("tasks/build_portal_tif_crosswalk/code")
+# Normalizes all Chicago Data Portal TIF datasets into a clean crosswalk table ready to join to both
+# eLMS legislation (elms_tif_matters.parquet / elms_tif_amendment_parsed.parquet) and Chicago parcel-level
+# rezoning filings (data_external/rezoning_filings.csv + rezoning_units.csv + aro_answers.csv).
+#
+# Preserves the Ward-TIF boundary distinction:
+#   - Parcel/site-level records (RDAs, site IGAs, Economic Development TIF projects, SBIF, TIFWorks)
+#     receive an exact historical ward via spatial point-in-polygon against the ward map effective on
+#     the project's approval/CDC/completion date (2003 map < 2015-05-18; 2015 map < 2023-05-15; 2023 map >= 2023-05-15),
+#     falling back to portal-reported ward only when coordinates are missing (flagged in ward_source).
+#   - District-level records (itemized expenditures and annual-report district programs/aggregates)
+#     are explicitly flagged is_district_level = TRUE and never force-assigned to a single ward.
+source("../../setup_environment/code/packages.R")
+source("../../shared/code/save_data.R")
+source("../../shared/code/normalize_chicago_address.R")
+source("../../shared/code/address_segments.R")
+source("../../shared/code/street_key.R")
+sf::sf_use_s2(FALSE)
+
+# --- Helpers ---
+parse_portal_date <- function(x) {
+  x <- trimws(as.character(x))
+  x[x == "" | is.na(x)] <- NA_character_
+  as.Date(substr(x, 1L, 10L))
+}
+
+parse_wkt_point <- function(wkt) {
+  m <- str_match(coalesce(as.character(wkt), ""), "POINT\\s*\\(\\s*(-?[0-9.]+)\\s+(-?[0-9.]+)\\s*\\)")
+  tibble(
+    longitude = suppressWarnings(as.numeric(m[, 2])),
+    latitude = suppressWarnings(as.numeric(m[, 3]))
+  )
+}
+
+compose_address <- function(num, num_hi, dir, street, stype) {
+  num_s <- if_else(!is.na(num_hi) & nzchar(trimws(as.character(num_hi))),
+    paste0(trimws(as.character(num)), "-", trimws(as.character(num_hi))),
+    trimws(as.character(num)))
+  parts <- paste(
+    coalesce(num_s, ""),
+    coalesce(trimws(as.character(dir)), ""),
+    coalesce(trimws(as.character(street)), ""),
+    coalesce(trimws(as.character(stype)), "")
+  )
+  na_if(str_squish(parts), "")
+}
+
+norm_tif_name <- function(x) {
+  s <- tolower(coalesce(as.character(x), ""))
+  s <- gsub("\\bt\\.?i\\.?f\\.?\\b|redevelopment\\s+project\\s+area|tax\\s+increment\\s+financing|tax\\s+increment|amended\\s+and|community|district", " ", s)
+  s <- gsub("[^a-z0-9]+", " ", s)
+  na_if(str_squish(s), "")
+}
+
+extract_title_tif_name <- function(x) {
+  raw <- coalesce(as.character(x), "")
+  m <- str_match(
+    raw,
+    regex(
+      "(?:in|within|for|of|to)\\s+(?:the\\s+)?([A-Za-z0-9/&.,'\\- ]{3,60}?)\\s+(?:Redevelopment\\s+Project\\s+Area|T\\.?I\\.?F\\.?\\s+(?:District|Area)|Tax\\s+Increment\\s+Financing\\s+(?:District|Area))",
+      ignore_case = TRUE
+    )
+  )[, 2]
+  norm_tif_name(m)
+}
+
+tif_districts_match <- function(a, b, b_text = "") {
+  a_ok <- !is.na(a) & nchar(a) >= 4L
+  b_ok <- !is.na(b) & nchar(b) >= 4L
+  exact <- a_ok & b_ok & (a == b)
+  sub_ab <- a_ok & b_ok & mapply(function(x, y) {
+    (nchar(x) >= 6L && grepl(x, y, fixed = TRUE)) || (nchar(y) >= 6L && grepl(y, x, fixed = TRUE))
+  }, a, b)
+  in_txt <- a_ok & mapply(function(x, txt) {
+    nchar(x) >= 6L && grepl(substr(x, 1L, min(nchar(x), 10L)), tolower(coalesce(txt, "")), fixed = TRUE)
+  }, a, b_text)
+  exact | sub_ab | in_txt
+}
+
+tif_districts_compatible <- function(a, b, b_text = "") {
+  is.na(a) | is.na(b) | tif_districts_match(a, b, b_text)
+}
+
+norm_tif_ref <- function(x) {
+  m <- str_extract(toupper(coalesce(as.character(x), "")), "[0-9]{1,3}")
+  if_else(!is.na(m), sprintf("T-%03d", as.integer(m)), NA_character_)
+}
+
+norm_entity <- function(x) {
+  s <- tolower(coalesce(as.character(x), ""))
+  s <- gsub("[^a-z0-9]+", " ", s)
+  na_if(str_squish(s), "")
+}
+
+boundary_era_from_date <- function(dt) {
+  dt <- as.Date(dt)
+  case_when(
+    is.na(dt) ~ NA_integer_,
+    dt < as.Date("2015-05-18") ~ 2003L,
+    dt < as.Date("2023-05-15") ~ 2015L,
+    TRUE ~ 2023L
+  )
+}
+
+# --- 1. Load historical & current Chicago Ward maps and TIF district boundaries ---
+load_ward_map <- function(path, map_year) {
+  sf_obj <- sf::st_read(path, quiet = TRUE) |> janitor::clean_names()
+  ward_col <- intersect(c("ward", "ward_id"), names(sf_obj))[1]
+  stopifnot(!is.na(ward_col))
+  sf_obj |>
+    mutate(ward_num = suppressWarnings(as.integer(as.character(.data[[ward_col]])))) |>
+    filter(!is.na(ward_num), ward_num >= 1L, ward_num <= 50L) |>
+    sf::st_transform(3435) |>
+    sf::st_make_valid() |>
+    group_by(ward = ward_num) |>
+    summarise(geometry = sf::st_union(geometry), .groups = "drop") |>
+    sf::st_make_valid() |>
+    mutate(map_year = as.integer(map_year))
+}
+
+ward_maps <- bind_rows(
+  load_ward_map("../input/wards_2003_2015.geojson", 2003L),
+  load_ward_map("../input/wards_2015_2023.geojson", 2015L),
+  load_ward_map("../input/wards_2023_present.geojson", 2023L)
+)
+stopifnot(nrow(ward_maps) == 150L)
+
+# TIF district <-> Ward overlap table across all 3 ward eras
+tif_hist <- sf::st_read("../input/tif_boundaries_historical.geojson", quiet = TRUE) |>
+  janitor::clean_names() |>
+  transmute(tif_ref = norm_tif_ref(ref), tif_district = as.character(name), boundary_source = "historical", geometry)
+tif_curr <- sf::st_read("../input/tif_boundaries_current.geojson", quiet = TRUE) |>
+  janitor::clean_names() |>
+  transmute(tif_ref = norm_tif_ref(ref), tif_district = as.character(name), boundary_source = "current", geometry)
+
+tif_polys <- bind_rows(tif_curr, anti_join(tif_hist, st_drop_geometry(tif_curr), by = "tif_ref")) |>
+  filter(!is.na(tif_ref)) |>
+  sf::st_transform(3435) |>
+  sf::st_make_valid() |>
+  group_by(tif_ref) |>
+  summarise(
+    tif_district = first(tif_district),
+    boundary_source = first(boundary_source),
+    geometry = sf::st_union(geometry),
+    .groups = "drop"
+  ) |>
+  sf::st_make_valid() |>
+  mutate(tif_area_sqft = as.numeric(sf::st_area(geometry)))
+
+overlap_parts <- lapply(c(2003L, 2015L, 2023L), function(yr) {
+  w_yr <- filter(ward_maps, map_year == yr) |> select(ward)
+  inter <- suppressWarnings(sf::st_intersection(select(tif_polys, tif_ref, tif_district, boundary_source, tif_area_sqft), w_yr))
+  inter |>
+    mutate(overlap_sqft = as.numeric(sf::st_area(geometry)), area_share = overlap_sqft / tif_area_sqft) |>
+    sf::st_drop_geometry() |>
+    # Drop sliver boundary touches (< 0.5% of TIF area)
+    filter(area_share >= 0.005) |>
+    arrange(tif_ref, desc(area_share)) |>
+    summarise(
+      tif_district = first(tif_district),
+      boundary_source = first(boundary_source),
+      n_wards_overlapping = n(),
+      wards_list = paste(sort(unique(ward)), collapse = ";"),
+      primary_ward = first(ward),
+      primary_ward_area_share = first(area_share),
+      is_single_ward_tif = first(area_share) >= 0.95,
+      .by = tif_ref
+    ) |>
+    mutate(map_year = yr)
+})
+
+tif_district_ward_overlap <- bind_rows(overlap_parts) |>
+  arrange(tif_ref, map_year)
+SaveData(tif_district_ward_overlap, c("tif_ref", "map_year"), "../output/tif_district_ward_overlap.parquet")
+
+# --- 2. Load TIF status registry (canonical district number <-> name lookup) ---
+tif_status <- read_csv("../input/tif_status_eligibility.csv", show_col_types = FALSE) |>
+  janitor::clean_names() |>
+  transmute(
+    tif_number = norm_tif_ref(ref_number),
+    tif_district_canonical = tif_district_name,
+    tif_district_norm = norm_tif_name(tif_district_name),
+    tif_status = status,
+    designation_date = parse_portal_date(designation_date),
+    expiration_date = parse_portal_date(end_expiration_date)
+  ) |>
+  filter(!is.na(tif_number)) |>
+  distinct(tif_district_norm, .keep_all = TRUE)
+
+# --- 3. Load and normalize each Data Portal TIF table ---
+# 3a. Funded RDA and IGA Projects (mex4-ppfc)
+rda_iga_raw <- read_csv("../input/tif_funded_rda_iga_projects.csv", col_types = cols(.default = col_character()), show_col_types = FALSE)
+rda_iga <- rda_iga_raw |>
+  mutate(
+    portal_record_id = paste0("rda_iga:", trimws(id)),
+    portal_source = "funded_rda_iga",
+    dev_l = tolower(paste(coalesce(developer, ""), coalesce(project_name, ""), coalesce(project_description, ""))),
+    spending_channel = case_when(
+      grepl("chicago\\s+public\\s+schools|board\\s+of\\s+education|\\bcps\\b|chicago\\s+park\\s+district|chicago\\s+transit\\s+authority|public\\s+building\\s+commission|chicago\\s+housing\\s+authority|chicago\\s+public\\s+library|department\\s+of\\s+transportation|cdot\\b|\\biga\\b|intergovernmental|city\\s+colleges|metropolitan\\s+water|metropolitan\\s+pier|\\bmpea\\b|\\belementary\\b|\\bhigh\\s+school\\b|\\bhs\\b|\\bes\\b|\\bacademy\\b|\\bfieldhouse\\b|\\bplaylot\\b|\\bsplash\\s+pad\\b|\\bclarendon\\s+park\\b|\\bmadigan\\s+park\\b|fire\\s+alarm|plumbing\\s+system", dev_l) |
+        (is.na(na_if(trimws(developer), "")) & grepl("^cta\\b", tolower(trimws(coalesce(project_name, ""))))) ~ "public_iga",
+      TRUE ~ "private_rda"
+    ),
+    is_district_level = FALSE,
+    tif_district_norm = norm_tif_name(tif_district),
+    developer_entity = na_if(trimws(developer), ""),
+    cdc_date = parse_portal_date(cdc_date),
+    coc_date = parse_portal_date(coc_date),
+    ordinance_date = as.Date(NA),
+    event_date = cdc_date,
+    report_year = as.integer(format(cdc_date, "%Y")),
+    address_raw = na_if(trimws(address), ""),
+    latitude = suppressWarnings(as.numeric(latitude)),
+    longitude = suppressWarnings(as.numeric(longitude)),
+    portal_reported_ward = suppressWarnings(as.integer(ward)),
+    portal_reported_ward = if_else(!is.na(portal_reported_ward) & portal_reported_ward >= 1L & portal_reported_ward <= 50L, portal_reported_ward, NA_integer_),
+    approved_amount = suppressWarnings(as.numeric(approved_amount)),
+    total_project_cost = suppressWarnings(as.numeric(total_project_cost)),
+    current_year_payments = NA_real_,
+    cumulative_public_funds = NA_real_,
+    affordable_units = suppressWarnings(as.integer(affordable_units)),
+    residential_units = NA_integer_
+  ) |>
+  left_join(select(tif_status, tif_district_norm, tif_number), by = "tif_district_norm", relationship = "many-to-one") |>
+  select(
+    portal_record_id, portal_source, spending_channel, is_district_level,
+    tif_number, tif_district, tif_district_norm, project_name, developer_entity,
+    event_date, ordinance_date, cdc_date, coc_date, report_year,
+    address_raw, latitude, longitude, portal_reported_ward,
+    approved_amount, total_project_cost, current_year_payments, cumulative_public_funds,
+    affordable_units, residential_units
+  )
+
+# 3b. Financial Incentive Projects - (TIF-Funded) Economic Development (iekz-rtng)
+econ_raw <- read_csv("../input/tif_economic_development_projects.csv", col_types = cols(.default = col_character()), show_col_types = FALSE)
+econ_pts <- parse_wkt_point(econ_raw$location)
+econ_dev <- econ_raw |>
+  bind_cols(econ_pts) |>
+  mutate(
+    row_idx = row_number(),
+    portal_record_id = paste0("econ_dev:", row_idx),
+    portal_source = "economic_development",
+    spending_channel = "private_rda",
+    is_district_level = FALSE,
+    tif_district_norm = norm_tif_name(tif_district),
+    developer_entity = na_if(trimws(applicant_name), ""),
+    ordinance_date = parse_portal_date(ordinance_approval_date),
+    cdc_date = parse_portal_date(rda_approval_date),
+    coc_date = parse_portal_date(completion_date),
+    event_date = coalesce(ordinance_date, cdc_date, coc_date),
+    report_year = as.integer(format(event_date, "%Y")),
+    address_raw = compose_address(address_number, address_number_high, street_direction, street_name, street_type),
+    portal_reported_ward = suppressWarnings(as.integer(ward)),
+    portal_reported_ward = if_else(!is.na(portal_reported_ward) & portal_reported_ward >= 1L & portal_reported_ward <= 50L, portal_reported_ward, NA_integer_),
+    approved_amount = suppressWarnings(as.numeric(incentive_amount)),
+    total_project_cost = suppressWarnings(as.numeric(total_project_cost)),
+    current_year_payments = NA_real_,
+    cumulative_public_funds = NA_real_,
+    affordable_units = suppressWarnings(as.integer(affordable_residential_units)),
+    residential_units = suppressWarnings(as.integer(residential_units))
+  ) |>
+  left_join(select(tif_status, tif_district_norm, tif_number), by = "tif_district_norm", relationship = "many-to-one") |>
+  select(
+    portal_record_id, portal_source, spending_channel, is_district_level,
+    tif_number, tif_district, tif_district_norm, project_name, developer_entity,
+    event_date, ordinance_date, cdc_date, coc_date, report_year,
+    address_raw, latitude, longitude, portal_reported_ward,
+    approved_amount, total_project_cost, current_year_payments, cumulative_public_funds,
+    affordable_units, residential_units
+  )
+
+# 3c. SBIF Grants (etqr-sz5x)
+sbif_raw <- read_csv("../input/tif_sbif_grants.csv", col_types = cols(.default = col_character()), show_col_types = FALSE)
+sbif_pts <- parse_wkt_point(sbif_raw$location)
+sbif <- sbif_raw |>
+  bind_cols(sbif_pts) |>
+  mutate(
+    row_idx = row_number(),
+    portal_record_id = paste0("sbif:", row_idx),
+    portal_source = "sbif",
+    spending_channel = "sbif",
+    is_district_level = FALSE,
+    tif_district_norm = norm_tif_name(tif_district),
+    developer_entity = na_if(trimws(applicant_name), ""),
+    ordinance_date = as.Date(NA),
+    cdc_date = parse_portal_date(approval_date),
+    coc_date = parse_portal_date(completion_date),
+    event_date = coalesce(cdc_date, coc_date),
+    report_year = as.integer(format(event_date, "%Y")),
+    address_raw = compose_address(address_number, address_number_high, street_direction, street_name, street_type),
+    portal_reported_ward = suppressWarnings(as.integer(ward)),
+    portal_reported_ward = if_else(!is.na(portal_reported_ward) & portal_reported_ward >= 1L & portal_reported_ward <= 50L, portal_reported_ward, NA_integer_),
+    approved_amount = suppressWarnings(as.numeric(incentive_amount)),
+    total_project_cost = suppressWarnings(as.numeric(total_project_cost)),
+    current_year_payments = approved_amount,
+    cumulative_public_funds = approved_amount,
+    affordable_units = NA_integer_,
+    residential_units = NA_integer_
+  ) |>
+  left_join(select(tif_status, tif_district_norm, tif_number), by = "tif_district_norm", relationship = "many-to-one") |>
+  select(
+    portal_record_id, portal_source, spending_channel, is_district_level,
+    tif_number, tif_district, tif_district_norm, project_name, developer_entity,
+    event_date, ordinance_date, cdc_date, coc_date, report_year,
+    address_raw, latitude, longitude, portal_reported_ward,
+    approved_amount, total_project_cost, current_year_payments, cumulative_public_funds,
+    affordable_units, residential_units
+  )
+
+# 3d. TIFWorks Grants (v7gx-e2v6)
+tifworks_raw <- read_csv("../input/tif_tifworks_grants.csv", col_types = cols(.default = col_character()), show_col_types = FALSE)
+tifworks_pts <- parse_wkt_point(tifworks_raw$location)
+tifworks <- tifworks_raw |>
+  bind_cols(tifworks_pts) |>
+  mutate(
+    row_idx = row_number(),
+    portal_record_id = paste0("tifworks:", row_idx),
+    portal_source = "tifworks",
+    spending_channel = "tifworks",
+    is_district_level = FALSE,
+    tif_district_norm = norm_tif_name(tif_district),
+    developer_entity = na_if(trimws(applicant_name), ""),
+    ordinance_date = as.Date(NA),
+    cdc_date = parse_portal_date(approval_date),
+    coc_date = parse_portal_date(completion_date),
+    event_date = coalesce(cdc_date, coc_date),
+    report_year = as.integer(format(event_date, "%Y")),
+    address_raw = compose_address(address_number, address_number_high, street_direction, street_name, street_type),
+    portal_reported_ward = suppressWarnings(as.integer(ward)),
+    portal_reported_ward = if_else(!is.na(portal_reported_ward) & portal_reported_ward >= 1L & portal_reported_ward <= 50L, portal_reported_ward, NA_integer_),
+    approved_amount = suppressWarnings(as.numeric(incentive_amount)),
+    total_project_cost = suppressWarnings(as.numeric(total_project_cost)),
+    current_year_payments = approved_amount,
+    cumulative_public_funds = approved_amount,
+    affordable_units = NA_integer_,
+    residential_units = NA_integer_
+  ) |>
+  left_join(select(tif_status, tif_district_norm, tif_number), by = "tif_district_norm", relationship = "many-to-one") |>
+  select(
+    portal_record_id, portal_source, spending_channel, is_district_level,
+    tif_number, tif_district, tif_district_norm, project_name, developer_entity,
+    event_date, ordinance_date, cdc_date, coc_date, report_year,
+    address_raw, latitude, longitude, portal_reported_ward,
+    approved_amount, total_project_cost, current_year_payments, cumulative_public_funds,
+    affordable_units, residential_units
+  )
+
+# 3e. TIF Annual Report - Projects (72uz-ikdv, 2017-2025)
+# Annual report rows lack parcel coordinates; district-level programs (SBIF, TIFWorks, NIF, Retail Thrive)
+# are explicitly marked is_district_level = TRUE. Individual RDA/IGA annual rows are matched to funded_rda_iga
+# where exact district + name agrees, otherwise kept unlocated (never assigned to a district centroid).
+annual_raw <- read_csv("../input/tif_annual_report_projects.csv", col_types = cols(.default = col_character()), show_col_types = FALSE)
+annual_proj <- annual_raw |>
+  mutate(
+    row_idx = row_number(),
+    tif_number = norm_tif_ref(tif_number),
+    report_year = suppressWarnings(as.integer(report_year)),
+    portal_record_id = paste0("annual_report:", coalesce(tif_number, "UNK"), ":", coalesce(as.character(report_year), "NA"), ":", row_idx),
+    portal_source = "annual_report_project",
+    pt_l = tolower(coalesce(project_type, "")),
+    piga_l = tolower(coalesce(project_iga, "")),
+    spending_channel = case_when(
+      grepl("small business improvement|sbif", pt_l) ~ "sbif",
+      grepl("tif works|tifworks", pt_l) ~ "tifworks",
+      piga_l == "iga" | grepl("board of education|park district|transit authority|public building|housing authority|public library|city colleges|dot|cdot", pt_l) ~ "public_iga",
+      grepl("redevelopment agreement", pt_l) | piga_l == "project" ~ "private_rda",
+      TRUE ~ "tif_admin_or_plan"
+    ),
+    is_district_level = (piga_l == "program"),
+    tif_district_norm = norm_tif_name(tif_district),
+    developer_entity = NA_character_,
+    ordinance_date = as.Date(NA),
+    cdc_date = as.Date(NA),
+    coc_date = as.Date(NA),
+    event_date = as.Date(paste0(report_year, "-07-01")),
+    address_raw = NA_character_,
+    latitude = NA_real_,
+    longitude = NA_real_,
+    portal_reported_ward = NA_integer_,
+    approved_amount = NA_real_,
+    total_project_cost = NA_real_,
+    current_year_payments = suppressWarnings(as.numeric(current_year_payments)),
+    cumulative_public_funds = suppressWarnings(as.numeric(public_funds)),
+    affordable_units = NA_integer_,
+    residential_units = NA_integer_
+  ) |>
+  select(
+    portal_record_id, portal_source, spending_channel, is_district_level,
+    tif_number, tif_district, tif_district_norm, project_name, developer_entity,
+    event_date, ordinance_date, cdc_date, coc_date, report_year,
+    address_raw, latitude, longitude, portal_reported_ward,
+    approved_amount, total_project_cost, current_year_payments, cumulative_public_funds,
+    affordable_units, residential_units
+  )
+
+# 3f. Itemized List of Expenditures (umwj-yc4m, district-year level, 2017-2025)
+itemized_raw <- read_csv("../input/tif_itemized_expenditures.csv", col_types = cols(.default = col_character()), show_col_types = FALSE)
+exp_cols <- setdiff(names(itemized_raw), c("tif_number", "tif_district", "report_year"))
+itemized_exp <- itemized_raw |>
+  mutate(across(all_of(exp_cols), ~ coalesce(suppressWarnings(as.numeric(.x)), 0))) |>
+  mutate(
+    tif_number = norm_tif_ref(tif_number),
+    report_year = suppressWarnings(as.integer(report_year)),
+    row_idx = row_number(),
+    portal_record_id = paste0("itemized_exp:", coalesce(tif_number, "UNK"), ":", coalesce(as.character(report_year), "NA"), ":", row_idx),
+    portal_source = "itemized_expenditures",
+    spending_channel = "tif_admin_or_plan",
+    is_district_level = TRUE,
+    tif_district_norm = norm_tif_name(tif_district),
+    project_name = paste0(tif_district, " FY", report_year, " Itemized Expenditures"),
+    developer_entity = NA_character_,
+    ordinance_date = as.Date(NA),
+    cdc_date = as.Date(NA),
+    coc_date = as.Date(NA),
+    event_date = as.Date(paste0(report_year, "-07-01")),
+    address_raw = NA_character_,
+    latitude = NA_real_,
+    longitude = NA_real_,
+    portal_reported_ward = NA_integer_,
+    approved_amount = NA_real_,
+    total_project_cost = NA_real_,
+    current_year_payments = rowSums(across(all_of(exp_cols))),
+    cumulative_public_funds = NA_real_,
+    affordable_units = NA_integer_,
+    residential_units = NA_integer_
+  ) |>
+  select(
+    portal_record_id, portal_source, spending_channel, is_district_level,
+    tif_number, tif_district, tif_district_norm, project_name, developer_entity,
+    event_date, ordinance_date, cdc_date, coc_date, report_year,
+    address_raw, latitude, longitude, portal_reported_ward,
+    approved_amount, total_project_cost, current_year_payments, cumulative_public_funds,
+    affordable_units, residential_units
+  )
+
+# Combine all normalized Portal sources
+portal_all <- bind_rows(rda_iga, econ_dev, sbif, tifworks, annual_proj, itemized_exp) |>
+  mutate(
+    developer_norm = norm_entity(developer_entity),
+    address_norm = normalize_address(address_raw),
+    street_key = street_key(address_raw),
+    era = case_when(
+      is.na(event_date) ~ "date_missing",
+      event_date < as.Date("1990-01-01") ~ "pre_1990",
+      event_date < as.Date("2010-12-01") ~ "1990_2010_pre_elms",
+      TRUE ~ "2010_present_elms"
+    ),
+    map_year = boundary_era_from_date(event_date)
+  )
+stopifnot(!anyDuplicated(portal_all$portal_record_id))
+
+# --- 4. Historical spatial ward assignment and alderman lookup (site-level records only) ---
+located_rows <- portal_all |>
+  filter(!is_district_level, is.finite(latitude), is.finite(longitude)) |>
+  mutate(join_map_year = coalesce(map_year, 2015L)) |>
+  sf::st_as_sf(coords = c("longitude", "latitude"), crs = 4326, remove = FALSE) |>
+  sf::st_transform(3435)
+
+spatial_wards <- bind_rows(lapply(c(2003L, 2015L, 2023L), function(yr) {
+  pts_yr <- filter(located_rows, join_map_year == yr)
+  if (nrow(pts_yr) == 0L) return(NULL)
+  w_yr <- filter(ward_maps, map_year == yr) |> select(historical_ward = ward)
+  joined <- sf::st_join(pts_yr, w_yr, join = sf::st_within, left = TRUE)
+  sf::st_drop_geometry(joined) |>
+    group_by(portal_record_id) |>
+    slice_head(n = 1L) |>
+    ungroup() |>
+    select(portal_record_id, historical_ward)
+}))
+stopifnot(!anyDuplicated(spatial_wards$portal_record_id))
+
+alderman_terms <- read_csv(
+  "../input/chicago_alderman_terms.csv",
+  col_types = cols(ward = col_integer(), alderman = col_character(), start_date = col_date(), end_date = col_date())
+)
+
+portal_all <- portal_all |>
+  left_join(spatial_wards, by = "portal_record_id", relationship = "one-to-one") |>
+  mutate(
+    ward = case_when(
+      is_district_level ~ NA_integer_,
+      !is.na(historical_ward) ~ historical_ward,
+      !is.na(portal_reported_ward) ~ portal_reported_ward,
+      TRUE ~ NA_integer_
+    ),
+    ward_source = case_when(
+      is_district_level ~ "district_level_multi_ward",
+      !is.na(historical_ward) ~ "spatial_historical_ward_map",
+      !is.na(portal_reported_ward) ~ "portal_reported_ward_fallback",
+      TRUE ~ "unlocated"
+    )
+  )
+
+alderman_match <- portal_all |>
+  filter(!is.na(ward), !is.na(event_date)) |>
+  select(portal_record_id, ward, event_date) |>
+  inner_join(
+    alderman_terms,
+    by = join_by(ward, between(event_date, start_date, end_date)),
+    relationship = "many-to-one"
+  ) |>
+  select(portal_record_id, alderman)
+stopifnot(!anyDuplicated(alderman_match$portal_record_id))
+
+portal_all <- portal_all |>
+  left_join(alderman_match, by = "portal_record_id", relationship = "one-to-one")
+
+# --- 5. Link Portal RDA/IGA & Economic Development projects to eLMS TIF matters ---
+elms_matters <- arrow::read_parquet("../input/elms_tif_matters.parquet")
+elms_parsed <- arrow::read_parquet("../input/elms_tif_amendment_parsed.parquet")
+
+elms_site_meta <- elms_matters |>
+  filter(type == "Ordinance", spending_channel %in% c("private_rda", "public_iga")) |>
+  left_join(
+    select(elms_parsed, matter_id, is_rda_amendment, parsed_tif = tif_district_name,
+      parsed_dev = developer_entity, property_addresses, pins),
+    by = "matter_id",
+    relationship = "one-to-one"
+  ) |>
+  mutate(
+    elms_tif_norm = coalesce(norm_tif_name(parsed_tif), extract_title_tif_name(title)),
+    elms_entity_text = paste(coalesce(parsed_dev, ""), coalesce(title, "")),
+    elms_addr_str = vapply(seq_len(n()), function(k) {
+      arr <- property_addresses[[k]]
+      if (is.null(arr) || length(arr) == 0L) NA_character_ else paste(arr, collapse = "; ")
+    }, character(1)),
+    # Also extract street address directly from eLMS title for IGAs not in parse_rda_amendments
+    title_addr = str_extract(coalesce(title, ""), "[0-9]{1,5}(?:-[0-9]{1,5})?\\s+[NSEW]\\.?\\s+[A-Za-z0-9'. ]+?\\s+(?:Ave|St|Rd|Blvd|Dr|Pl|Ct|Pkwy|Ter|Hwy|Ln|Way|Broadway)\\b"),
+    elms_all_addr = na_if(paste(coalesce(elms_addr_str, ""), coalesce(title_addr, ""), sep = "; "), "; ")
+  )
+
+portal_linkable <- portal_all |>
+  filter(portal_source %in% c("funded_rda_iga", "economic_development"))
+
+# Shared token & IGA-agency helpers to prevent cross-agency and generic-street/mechanical false positives
+link_stop_tokens <- c(
+  "chicago", "redevelopment", "development", "agreement", "project", "phase", "partners",
+  "partnership", "limited", "company", "corp", "corporation", "incorporated", "associates",
+  "ventures", "properties", "holdings", "group", "center", "housing", "community", "apartments",
+  "homes", "school", "elementary", "high", "academy", "park", "playground", "playlot", "fieldhouse",
+  "north", "south", "east", "west", "street", "avenue", "road", "boulevard", "drive", "place",
+  "illinois", "fund", "funds", "grant", "loan", "assistance", "increment", "financing", "area",
+  "amendment", "first", "second", "third", "fourth", "fifth", "with", "from", "that", "this",
+  "public", "building", "commission", "board", "education", "district", "authority", "city", "near",
+  "lake", "river", "central", "industrial", "commercial", "mixed", "senior", "affordable", "rehab",
+  "rehabilitation", "construction", "renovation", "expansion", "improvements", "facility", "property",
+  "intergovernmental", "allocation", "eligible", "costs", "site", "various", "preservation", "family",
+  "multi", "income", "unit", "units", "retail", "office", "branch", "station", "line", "transit",
+  "fire", "alarm", "system", "plumbing", "roof", "boiler", "chimney", "window", "windows", "facade",
+  "masonry", "turf", "athletic", "field", "campus", "annex", "addition", "heating", "cooling", "hvac",
+  "electrical", "mechanical", "elevator", "kitchen", "library", "green", "blue", "brown", "orange",
+  "purple", "pink", "yellow", "village", "square", "plaza", "tower", "towers", "residences", "commons",
+  "terrace", "gardens", "estates", "court", "manor", "lofts", "crossing", "point", "corridor",
+  "lasalle", "state", "clark", "dearborn", "halsted", "western", "ashland", "pulaski", "cicero",
+  "cottage", "grove", "broadway", "roosevelt", "michigan", "milwaukee", "kedzie", "damen", "diversey",
+  "lawrence", "irving", "addison", "belmont", "fullerton", "armitage", "division", "grand", "madison",
+  "monroe", "adams", "jackson", "harrison", "polk", "taylor", "cermak", "archer", "pershing",
+  "garfield", "marquette", "stony", "island", "healthy", "life", "rich", "bond", "bonds", "revenue",
+  "note", "notes", "series", "issuance", "provision", "execution", "authorization", "designation",
+  "developer", "owner", "manager", "realty", "investments", "enterprises", "services", "holdings",
+  "stack", "reduction", "replacement", "repairs", "targeted", "structural", "height", "classical",
+  "metropolitan", "neighborhood", "initiatives", "shopping", "theatre", "theater", "kinzie",
+  "desplaines", "wacker", "fulton", "canal", "clinton", "jefferson", "randolph", "washington",
+  "wabash", "webster", "lincoln", "elston", "kimball", "crawford", "harlem", "austin", "devon",
+  "peterson", "foster", "montrose", "sheridan", "howard", "touhy", "pratt", "ridge",
+  "47th", "55th", "63rd", "71st", "79th", "87th", "95th", "111th", "119th", "infrastructure"
+)
+
+distinctive_tokens <- function(x) {
+  toks <- unique(str_extract_all(tolower(gsub("[-/]", " ", coalesce(x, ""))), "[a-z0-9]{4,}")[[1]])
+  toks <- toks[!grepl("^[0-9]{4}$", toks)]
+  setdiff(toks, link_stop_tokens)
+}
+
+extract_iga_agency <- function(x) {
+  xl <- tolower(coalesce(x, ""))
+  case_when(
+    grepl("board\\s+of\\s+education|chicago\\s+public\\s+schools|\\bcps\\b|\\bcbe\\b|elementary|\\bhigh\\s+school\\b|\\bhs\\b|\\bes\\b|\\bacademy\\b", xl) ~ "cps",
+    grepl("chicago\\s+park\\s+district|\\bcpd\\b|fieldhouse|playlot|splash\\s+pad|playground|park\\s+(?:no\\.?|#)\\s*[0-9]", xl) ~ "park_district",
+    grepl("chicago\\s+transit\\s+authority|\\bcta\\b|red\\s+line|blue\\s+line|green\\s+line|brown\\s+line|pink\\s+line", xl) ~ "cta",
+    grepl("public\\s+building\\s+commission|\\bpbc\\b|fire\\s+engine", xl) ~ "pbc",
+    grepl("chicago\\s+housing\\s+authority|\\bcha\\b", xl) ~ "cha",
+    grepl("chicago\\s+public\\s+library|\\bcpl\\b", xl) ~ "cpl",
+    grepl("city\\s+colleges|truman\\s+college|malcolm\\s+x|olive[- ]harvey|kennedy[- ]king|wright\\s+college|daley\\s+college", xl) ~ "city_colleges",
+    grepl("department\\s+of\\s+transportation|\\bcdot\\b", xl) ~ "cdot",
+    TRUE ~ NA_character_
+  )
+}
+
+agencies_compatible <- function(a, b) {
+  is.na(a) | is.na(b) | a == b
+}
+
+portal_linkable <- portal_linkable |>
+  mutate(portal_agency = if_else(spending_channel == "public_iga", extract_iga_agency(paste(project_name, developer_entity)), NA_character_))
+
+elms_site_meta <- elms_site_meta |>
+  mutate(elms_agency = if_else(spending_channel == "public_iga", extract_iga_agency(elms_entity_text), NA_character_))
+
+# 5a. Link via overlapping normalized Chicago address segments
+portal_segs <- address_segments(portal_linkable$portal_record_id, portal_linkable$address_raw)
+elms_segs <- address_segments(elms_site_meta$matter_id, elms_site_meta$elms_all_addr)
+
+addr_links <- overlapping_segments(portal_segs, elms_segs, same_type = FALSE) |>
+  rename(portal_record_id = id, matter_id = right_id) |>
+  inner_join(
+    select(portal_linkable, portal_record_id, portal_source, spending_channel, portal_agency, tif_district_norm,
+      project_name, developer_entity, cdc_date, ordinance_date, coc_date, event_date),
+    by = "portal_record_id", relationship = "many-to-one"
+  ) |>
+  inner_join(
+    select(elms_site_meta, matter_id, record_number, elms_channel = spending_channel, elms_agency,
+      introduction_date, passed_date, final_action_date, is_rda_amendment, elms_tif_norm, elms_entity_text),
+    by = "matter_id", relationship = "many-to-one"
+  ) |>
+  mutate(
+    elms_act_dt = coalesce(passed_date, final_action_date, introduction_date),
+    portal_ref_dt = coalesce(ordinance_date, cdc_date),
+    days_cdc_to_elms_intro = as.integer(introduction_date - portal_ref_dt),
+    days_portal_to_elms_act = as.integer(elms_act_dt - portal_ref_dt),
+    days_elms_passed_to_coc = as.integer(coc_date - coalesce(passed_date, final_action_date)),
+    addr_tok_ov = mapply(function(a, b) length(intersect(distinctive_tokens(a), distinctive_tokens(b))),
+      paste(project_name, developer_entity), elms_entity_text),
+    link_method = "address_segment_overlap"
+  ) |>
+  filter(
+    spending_channel == elms_channel,
+    agencies_compatible(portal_agency, elms_agency),
+    # Near-exact passage window (+-45d for RDAs, +-60d for IGAs) OR entity-corroborated RDA CDC-to-Council window OR post-passage amendment
+    if_else(
+      spending_channel == "public_iga",
+      is.na(days_portal_to_elms_act) | abs(days_portal_to_elms_act) <= 60L,
+      is.na(days_portal_to_elms_act) |
+        abs(days_portal_to_elms_act) <= 45L |
+        (days_portal_to_elms_act >= -90L & days_portal_to_elms_act <= 450L & addr_tok_ov >= 1L) |
+        (is_rda_amendment %in% TRUE & days_portal_to_elms_act >= 30L)
+    )
+  ) |>
+  select(-elms_act_dt, -portal_ref_dt, -days_portal_to_elms_act, -addr_tok_ov, -portal_agency, -elms_agency)
+
+# 5b. Link via exact Council approval/passage date + TIF district OR distinctive token overlap
+ord_dt_links <- portal_linkable |>
+  mutate(portal_council_dt = coalesce(ordinance_date, cdc_date)) |>
+  filter(!is.na(portal_council_dt)) |>
+  select(portal_record_id, portal_source, spending_channel, portal_agency, tif_district_norm,
+    project_name, developer_entity, cdc_date, ordinance_date, coc_date, event_date, portal_council_dt) |>
+  inner_join(
+    select(elms_site_meta, matter_id, record_number, elms_channel = spending_channel, elms_agency,
+      introduction_date, passed_date, final_action_date, is_rda_amendment, elms_tif_norm, elms_entity_text) |>
+      mutate(elms_act_dt = coalesce(passed_date, final_action_date)),
+    by = join_by(portal_council_dt == elms_act_dt),
+    relationship = "many-to-many"
+  ) |>
+  filter(spending_channel == elms_channel, agencies_compatible(portal_agency, elms_agency)) |>
+  mutate(
+    same_tif = tif_districts_match(tif_district_norm, elms_tif_norm, elms_entity_text),
+    exact_dt_tok_overlap = mapply(function(a, b) length(intersect(distinctive_tokens(a), distinctive_tokens(b))),
+      paste(project_name, developer_entity), elms_entity_text),
+    tif_compat = tif_districts_compatible(tif_district_norm, elms_tif_norm, elms_entity_text)
+  ) |>
+  filter(same_tif | exact_dt_tok_overlap >= 2L | (exact_dt_tok_overlap >= 1L & tif_compat)) |>
+  group_by(portal_record_id) |>
+  filter(
+    if (any(exact_dt_tok_overlap >= 1L)) exact_dt_tok_overlap >= 1L else n() == 1L
+  ) |>
+  ungroup() |>
+  mutate(
+    days_cdc_to_elms_intro = as.integer(introduction_date - coalesce(ordinance_date, cdc_date)),
+    days_elms_passed_to_coc = as.integer(coc_date - coalesce(passed_date, final_action_date)),
+    link_method = if_else(same_tif, "exact_ordinance_date_and_tif", "exact_date_and_entity_token")
+  ) |>
+  select(-portal_council_dt, -same_tif, -tif_compat, -exact_dt_tok_overlap, -portal_agency, -elms_agency)
+
+# 5c. Link via distinctive non-street/non-mechanical entity tokens (strict: >= 2 tokens, same channel, same agency, tight date window)
+p_toks <- lapply(paste(portal_linkable$project_name, portal_linkable$developer_entity), distinctive_tokens)
+e_toks <- lapply(elms_site_meta$elms_entity_text, distinctive_tokens)
+elms_act_dates <- coalesce(elms_site_meta$passed_date, elms_site_meta$final_action_date, elms_site_meta$introduction_date)
+
+token_matches <- list()
+for (i in seq_len(nrow(portal_linkable))) {
+  if (length(p_toks[[i]]) < 2L) next
+  p_dt <- coalesce(portal_linkable$ordinance_date[i], portal_linkable$cdc_date[i])
+  p_tif <- portal_linkable$tif_district_norm[i]
+  p_ch <- portal_linkable$spending_channel[i]
+  p_ag <- portal_linkable$portal_agency[i]
+  cand_idx <- which(
+    elms_site_meta$spending_channel == p_ch &
+      agencies_compatible(p_ag, elms_site_meta$elms_agency)
+  )
+  if (length(cand_idx) == 0L) next
+  if (!is.na(p_dt)) {
+    dd_signed <- as.integer(elms_act_dates[cand_idx] - p_dt)
+    if (p_ch == "public_iga") {
+      keep_dt <- !is.na(dd_signed) & abs(dd_signed) <= 60L
+    } else {
+      keep_dt <- !is.na(dd_signed) & (
+        (dd_signed >= -90L & dd_signed <= 365L) |
+          (elms_site_meta$is_rda_amendment[cand_idx] %in% TRUE & dd_signed >= 30L)
+      )
+    }
+    cand_idx <- cand_idx[keep_dt]
+  }
+  if (length(cand_idx) == 0L) next
+  # Require compatible TIF district when both sides name one (prevents cross-TIF generic collisions)
+  if (!is.na(p_tif)) {
+    tif_ok <- tif_districts_compatible(
+      rep(p_tif, length(cand_idx)),
+      elms_site_meta$elms_tif_norm[cand_idx],
+      elms_site_meta$elms_entity_text[cand_idx]
+    )
+    cand_idx <- cand_idx[tif_ok]
+  }
+  if (length(cand_idx) == 0L) next
+  overlaps <- vapply(cand_idx, function(j) length(intersect(p_toks[[i]], e_toks[[j]])), integer(1))
+  hits <- cand_idx[overlaps >= 2L]
+  if (length(hits) > 0L) {
+    token_matches[[length(token_matches) + 1L]] <- tibble(
+      portal_record_id = portal_linkable$portal_record_id[i],
+      matter_id = elms_site_meta$matter_id[hits],
+      entity_token_overlap = overlaps[match(hits, cand_idx)],
+      link_method = "tif_and_entity_tokens"
+    )
+  }
+}
+
+tok_links <- bind_rows(token_matches) |>
+  inner_join(
+    select(portal_linkable, portal_record_id, portal_source, spending_channel, tif_district_norm,
+      project_name, developer_entity, cdc_date, ordinance_date, coc_date, event_date),
+    by = "portal_record_id", relationship = "many-to-one"
+  ) |>
+  inner_join(
+    select(elms_site_meta, matter_id, record_number, elms_channel = spending_channel,
+      introduction_date, passed_date, final_action_date, is_rda_amendment, elms_tif_norm, elms_entity_text),
+    by = "matter_id", relationship = "many-to-one"
+  ) |>
+  mutate(
+    days_cdc_to_elms_intro = as.integer(introduction_date - coalesce(ordinance_date, cdc_date)),
+    days_elms_passed_to_coc = as.integer(coc_date - coalesce(passed_date, final_action_date))
+  )
+
+# Combine all Portal <-> eLMS links, preferring address_segment_overlap > exact_ordinance_date_and_tif > tif_and_entity_tokens
+tif_elms_portal_links <- bind_rows(
+  mutate(addr_links, method_rank = 1L, entity_token_overlap = NA_integer_),
+  mutate(ord_dt_links, method_rank = 2L, entity_token_overlap = NA_integer_),
+  mutate(tok_links, method_rank = 3L)
+) |>
+  arrange(portal_record_id, matter_id, method_rank) |>
+  group_by(portal_record_id, matter_id) |>
+  summarise(
+    portal_source = first(portal_source),
+    spending_channel = first(spending_channel),
+    record_number = first(record_number),
+    link_methods = paste(unique(link_method), collapse = ";"),
+    primary_link_method = first(link_method),
+    best_rank = min(method_rank),
+    entity_token_overlap = if (all(is.na(entity_token_overlap))) NA_integer_ else as.integer(max(entity_token_overlap, na.rm = TRUE)),
+    cdc_date = first(cdc_date),
+    ordinance_date = first(ordinance_date),
+    elms_introduction_date = first(introduction_date),
+    elms_passed_date = first(coalesce(passed_date, final_action_date)),
+    coc_date = first(coc_date),
+    days_cdc_to_elms_intro = first(days_cdc_to_elms_intro),
+    days_elms_passed_to_coc = first(days_elms_passed_to_coc),
+    is_amendment_link = first(coalesce(is_rda_amendment, FALSE)),
+    .groups = "drop"
+  ) |>
+  # If a project already has a Tier-1 address link for its original ordinance, drop lower-tier non-amendment noise
+  group_by(portal_record_id) |>
+  filter(
+    is_amendment_link |
+      best_rank == 1L |
+      !any(!is_amendment_link & best_rank == 1L)
+  ) |>
+  ungroup() |>
+  select(-best_rank) |>
+  arrange(portal_record_id, elms_introduction_date, record_number)
+
+SaveData(tif_elms_portal_links, c("portal_record_id", "matter_id"), "../output/tif_elms_portal_links.parquet")
+
+# --- 5d. Link pre-2010 Portal Projects (mex4-ppfc) to Pre-2010 Council Journal Passages (1984-2010) ---
+journals_raw <- arrow::read_parquet("../input/journal_tif_ordinances.parquet")
+journal_passages <- journals_raw |>
+  filter(
+    legislative_stage == "committee_passage",
+    spending_channel %in% c("private_rda", "public_iga", "sbif", "tif_admin_or_plan")
+  ) |>
+  mutate(
+    j_tif_norm = coalesce(norm_tif_name(tif_district_name), extract_title_tif_name(title)),
+    j_entity_text = paste(coalesce(developer_entity, ""), coalesce(title, "")),
+    j_agency = if_else(spending_channel == "public_iga", extract_iga_agency(j_entity_text), NA_character_),
+    j_addr_str = vapply(seq_len(n()), function(k) {
+      arr <- property_addresses[[k]]
+      if (is.null(arr) || length(arr) == 0L) NA_character_ else paste(arr, collapse = "; ")
+    }, character(1))
+  )
+
+# Exclude routine Housing Committee city-owned land sales (no TIF dollars) when matching funded RDA/IGA projects
+journal_funded_cands <- journal_passages |>
+  filter(!(is_city_land_sale %in% TRUE))
+
+portal_pre2010 <- portal_linkable |>
+  filter(!is.na(event_date), event_date < as.Date("2010-12-01"))
+
+# Tier 1: overlapping normalized Chicago address segments
+p_pre_segs <- address_segments(portal_pre2010$portal_record_id, portal_pre2010$address_raw)
+j_segs <- address_segments(journal_funded_cands$journal_item_id, journal_funded_cands$j_addr_str)
+
+j_addr_links <- overlapping_segments(p_pre_segs, j_segs, same_type = FALSE) |>
+  rename(portal_record_id = id, journal_item_id = right_id) |>
+  inner_join(
+    select(portal_pre2010, portal_record_id, portal_source, spending_channel, portal_agency, tif_district_norm,
+      project_name, developer_entity, event_date, cdc_date, coc_date),
+    by = "portal_record_id", relationship = "many-to-one"
+  ) |>
+  inner_join(
+    select(journal_funded_cands, journal_item_id, j_channel = spending_channel, j_agency, j_date = meeting_date,
+      j_intro_date = matched_intro_date, j_lag = days_intro_to_passage, j_sub = is_substitute,
+      j_amend = is_rda_amendment, j_yeas = yeas_count, j_nays = nays_count, j_rule14 = has_rule14_recusal,
+      j_cap = stated_tif_cap, j_printed_pg = printed_page_start, j_title = title, j_entity_text),
+    by = "journal_item_id", relationship = "many-to-one"
+  ) |>
+  mutate(
+    days_portal_to_journal = as.integer(j_date - event_date),
+    addr_tok_ov = mapply(function(a, b) length(intersect(distinctive_tokens(a), distinctive_tokens(b))),
+      paste(project_name, developer_entity), j_entity_text),
+    link_method = "address_segment_overlap",
+    entity_token_overlap = addr_tok_ov,
+    method_rank = 1L
+  ) |>
+  filter(
+    # Require same channel (or exact-day passage on a TIF bond/note ordinance in tif_admin_or_plan)
+    (spending_channel == j_channel | (j_channel == "tif_admin_or_plan" & abs(days_portal_to_journal) <= 7L)),
+    agencies_compatible(portal_agency, j_agency),
+    # Near-exact passage (+-45d RDA / +-60d IGA) OR entity-corroborated RDA CDC-to-Council window OR post-passage amendment
+    if_else(
+      spending_channel == "public_iga",
+      abs(days_portal_to_journal) <= 60L,
+      abs(days_portal_to_journal) <= 45L |
+        (days_portal_to_journal >= -90L & days_portal_to_journal <= 450L & addr_tok_ov >= 1L) |
+        (j_amend %in% TRUE & days_portal_to_journal >= 30L)
+    )
+  ) |>
+  select(-addr_tok_ov, -portal_agency, -j_agency, -j_entity_text)
+
+# Tier 2 & 3: date proximity (exact / +-45d) OR >= 2 distinctive non-street entity tokens within strict channel/agency/date guards
+p_pre_toks <- lapply(paste(portal_pre2010$project_name, portal_pre2010$developer_entity), distinctive_tokens)
+j_toks <- lapply(journal_funded_cands$j_entity_text, distinctive_tokens)
+
+j_dt_tok_matches <- list()
+for (i in seq_len(nrow(portal_pre2010))) {
+  p_dt <- portal_pre2010$event_date[i]
+  p_tif <- portal_pre2010$tif_district_norm[i]
+  p_ch <- portal_pre2010$spending_channel[i]
+  p_ag <- portal_pre2010$portal_agency[i]
+  pt <- p_pre_toks[[i]]
+
+  cands <- which(
+    journal_funded_cands$spending_channel == p_ch &
+      agencies_compatible(p_ag, journal_funded_cands$j_agency) &
+      journal_funded_cands$meeting_date >= (p_dt - 90L) &
+      (journal_funded_cands$meeting_date <= (p_dt + 365L) | journal_funded_cands$is_rda_amendment %in% TRUE)
+  )
+  if (length(cands) == 0L) next
+  dd_signed <- as.integer(journal_funded_cands$meeting_date[cands] - p_dt)
+  dd <- abs(dd_signed)
+  ov <- if (length(pt) > 0L) {
+    vapply(cands, function(j) length(intersect(pt, j_toks[[j]])), integer(1))
+  } else {
+    integer(length(cands))
+  }
+  same_tif <- tif_districts_match(
+    rep(p_tif, length(cands)),
+    journal_funded_cands$j_tif_norm[cands],
+    journal_funded_cands$j_entity_text[cands]
+  )
+
+  # Tier 2: exact passage date (or <= 45d CDC-to-Council window) + (>= 1 distinctive token OR unique exact-date same TIF)
+  tif_compat <- tif_districts_compatible(
+    rep(p_tif, length(cands)),
+    journal_funded_cands$j_tif_norm[cands],
+    journal_funded_cands$j_entity_text[cands]
+  )
+  unique_exact_tif <- (dd == 0L & same_tif) & (sum(dd == 0L & same_tif) == 1L) & !any(dd == 0L & ov >= 1L)
+  t2 <- dd <= 45L & (ov >= 2L | (ov >= 1L & tif_compat) | unique_exact_tif)
+  # Tier 3: strict >= 2 distinctive non-street tokens + TIF compatibility (when both sides name a TIF)
+  if (p_ch == "public_iga") {
+    t3 <- !t2 & tif_compat & ov >= 2L & dd <= 60L
+  } else {
+    t3 <- !t2 & tif_compat & ov >= 2L & (
+      (dd_signed >= -90L & dd_signed <= 365L) |
+        (journal_funded_cands$is_rda_amendment[cands] %in% TRUE & dd_signed >= 30L)
+    )
+  }
+
+  hit_pos <- which(t2 | t3)
+  if (length(hit_pos) > 0L) {
+    hits <- cands[hit_pos]
+    j_dt_tok_matches[[length(j_dt_tok_matches) + 1L]] <- tibble(
+      portal_record_id = portal_pre2010$portal_record_id[i],
+      journal_item_id = journal_funded_cands$journal_item_id[hits],
+      entity_token_overlap = ov[hit_pos],
+      link_method = if_else(t2[hit_pos], "date_window_and_tif_or_token", "tif_and_entity_tokens"),
+      method_rank = if_else(t2[hit_pos], 2L, 3L)
+    )
+  }
+}
+
+j_tok_links <- bind_rows(j_dt_tok_matches) |>
+  inner_join(
+    select(portal_pre2010, portal_record_id, portal_source, spending_channel, tif_district_norm,
+      project_name, developer_entity, event_date, cdc_date, coc_date),
+    by = "portal_record_id", relationship = "many-to-one"
+  ) |>
+  inner_join(
+    select(journal_funded_cands, journal_item_id, j_channel = spending_channel, j_date = meeting_date,
+      j_intro_date = matched_intro_date, j_lag = days_intro_to_passage, j_sub = is_substitute,
+      j_amend = is_rda_amendment, j_yeas = yeas_count, j_nays = nays_count, j_rule14 = has_rule14_recusal,
+      j_cap = stated_tif_cap, j_printed_pg = printed_page_start, j_title = title),
+    by = "journal_item_id", relationship = "many-to-one"
+  ) |>
+  mutate(days_portal_to_journal = as.integer(j_date - event_date))
+
+tif_journal_portal_links <- bind_rows(j_addr_links, j_tok_links) |>
+  arrange(portal_record_id, journal_item_id, method_rank) |>
+  group_by(portal_record_id, journal_item_id) |>
+  summarise(
+    portal_source = first(portal_source),
+    spending_channel = first(spending_channel),
+    journal_channel = first(j_channel),
+    link_methods = paste(unique(link_method), collapse = ";"),
+    primary_link_method = first(link_method),
+    best_rank = min(method_rank),
+    entity_token_overlap = if (all(is.na(entity_token_overlap))) NA_integer_ else as.integer(max(entity_token_overlap, na.rm = TRUE)),
+    portal_event_date = first(event_date),
+    journal_meeting_date = first(j_date),
+    journal_printed_page = first(j_printed_pg),
+    days_portal_to_journal = first(days_portal_to_journal),
+    journal_intro_date = first(j_intro_date),
+    journal_days_intro_to_passage = first(j_lag),
+    journal_is_substitute = first(j_sub),
+    journal_is_rda_amendment = first(j_amend),
+    journal_yeas_count = first(j_yeas),
+    journal_nays_count = first(j_nays),
+    journal_has_rule14_recusal = first(j_rule14),
+    journal_stated_tif_cap = first(j_cap),
+    .groups = "drop"
+  ) |>
+  group_by(portal_record_id) |>
+  filter(
+    journal_is_rda_amendment %in% TRUE |
+      best_rank == 1L |
+      !any(!(journal_is_rda_amendment %in% TRUE) & best_rank == 1L)
+  ) |>
+  ungroup() |>
+  select(-best_rank) |>
+  arrange(portal_record_id, journal_is_rda_amendment, abs(coalesce(days_portal_to_journal, 999999L)), journal_item_id)
+
+cat(sprintf("Pre-2010 Portal <-> Journal links: %d links covering %d / %d pre-2010 mex4-ppfc projects (%.1f%%).\n",
+  nrow(tif_journal_portal_links),
+  n_distinct(tif_journal_portal_links$portal_record_id),
+  nrow(portal_pre2010),
+  100 * n_distinct(tif_journal_portal_links$portal_record_id) / max(1L, nrow(portal_pre2010))))
+
+SaveData(tif_journal_portal_links, c("portal_record_id", "journal_item_id"), "../output/tif_journal_portal_links.parquet")
+
+# --- 5e. Resolve post-2010 eLMS RDA Amendments citing pre-2010 parents -> exact Journal parent_journal_item_id ---
+j_pass_toks <- lapply(journal_passages$j_entity_text, distinctive_tokens)
+
+elms_pre2010_amends <- elms_parsed |>
+  filter(is_rda_amendment, !is.na(parent_ordinance_date), parent_ordinance_date < as.Date("2010-12-01")) |>
+  mutate(
+    cited_start_page = suppressWarnings(as.integer(str_extract(coalesce(parent_journal_pages, ""), "^[0-9]{3,6}"))),
+    elms_tif_norm = norm_tif_name(tif_district_name)
+  )
+
+parent_link_rows <- vector("list", nrow(elms_pre2010_amends))
+for (i in seq_len(nrow(elms_pre2010_amends))) {
+  erow <- elms_pre2010_amends[i, ]
+  pdt <- erow$parent_ordinance_date
+  cpg <- erow$cited_start_page
+  etoks <- distinctive_tokens(paste(erow$developer_entity, erow$tif_district_name))
+  etif <- erow$elms_tif_norm
+
+  cands <- which(abs(as.integer(journal_passages$meeting_date - pdt)) <= 30L)
+  best_idx <- NA_integer_
+  best_method <- NA_character_
+
+  if (length(cands) > 0L) {
+    exact_dt <- cands[journal_passages$meeting_date[cands] == pdt]
+    # Tier 1: exact passage date + cited Journal printed page range overlap
+    if (length(exact_dt) > 0L && !is.na(cpg)) {
+      pg_hits <- exact_dt[
+        !is.na(journal_passages$printed_page_start[exact_dt]) &
+          cpg >= (journal_passages$printed_page_start[exact_dt] - 5L) &
+          cpg <= (coalesce(journal_passages$printed_page_end[exact_dt], journal_passages$printed_page_start[exact_dt] + 20L) + 10L)
+      ]
+      if (length(pg_hits) > 0L) {
+        best_idx <- pg_hits[which.min(abs(journal_passages$printed_page_start[pg_hits] - cpg))]
+        best_method <- "exact_date_and_printed_page"
+      }
+    }
+    # Tier 2: exact passage date + entity token or TIF district match
+    if (is.na(best_idx) && length(exact_dt) > 0L) {
+      ov <- if (length(etoks) > 0L) vapply(exact_dt, function(j) length(intersect(etoks, j_pass_toks[[j]])), integer(1)) else integer(length(exact_dt))
+      same_t <- !is.na(etif) & journal_passages$j_tif_norm[exact_dt] %in% etif
+      is_rda <- journal_passages$spending_channel[exact_dt] == "private_rda"
+      score <- ov * 10L + as.integer(same_t) * 5L + as.integer(is_rda) * 2L
+      if (max(score) >= 5L) {
+        best_idx <- exact_dt[which.max(score)]
+        best_method <- "exact_date_and_entity_or_tif"
+      }
+    }
+    # Tier 3: within +-30 days + >= 2 distinctive developer/TIF tokens
+    if (is.na(best_idx) && length(etoks) > 0L) {
+      ov <- vapply(cands, function(j) length(intersect(etoks, j_pass_toks[[j]])), integer(1))
+      if (max(ov) >= 2L) {
+        best_idx <- cands[which.max(ov)]
+        best_method <- "date_30d_and_entity_tokens"
+      }
+    }
+  }
+
+  parent_link_rows[[i]] <- tibble(
+    elms_matter_id = erow$matter_id,
+    elms_record_number = erow$record_number,
+    amendment_sequence = erow$amendment_sequence,
+    elms_introduction_date = erow$introduction_date,
+    elms_developer_entity = erow$developer_entity,
+    cited_parent_date = pdt,
+    cited_parent_journal_pages = erow$parent_journal_pages,
+    parent_journal_item_id = if (!is.na(best_idx)) journal_passages$journal_item_id[best_idx] else NA_character_,
+    parent_journal_date = if (!is.na(best_idx)) journal_passages$meeting_date[best_idx] else as.Date(NA),
+    parent_printed_page_start = if (!is.na(best_idx)) journal_passages$printed_page_start[best_idx] else NA_integer_,
+    parent_spending_channel = if (!is.na(best_idx)) journal_passages$spending_channel[best_idx] else NA_character_,
+    parent_title = if (!is.na(best_idx)) journal_passages$title[best_idx] else NA_character_,
+    parent_stated_tif_cap = if (!is.na(best_idx)) journal_passages$stated_tif_cap[best_idx] else NA_real_,
+    parent_is_substitute = if (!is.na(best_idx)) journal_passages$is_substitute[best_idx] else NA,
+    parent_yeas_count = if (!is.na(best_idx)) journal_passages$yeas_count[best_idx] else NA_integer_,
+    parent_link_method = best_method,
+    years_original_to_amendment = if (!is.na(best_idx) && !is.na(erow$introduction_date)) {
+      as.numeric(erow$introduction_date - journal_passages$meeting_date[best_idx]) / 365.25
+    } else {
+      NA_real_
+    }
+  )
+}
+
+tif_elms_to_journal_parent_links <- bind_rows(parent_link_rows) |>
+  arrange(cited_parent_date, elms_introduction_date)
+
+cat(sprintf("Cross-era parent resolution: %d / %d post-2010 RDA amendments citing pre-2010 parents resolved to exact Journal parent_journal_item_id.\n",
+  sum(!is.na(tif_elms_to_journal_parent_links$parent_journal_item_id)),
+  nrow(tif_elms_to_journal_parent_links)))
+
+SaveData(tif_elms_to_journal_parent_links, "elms_matter_id", "../output/tif_elms_to_journal_parent_links.parquet")
+
+# --- 6. Link TIF Projects (Portal + eLMS RDAs) to Rezoning Filings (1990-2026) ---
+rezoning_filings <- read_csv(
+  "../input/rezoning_filings.csv",
+  col_types = cols(
+    id = col_character(), record_number = col_character(), application_number = col_character(),
+    introduction_date = col_date(), outcome_date = col_date(), passed_date = col_date(),
+    longitude = col_double(), latitude = col_double(), ward = col_integer(),
+    planned_development = col_integer(), days_to_passage = col_integer(),
+    form_dwelling_units = col_integer(), .default = col_character()
+  )
+)
+rezoning_units <- read_csv("../input/rezoning_units.csv", show_col_types = FALSE) |>
+  select(id = matter_id, pd_or_form_units = dwelling_units, units_source)
+aro_answers <- read_csv("../input/aro_answers.csv", show_col_types = FALSE) |>
+  select(id = matter_id, aro_answer)
+alderman_strictness <- read_csv("../input/alderman_zoning_measures.csv", show_col_types = FALSE) |>
+  select(alderman, alderman_stall_shrunk = stall_shrunk, alderman_delay_shrunk = delay_shrunk,
+    alderman_downzoning_rate_shrunk = downzoning_rate_shrunk)
+
+rezonings <- rezoning_filings |>
+  left_join(rezoning_units, by = "id", relationship = "one-to-one") |>
+  left_join(aro_answers, by = "id", relationship = "one-to-one") |>
+  left_join(alderman_strictness, by = "alderman", relationship = "many-to-one") |>
+  mutate(rezoning_dwelling_units = coalesce(pd_or_form_units, form_dwelling_units))
+
+# 6a. Address-segment links (Portal parcel-level projects + eLMS parsed RDA ordinances <-> Rezoning filings)
+rez_segs <- address_segments(rezonings$id, rezonings$address)
+
+portal_site_for_rez <- portal_all |>
+  filter(!is_district_level, portal_source %in% c("funded_rda_iga", "economic_development", "sbif")) |>
+  transmute(
+    tif_source = portal_source,
+    tif_id = portal_record_id,
+    tif_spending_channel = spending_channel,
+    tif_event_date = event_date,
+    tif_address = address_raw,
+    latitude, longitude
+  )
+
+elms_rda_for_rez <- elms_parsed |>
+  transmute(
+    tif_source = "elms_rda",
+    tif_id = matter_id,
+    tif_spending_channel = "private_rda",
+    tif_event_date = introduction_date,
+    tif_address = vapply(property_addresses, function(a) if (length(a) == 0L) NA_character_ else paste(a, collapse = "; "), character(1)),
+    latitude = NA_real_,
+    longitude = NA_real_
+  )
+
+journal_rda_for_rez <- journal_passages |>
+  filter(spending_channel == "private_rda", !is.na(j_addr_str)) |>
+  transmute(
+    tif_source = "journal_rda",
+    tif_id = journal_item_id,
+    tif_spending_channel = "private_rda",
+    tif_event_date = meeting_date,
+    tif_address = j_addr_str,
+    latitude = NA_real_,
+    longitude = NA_real_
+  )
+
+tif_sites_for_rez <- bind_rows(portal_site_for_rez, elms_rda_for_rez, journal_rda_for_rez)
+tif_rez_segs <- address_segments(paste(tif_sites_for_rez$tif_source, tif_sites_for_rez$tif_id, sep = "||"), tif_sites_for_rez$tif_address)
+
+rez_addr_links <- overlapping_segments(tif_rez_segs, rez_segs, same_type = FALSE) |>
+  tidyr::separate_wider_delim(id, delim = "||", names = c("tif_source", "tif_id")) |>
+  rename(rezoning_id = right_id) |>
+  mutate(link_method = "address_segment_overlap", distance_m = NA_real_)
+
+# 6b. Spatial proximity links (<= 50 meters in CRS 3435) for geocoded Portal projects <-> geocoded Rezonings
+tif_geo <- portal_site_for_rez |>
+  filter(is.finite(latitude), is.finite(longitude)) |>
+  sf::st_as_sf(coords = c("longitude", "latitude"), crs = 4326) |>
+  sf::st_transform(3435)
+rez_geo <- rezonings |>
+  filter(is.finite(latitude), is.finite(longitude)) |>
+  select(rezoning_id = id, longitude, latitude) |>
+  sf::st_as_sf(coords = c("longitude", "latitude"), crs = 4326) |>
+  sf::st_transform(3435)
+
+# 50 meters = 164.042 US survey feet in EPSG:3435
+within_50m <- sf::st_is_within_distance(tif_geo, rez_geo, dist = 50 / 0.3048)
+spatial_link_rows <- vector("list", nrow(tif_geo))
+for (i in seq_len(nrow(tif_geo))) {
+  hits <- within_50m[[i]]
+  if (length(hits) == 0L) next
+  dists_m <- as.numeric(sf::st_distance(tif_geo[i, ], rez_geo[hits, ])) * 0.3048
+  spatial_link_rows[[i]] <- tibble(
+    tif_source = tif_geo$tif_source[i],
+    tif_id = tif_geo$tif_id[i],
+    rezoning_id = rez_geo$rezoning_id[hits],
+    link_method = "spatial_within_50m",
+    distance_m = dists_m
+  )
+}
+rez_spatial_links <- bind_rows(spatial_link_rows)
+
+# Combine address + spatial links, deduplicate per (tif_source, tif_id, rezoning_id), enrich with rezoning metadata
+tif_rezoning_links <- bind_rows(rez_addr_links, rez_spatial_links) |>
+  group_by(tif_source, tif_id, rezoning_id) |>
+  summarise(
+    link_methods = paste(sort(unique(link_method)), collapse = ";"),
+    distance_m = if (all(is.na(distance_m))) NA_real_ else min(distance_m, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  inner_join(
+    select(tif_sites_for_rez, tif_source, tif_id, tif_spending_channel, tif_event_date),
+    by = c("tif_source", "tif_id"), relationship = "many-to-one"
+  ) |>
+  inner_join(
+    select(rezonings, rezoning_id = id, rezoning_source = source, rezoning_record_number = record_number,
+      rezoning_filer = filer, rezoning_direction = direction, rezoning_outcome = outcome,
+      rezoning_intro_date = introduction_date, rezoning_passed_date = passed_date,
+      rezoning_days_to_passage = days_to_passage, rezoning_planned_development = planned_development,
+      rezoning_dwelling_units, aro_answer, rezoning_ward = ward, rezoning_alderman = alderman,
+      alderman_stall_shrunk, alderman_delay_shrunk, alderman_downzoning_rate_shrunk),
+    by = "rezoning_id", relationship = "many-to-one"
+  ) |>
+  mutate(
+    days_rezoning_intro_to_tif = as.integer(tif_event_date - rezoning_intro_date),
+    days_rezoning_pass_to_tif = as.integer(tif_event_date - rezoning_passed_date),
+    within_3yr_window = !is.na(days_rezoning_intro_to_tif) & abs(days_rezoning_intro_to_tif) <= 1095L,
+    within_5yr_window = !is.na(days_rezoning_intro_to_tif) & abs(days_rezoning_intro_to_tif) <= 1825L
+  ) |>
+  arrange(tif_source, tif_id, abs(coalesce(days_rezoning_intro_to_tif, 999999L)), rezoning_id)
+
+SaveData(tif_rezoning_links, c("tif_source", "tif_id", "rezoning_id"), "../output/tif_rezoning_links.parquet")
+
+# --- 7. Attach best eLMS & Rezoning summary keys onto portal_tif_crosswalk.parquet ---
+best_elms <- tif_elms_portal_links |>
+  arrange(portal_record_id, is_amendment_link, abs(coalesce(days_cdc_to_elms_intro, 999999L))) |>
+  group_by(portal_record_id) |>
+  summarise(
+    n_linked_elms_matters = n(),
+    linked_elms_matter_id = first(matter_id),
+    linked_elms_record_number = first(record_number),
+    elms_link_method = first(primary_link_method),
+    .groups = "drop"
+  )
+
+best_journal <- tif_journal_portal_links |>
+  arrange(portal_record_id, journal_is_rda_amendment, abs(coalesce(days_portal_to_journal, 999999L))) |>
+  group_by(portal_record_id) |>
+  summarise(
+    n_linked_journal_items = n(),
+    linked_journal_item_id = first(journal_item_id),
+    journal_link_method = first(primary_link_method),
+    journal_days_intro_to_passage = first(journal_days_intro_to_passage),
+    journal_is_substitute = first(journal_is_substitute),
+    journal_yeas_count = first(journal_yeas_count),
+    journal_rule14_recusal = first(journal_has_rule14_recusal),
+    .groups = "drop"
+  )
+
+best_rez <- tif_rezoning_links |>
+  filter(!(tif_source %in% c("elms_rda", "journal_rda"))) |>
+  arrange(tif_id, desc(within_3yr_window), desc(within_5yr_window), abs(coalesce(days_rezoning_intro_to_tif, 999999L))) |>
+  group_by(portal_record_id = tif_id) |>
+  summarise(
+    n_linked_rezonings_all = n(),
+    n_linked_rezonings_3yr = sum(within_3yr_window, na.rm = TRUE),
+    nearest_rezoning_id = first(rezoning_id),
+    nearest_rezoning_link_method = first(link_methods),
+    nearest_rezoning_days_diff = first(days_rezoning_intro_to_tif),
+    .groups = "drop"
+  )
+
+portal_tif_crosswalk <- portal_all |>
+  left_join(best_elms, by = "portal_record_id", relationship = "one-to-one") |>
+  left_join(best_journal, by = "portal_record_id", relationship = "one-to-one") |>
+  left_join(best_rez, by = "portal_record_id", relationship = "one-to-one") |>
+  mutate(
+    n_linked_elms_matters = coalesce(n_linked_elms_matters, 0L),
+    n_linked_journal_items = coalesce(n_linked_journal_items, 0L),
+    n_linked_rezonings_all = coalesce(n_linked_rezonings_all, 0L),
+    n_linked_rezonings_3yr = coalesce(n_linked_rezonings_3yr, 0L)
+  ) |>
+  arrange(portal_source, event_date, portal_record_id)
+
+stopifnot(!anyDuplicated(portal_tif_crosswalk$portal_record_id))
+cat(sprintf(
+  "Built portal_tif_crosswalk: %d total rows (%d site-level, %d district-level).\n",
+  nrow(portal_tif_crosswalk),
+  sum(!portal_tif_crosswalk$is_district_level),
+  sum(portal_tif_crosswalk$is_district_level)
+))
+print(count(portal_tif_crosswalk, portal_source, spending_channel))
+
+SaveData(portal_tif_crosswalk, "portal_record_id", "../output/portal_tif_crosswalk.parquet")

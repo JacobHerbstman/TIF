@@ -1,0 +1,29 @@
+File: tif_funded_rda_iga_projects.csv
+Rows: 744
+Columns: 19
+SHA-256 (saved bytes): b4cf5cac88289d0a33a5a416e50ee2e87f06477a1542b0681aeefe8fbaa78e03
+Key: not declared in this report
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                column inferred_type non_missing distinct                min                max               mean                 sd
+                    id        BIGINT         744      744               1001             502020 26943.022849462366  93943.90189064738
+          tif_district       VARCHAR         738      180                  -                  -                  -                  -
+          project_name       VARCHAR         744      744                  -                  -                  -                  -
+               address       VARCHAR         739      656                  -                  -                  -                  -
+             developer       VARCHAR         691      355                  -                  -                  -                  -
+   project_description       VARCHAR         736      676                  -                  -                  -                  -
+              cdc_date     TIMESTAMP         744      367                  -                  -                  -                  -
+              coc_date     TIMESTAMP         263      242                  -                  -                  -                  -
+       approved_amount        DOUBLE         744      405                1.0        959000000.0   8910301.80735215 46153765.653351806
+    total_project_cost        DOUBLE         735      610                0.0       3600000000.0 32969558.540530607 164140879.13633582
+tif_subsidy_percentage        DOUBLE         736      475               1.45             103.17 50.609877717391335  36.82935997694717
+      affordable_units        BIGINT         155       97                  0                407  75.81290322580645  58.85462908636137
+                  ward        BIGINT         742       48                  0                 50 24.353099730458222 14.144019583337892
+        community_area       VARCHAR         738       78                  -                  -                  -                  -
+          x_coordinate        DOUBLE         739      651 1129964.8974573843 1202840.8498467663 1165314.0354821482 13426.090479679611
+          y_coordinate        DOUBLE         739      651 1821874.2672044556 1950386.0705585564 1895848.8419052942 27994.979867863112
+              latitude        DOUBLE         739      651      41.6661129912      42.0194953262  41.86979644951404 0.0769677894891639
+             longitude        DOUBLE         739      651     -87.7979100552     -87.5324187725 -87.66858183149449 0.0488814952321352
+              location       VARCHAR         739      651                  -                  -                  -                  -

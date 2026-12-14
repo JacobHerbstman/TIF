@@ -1,0 +1,20 @@
+File: tif_status_eligibility.csv
+Rows: 185
+Columns: 10
+SHA-256 (saved bytes): ac5f06ff84b095625e55bfc2b29649d6837fd8c61786f0adea1fefa23beface4
+Key: not declared in this report
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                   column inferred_type non_missing distinct  min  max               mean                sd
+                   status       VARCHAR         185        4    -    -                  -                 -
+               ref_number       VARCHAR         185      184    -    -                  -                 -
+        tif_district_name       VARCHAR         185      185    -    -                  -                 -
+         designation_date     TIMESTAMP         185      122    -    -                  -                 -
+         designation_year        BIGINT         185       32 1984 2022  2000.827027027027 6.855838857461801
+      end_expiration_date     TIMESTAMP         185       35    -    -                  -                 -
+          expiration_year        BIGINT         185       34 2008 2052 2024.0162162162162  8.13772460163939
+        blighting_factors       BOOLEAN         185        2    -    -                  -                 -
+     conservation_factors       BOOLEAN         185        2    -    -                  -                 -
+tif_eligiblity_study_plan       VARCHAR         185      185    -    -                  -                 -

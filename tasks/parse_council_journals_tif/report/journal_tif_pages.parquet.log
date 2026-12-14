@@ -1,0 +1,19 @@
+File: journal_tif_pages.parquet
+Rows: 45847
+Columns: 9
+SHA-256 (saved bytes): a07457651ce014aa432090a3f49294bbd7cc50ae6e2bb03f27b8ef414b270f37
+Key: journal_id, pdf_page
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+           column inferred_type non_missing distinct  min    max               mean                 sd
+       journal_id       VARCHAR       45847      431    -      -                  -                  -
+             year       INTEGER       45847       27 1984   2010 2001.4261783759025   5.70311285545602
+     meeting_date          DATE       45847      431    -      -                  -                  -
+     meeting_type       VARCHAR       45847        3    -      -                  -                  -
+         pdf_page       INTEGER       45847     2307    2   4116  513.2717953192139  439.2702904651021
+     printed_page       INTEGER       43977    37647    1 110124  49541.26732155445 29830.519559395034
+is_direct_tif_hit       BOOLEAN       45847        2    -      -                  -                  -
+ finance_toc_page       INTEGER       30722      173   10 108237   52123.5429985027 30994.141503801668
+        page_text       VARCHAR       45847    45840    -      -                  -                  -

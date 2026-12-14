@@ -1,0 +1,19 @@
+File: council_journal_scan_summary.csv
+Rows: 594
+Columns: 9
+SHA-256 (saved bytes): 3152d0f19e51865c55b604e4c109eb69f0c3e931c3f4d25fb2619be23e072495
+Key: journal_id
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+          column inferred_type non_missing distinct  min    max               mean                 sd
+      journal_id       VARCHAR         594      594    -      -                  -                  -
+            year        BIGINT         594       27 1984   2010 1994.6498316498316  8.048458315306812
+    meeting_date          DATE         594      580    -      -                  -                  -
+    meeting_type       VARCHAR         594        3    -      -                  -                  -
+       pdf_pages        BIGINT         594      453    2   4727  986.7239057239058  859.7309716081094
+ extracted_pages        BIGINT         594      453    2   4727  986.7239057239058  859.7309716081094
+ n_tif_hit_pages        BIGINT         594      179    0    988  57.91245791245791  95.74942219817339
+  n_cached_pages        BIGINT         594      208    0   1260  77.18350168350169  123.0536906790737
+finance_toc_page        BIGINT         189      180   10 108237  46737.89947089947 33408.004658162994

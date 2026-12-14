@@ -1,0 +1,33 @@
+File: desc_spending_mix_by_alderman.csv
+Rows: 123
+Columns: 23
+SHA-256 (saved bytes): bc3f057462b6a949976634c70f66d3a3172788f76e222ad2b84b3ffa80eb3702
+Key: alderman
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                   column inferred_type non_missing distinct                  min                 max                   mean                   sd
+                 alderman       VARCHAR         123      123                    -                   -                      -                    -
+         n_total_projects        BIGINT         123       56                    1                 398     27.520325203252032     40.9486582965403
+            n_private_rda        BIGINT         123       15                    0                  39      2.910569105691057    4.883911577456615
+             n_public_iga        BIGINT         123       14                    0                  35     2.7154471544715446    4.701796526552642
+                   n_sbif        BIGINT         123       49                    0                 204     18.552845528455286   24.497642326181452
+               n_tifworks        BIGINT         123       16                    0                 120      3.341463414634146   11.536704979121629
+            dollars_total        DOUBLE         123      123              19872.0         994046250.0     52797154.583333276   137561666.28966895
+      dollars_private_rda        DOUBLE         123       89                  0.0         552133639.0     27184082.620406505    67433060.16474843
+       dollars_public_iga        DOUBLE         123       80                  0.0         974731000.0      24112367.94601626   109654573.73379394
+             dollars_sbif        DOUBLE         123      109                  0.0  14447281.570000006     1304610.6173983738    1679898.312631762
+         dollars_tifworks        DOUBLE         123       57                  0.0   8723779.949999997     196093.39951219514    834281.2308413249
+   affordable_units_total        BIGINT         123       53                    0                1714       93.6829268292683    219.0734331961479
+       first_project_year        BIGINT         123       27                 1998                2025     2010.3252032520325     8.04240394588843
+        last_project_year        BIGINT         123       23                 1999                2026     2018.1138211382113    7.387631724195245
+             wards_served       VARCHAR         123       50                    -                   -                      -                    -
+share_dollars_private_rda        DOUBLE         123       87                  0.0                 1.0     0.5330158780229133   0.3876552546492906
+ share_dollars_public_iga        DOUBLE         123       82                  0.0  0.9805690630591887    0.25953246615315584   0.3029279006357949
+       share_dollars_sbif        DOUBLE         123       98                  0.0                 1.0    0.19640601843627495  0.31013552733149446
+          years_in_office        DOUBLE         108       40  0.07665982203969883  16.654346338124572      7.347377493852509    4.784903441299086
+     applications_decided        BIGINT          87       56                    1                 402     46.310344827586206    65.34653784263743
+             stall_shrunk        DOUBLE          56       56 -0.05802601689509931 0.07318934555792865 -0.0044070846180509155  0.03148530394375897
+             delay_shrunk        DOUBLE          56       56 -0.03034997703588732 0.04685723869486758 -0.0013522975024867264 0.016996756712237285
+   downzoning_rate_shrunk        DOUBLE         108       80  0.06346331114702697   3.840871732775222     0.7197073834029419   0.7121720159813024

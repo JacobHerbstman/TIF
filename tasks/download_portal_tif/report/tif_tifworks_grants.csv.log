@@ -1,0 +1,29 @@
+File: tif_tifworks_grants.csv
+Rows: 411
+Columns: 19
+SHA-256 (saved bytes): 9ba8b1dc1e4790ec61511ff9b5998457c80834f16b1bc35158c9e5ad96d9588f
+Key: not declared in this report
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                    column inferred_type non_missing distinct   min        max               mean                 sd
+              project_name       VARCHAR         411      339     -          -                  -                  -
+            applicant_name       VARCHAR         411      125     -          -                  -                  -
+            address_number        BIGINT         411      254    56      11700  2857.654501216545  2021.972806829745
+       address_number_high        BIGINT           5        4   624       3443             2178.8 1238.2199723797062
+          street_direction       VARCHAR         411        4     -          -                  -                  -
+               street_name       VARCHAR         411      145     -          -                  -                  -
+               street_type       VARCHAR         410        7     -          -                  -                  -
+                      ward        BIGINT         411       41     1         50 27.423357664233578 10.898907504706816
+            community_area       VARCHAR         411       51     -          -                  -                  -
+              tif_district       VARCHAR         411       75     -          -                  -                  -
+             approval_date     TIMESTAMP          99       55     -          -                  -                  -
+           completion_date     TIMESTAMP         411      125     -          -                  -                  -
+           industry_sector       VARCHAR         411       27     -          -                  -                  -
+       project_description       VARCHAR         411      182     -          -                  -                  -
+          incentive_amount        DOUBLE         411      251 287.5 2307968.12  58684.88598540144  165945.2538867501
+        total_project_cost        DOUBLE         411      257   0.0 2307968.12  57188.19055961071  163926.3532281132
+ jobs_created_aspirational        BIGINT         410       23     0        250 2.6707317073170733  15.84201871355125
+jobs_retained_aspirational        BIGINT         410       72     0        300  19.57560975609756  38.71594745109051
+                  location       VARCHAR         411      271     -          -                  -                  -

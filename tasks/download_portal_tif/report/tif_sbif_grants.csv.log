@@ -1,0 +1,29 @@
+File: tif_sbif_grants.csv
+Rows: 2287
+Columns: 19
+SHA-256 (saved bytes): ea7d8497d285d053e4e5ae7657115f89ca69514f38961a00aaa10f8b36bd646b
+Key: not declared in this report
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                    column inferred_type non_missing distinct   min        max               mean                 sd
+              project_name       VARCHAR        2287     1934     -          -                  -                  -
+            applicant_name       VARCHAR        2287     1822     -          -                  -                  -
+            address_number        DOUBLE        2287     1412   7.0    11946.0 3779.3561434193266  2231.322496749814
+       address_number_high        BIGINT         277      250    10      11720  3686.895306859206 2513.6516165022877
+          street_direction       VARCHAR        2287        4     -          -                  -                  -
+               street_name       VARCHAR        2287      256     -          -                  -                  -
+               street_type       VARCHAR        2279       11     -          -                  -                  -
+                      ward        BIGINT        2287       47     1         50  28.94009619588981 13.627252447378488
+            community_area       VARCHAR        2287      115     -          -                  -                  -
+              tif_district       VARCHAR        2287      121     -          -                  -                  -
+             approval_date     TIMESTAMP        1841     1133     -          -                  -                  -
+           completion_date     TIMESTAMP        2287     1521     -          -                  -                  -
+             property_type       VARCHAR        2284       30     -          -                  -                  -
+       project_description       VARCHAR        2287     2093     -          -                  -                  -
+          incentive_amount        DOUBLE        2287     1636 330.5  310585.24  70368.38033231304  50535.22734833454
+        total_project_cost        DOUBLE        2287     2115   0.0 3007359.75 137816.55279842598 168539.74544129998
+ jobs_created_aspirational        BIGINT        1648       48     0        150  5.080097087378641  9.753782047420202
+jobs_retained_aspirational        BIGINT        1598       92     0        230 12.352941176470589 19.356894916911127
+                  location       VARCHAR        2280     1723     -          -                  -                  -

@@ -1,5 +1,5 @@
 # #################################################
-# ## Generic gitignore for a task-based workflow
+# ## Gitignore for task-based Chicago TIF workflow
 # #################################################
 
 # --- System & Editor Files ---
@@ -7,25 +7,44 @@
 .Rhistory
 __pycache__/
 node_modules/
+Rplots.pdf
+**/code/Rplots.pdf
 
-# --- Log files ---
+# --- Logs & Batch ---
 *.log
 slurmlogs/
+tasks/*/code/run.sbatch
 
-# --- Raw & Intermediate Data ---
-# Ignore the entire raw data directory
-data_raw/
+# Keep deterministic SaveData reports tracked in git
+!tasks/*/report/
+!tasks/*/report/*.csv.log
+!tasks/*/report/*.parquet.log
+!tasks/*/report/*.gpkg.log
 
-# Ignore the contents of all task input/output/temp folders
+# --- Task Data Directories (flat input/output/temp) ---
 tasks/*/input/
 tasks/*/output/
 tasks/*/temp/
-tasks/**/input/
-tasks/**/output/
-tasks/**/temp/
+tasks/audits/*/input/
+tasks/audits/*/output/
+tasks/audits/*/temp/
+!tasks/audits/*/report/
+!tasks/audits/*/report/*.csv.log
+!tasks/audits/*/report/*.parquet.log
+!tasks/audits/*/report/*.gpkg.log
+
+# --- External Snapshots & Raw Data ---
+# Ignore large raw downloads; keep small provenance manifests and READMEs tracked.
+data_external/*
+!data_external/README.md
+!data_external/manifest.csv
+
+# --- Compiled Logbook ---
+logbook/*.aux
+logbook/*.log
+logbook/*.out
+logbook/*.pdf
+logbook/*.toc
 
 # --- Secrets ---
 .Renviron
-
-# Ignore auto-generated R graphics in any code/ folder
-**/code/Rplots.pdf

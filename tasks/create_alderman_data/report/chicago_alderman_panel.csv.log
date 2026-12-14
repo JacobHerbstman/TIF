@@ -1,0 +1,13 @@
+File: chicago_alderman_panel.csv
+Rows: 17250
+Columns: 3
+SHA-256 (saved bytes): 46ec464538005229bb8e237c59cbe37bea961b38f03ca3692ceb31ee2dd8b3e3
+Key: ward, month
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+  column inferred_type non_missing distinct min max mean                sd
+   month       VARCHAR       17250      345   -   -    -                 -
+    ward        BIGINT       17250       50   1  50 25.5 14.43128799392703
+alderman       VARCHAR       17226      147   -   -    -                 -

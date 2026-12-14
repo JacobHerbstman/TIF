@@ -1,0 +1,23 @@
+File: elms_tif_actions.parquet
+Rows: 3997
+Columns: 13
+SHA-256 (saved bytes): c4f9fc2a401e0231ea7a00f609fbf9e6009b01846d93a5fd8f39b192e6c86ac0
+Key: matter_id, action_seq
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                column inferred_type non_missing distinct min  max               mean                sd
+             matter_id       VARCHAR        3997     1280   -    -                  -                 -
+         record_number       VARCHAR        3997     1280   -    -                  -                 -
+            sort_order       INTEGER        3997       13   0  150 14.544658493870402 32.78479315592806
+           action_date          DATE        3995      619   -    -                  -                 -
+           action_name       VARCHAR        3751       22   -    -                  -                 -
+        action_by_name       VARCHAR        3987       10   -    -                  -                 -
+           action_text       VARCHAR        2796      144   -    -                  -                 -
+          journal_page       VARCHAR        2254     1633   -    -                  -                 -
+            history_id       VARCHAR        3997     3997   -    -                  -                 -
+            action_seq       INTEGER        3997        8   1    8 2.3332499374530897 1.203110654127125
+      days_since_intro       INTEGER        3995      134 -91 1400   29.8180225281602 93.69109994502062
+days_since_prev_action       INTEGER        2715      104   0 1344 25.442357274401473  106.830756394209
+           stage_group       VARCHAR        3997       12   -    -                  -                 -

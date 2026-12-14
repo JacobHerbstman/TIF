@@ -1,0 +1,27 @@
+File: tif_annual_report_projects.csv
+Rows: 5782
+Columns: 17
+SHA-256 (saved bytes): 3ad989adc8f21f47313542c6a3b92ce1b11250d8e36d120127dbde17f0dcdef3
+Key: not declared in this report
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                      column inferred_type non_missing distinct     min         max               mean                 sd
+                  tif_number       VARCHAR        5782      149       -           -                  -                  -
+                tif_district       VARCHAR        5782      150       -           -                  -                  -
+                 report_year        BIGINT        5782        9    2017        2025 2021.0686613628502 2.5193161895892078
+                 project_iga       VARCHAR        5782        3       -           -                  -                  -
+                project_type       VARCHAR        5782       24       -           -                  -                  -
+              project_number        BIGINT        5776       21       1          21  3.373095567867036  2.773810077589338
+                project_name       VARCHAR        5782      904       -           -                  -                  -
+          annual_report_name       VARCHAR        5782      938       -           -                  -                  -
+      current_year_new_deals       BOOLEAN        5782        1       -           -                  -                  -
+                     ongoing       BOOLEAN        5782        1       -           -                  -                  -
+                      status       VARCHAR        5782        2       -           -                  -                  -
+       current_year_payments        DOUBLE        5782     1350 -2181.0 110169300.0 352683.59923555865 2818219.9675656334
+estimated_next_year_payments        DOUBLE        5782      770     0.0 110000000.0   262342.772151328  2432150.931806112
+               private_funds        DOUBLE        5782      309     0.0 825701000.0  6865251.618412224  36418526.85788211
+ private_funds_to_completion        DOUBLE        5782      329     0.0 825701000.0  7808943.768336218  37638644.89684816
+                public_funds        DOUBLE        5782     1916     0.0 304174903.0 3025763.0491688135  8965488.262491392
+  public_funds_to_completion        DOUBLE        5782      369     0.0 622000000.0 4123316.9278969164  31702319.57471293

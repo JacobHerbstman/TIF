@@ -1,0 +1,32 @@
+File: tif_itemized_expenditures.csv
+Rows: 1182
+Columns: 22
+SHA-256 (saved bytes): a0b02c0edd3222b89e1cffd03e127fc085f16926c66db6126a4d80e4cb139098
+Key: not declared in this report
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                 column inferred_type non_missing distinct  min      max               mean                 sd
+             tif_number       VARCHAR        1182      151    -        -                  -                  -
+           tif_district       VARCHAR        1182      152    -        -                  -                  -
+            report_year        BIGINT        1182        9 2017     2025 2020.7825719120135 2.5549210342867097
+        cost_of_studies        BIGINT        1182     1137    0  4956766 135162.78172588832 335085.38014568767
+    administrative_cost        BIGINT        1182        1    0        0                0.0                0.0
+        marketing_sites        BIGINT        1182        1    0        0                0.0                0.0
+ site_preparation_costs        BIGINT        1182      274    0 11354259  283429.6582064298  965979.5699237349
+   renovation_rehab_etc        BIGINT        1160      582    0 70000000  609648.4534482759  2973844.965670653
+           public_works        BIGINT        1182      855    0 44360429 1513786.2927241963  4624980.109136951
+  removing_contaminants        BIGINT        1182        1    0        0                0.0                0.0
+           job_training        BIGINT        1182      111    0   496164  5285.153976311337 29901.600143720294
+        financing_costs        BIGINT        1182       77    0 32171226  347310.2326565144 2020355.5799424013
+          capital_costs        BIGINT        1182        1    0        0                0.0                0.0
+       school_districts        BIGINT        1182        1    0        0                0.0                0.0
+      library_districts        BIGINT        1182        1    0        0                0.0                0.0
+       relocation_costs        BIGINT        1182        1    0        0                0.0                0.0
+       in_lieu_of_taxes        BIGINT        1182        1    0        0                0.0                0.0
+job_training_retraining        BIGINT        1182        1    0        0                0.0                0.0
+          interest_cost        BIGINT        1182       46    0  1383779   8655.19543147208  68463.13860021511
+            new_housing        BIGINT        1182      101    0 10260483  175290.5448392555  880549.4852145306
+      day_care_services        BIGINT        1182        1    0        0                0.0                0.0
+                  other        BIGINT        1182        1    0        0                0.0                0.0

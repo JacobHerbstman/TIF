@@ -1,0 +1,50 @@
+File: journal_tif_ordinances.parquet
+Rows: 2918
+Columns: 40
+SHA-256 (saved bytes): fbd7cbc7ac62869ee0fbb43d9338c9af69e365a774e6f867780b80537f7bd482
+Key: journal_item_id
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                        column inferred_type non_missing distinct       min         max                 mean                  sd
+               journal_item_id       VARCHAR        2918     2918         -           -                    -                   -
+                    journal_id       VARCHAR        2918      352         -           -                    -                   -
+                          year       INTEGER        2918       27      1984        2010    2001.456134338588   5.965673869936743
+                  meeting_date          DATE        2918      352         -           -                    -                   -
+                  meeting_type       VARCHAR        2918        3         -           -                    -                   -
+             legislative_stage       VARCHAR        2918        2         -           -                    -                   -
+                committee_name       VARCHAR        2604       57         -           -                    -                   -
+         journal_record_number       VARCHAR         333      329         -           -                    -                   -
+                pdf_page_start       INTEGER        2918     1001         2        3408    370.5623714873201   462.5830000474952
+                  pdf_page_end       INTEGER        2918     1022         2        3413    373.5760795065113    463.552862459351
+            printed_page_start       INTEGER        2881     2784         1      109995   49581.489066296424  30475.358288887743
+              printed_page_end       INTEGER        2878     2774        57      109999   49709.229673384296   30456.05766696587
+                         title       VARCHAR        2918     2832         -           -                    -                   -
+              spending_channel       VARCHAR        2918        4         -           -                    -                   -
+                   passed_flag       BOOLEAN        1758        2         -           -                    -                   -
+         council_action_status       VARCHAR        1758        5         -           -                    -                   -
+                    yeas_count       INTEGER        1537       15         1          50     46.6174365647365   2.946026267410314
+                    nays_count       INTEGER        1642        6         0           7 0.030450669914738125 0.32231402292629496
+            has_rule14_recusal       BOOLEAN        2918        2         -           -                    -                   -
+                 is_substitute       BOOLEAN        2918        2         -           -                    -                   -
+             is_city_land_sale       BOOLEAN        2918        2         -           -                    -                   -
+              is_rda_amendment       BOOLEAN        2918        2         -           -                    -                   -
+            amendment_sequence       VARCHAR        2918        8         -           -                    -                   -
+is_tif_district_plan_extension       BOOLEAN        2918        2         -           -                    -                   -
+         parent_ordinance_date          DATE          28       24         -           -                    -                   -
+          parent_journal_pages       VARCHAR          18       17         -           -                    -                   -
+             tif_district_name       VARCHAR        1938      747         -           -                    -                   -
+              developer_entity       VARCHAR         551      323         -           -                    -                   -
+            property_addresses     VARCHAR[]        2918      801         -           -                    -                   -
+                          pins     VARCHAR[]        2918      391         -           -                    -                   -
+                  change_types     VARCHAR[]        2918       18         -           -                    -                   -
+                stated_tif_cap        DOUBLE         258      167   33000.0 250000000.0    11740640.31887597   27168926.88304918
+                   old_tif_cap        DOUBLE           2        2 1330000.0  32065314.0           16697657.0   21733148.95129783
+                   new_tif_cap        DOUBLE           2        2 1730000.0  40171199.0           20950599.5   27182032.48984153
+           old_completion_date          DATE           0        0         -           -                    -                   -
+           new_completion_date          DATE           1        1         -           -                    -                   -
+                       snippet       VARCHAR        2918     2906         -           -                    -                   -
+         matched_intro_item_id       VARCHAR        1089      610         -           -                    -                   -
+            matched_intro_date          DATE        1089      222         -           -                    -                   -
+         days_intro_to_passage       INTEGER        1089       97         0         363   60.117539026629935   75.61607844194276

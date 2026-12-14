@@ -1,0 +1,15 @@
+File: desc_coverage_audit.csv
+Rows: 44
+Columns: 5
+SHA-256 (saved bytes): e3ae7a0e1f5c56ed895779611d51a9bb4a5a6c0135a2dd36377bc22149692a9d
+Key: section, metric
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+     column inferred_type non_missing distinct                  min  max                mean                  sd
+    section       VARCHAR          44        5                    -    -                   -                   -
+     metric       VARCHAR          44       44                    -    -                   -                   -
+      value        BIGINT          44       42                    3 3997   498.0681818181818   827.2269562239823
+denominator        BIGINT          38       15                   19 2918   738.9736842105264   770.3873889274745
+      share        DOUBLE          38       35 0.006720430107526882  0.9 0.38649463870143436 0.26249264005157774

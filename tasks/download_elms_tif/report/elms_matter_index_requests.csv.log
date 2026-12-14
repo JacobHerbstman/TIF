@@ -1,0 +1,17 @@
+File: elms_matter_index_requests.csv
+Rows: 482
+Columns: 7
+SHA-256 (saved bytes): fd8b4e88b0cfb36421bc00cacf8d1041c3b595d7f86322e6f6ed33d083e33cdf
+Key: month, skip
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+          column inferred_type non_missing distinct min  max               mean                 sd
+           month       VARCHAR         482      204   -    -                  -                  -
+            skip        BIGINT         482        9   0 4000 468.87966804979254  544.3590807315898
+             url       VARCHAR         482      482   -    -                  -                  -
+matters_in_month        BIGINT         482      173   0 4257 1156.2946058091286   671.120542115829
+ matters_in_page        BIGINT         482      159   0  500 378.43153526970957 175.26449415664075
+          sha256       VARCHAR         482      468   -    -                  -                  -
+    retrieved_on          DATE         482        1   -    -                  -                  -

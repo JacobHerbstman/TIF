@@ -1,0 +1,41 @@
+File: tif_special_tax_allocation_fund.csv
+Rows: 1181
+Columns: 31
+SHA-256 (saved bytes): 820bbbf8f8d705509b214bf74543024baab12b81ca6039d7648b1691b08c4987
+Key: not declared in this report
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                                  column inferred_type non_missing distinct       min         max               mean                 sd
+                              tif_number       VARCHAR        1181      150         -           -                  -                  -
+                            tif_district       VARCHAR        1181      151         -           -                  -                  -
+                             report_year        BIGINT        1181        9      2017        2025 2020.7857747671464 2.5536283618098725
+             tax_allocation_fund_balance        BIGINT        1180     1168         0   362514011  16260017.78220339   30493178.7891173
+          property_tax_increment_current        BIGINT        1180     1154   -139773   211363276         6837367.95  17006605.36303148
+       property_tax_increment_cumulative        BIGINT        1181     1156         0  1319729471  59887279.33361558 116133658.36217041
+                        interest_current        BIGINT        1181     1177  -8666080    20720808  357048.9585097375 1343183.0639393223
+                     interest_cumulative        BIGINT        1181     1177  -2699897    39929098   1737872.16850127 3152154.8192905183
+                   land_building_current        BIGINT        1181        1         0           0                0.0                0.0
+                land_building_cumulative        BIGINT        1181        7         0     2629408  39724.96528365792 253016.90831853673
+                            bond_current        BIGINT        1181        8         0    51075247  73599.24724809483 1578867.8701660156
+                         bond_cumulative        BIGINT        1181       28         0   129651674  5979107.857747671  18064752.00709439
+                            note_current        BIGINT        1181        1         0           0                0.0                0.0
+                         note_cumulative        BIGINT        1181       18         0     4900000  28407.99068585944 233184.87606065825
+                       municipal_current        BIGINT        1181      143         0    61312074  862065.3547840813 3899694.6273324494
+                    municipal_cumulative        BIGINT        1181      205         0   162138887  9029992.101608805  22610282.72093967
+              revenue_from_other_sources        BIGINT        1129       67         0     4924000  305673.7776793623  697663.7941520066
+            revenue_from_private_sources        BIGINT        1181        1         0           0                0.0                0.0
+                         private_current        BIGINT        1181        1         0           0                0.0                0.0
+                           cash_expenses        BIGINT        1181     1035         0    70863185  2718052.520745131  6153597.041141261
+                 distribution_of_surplus        BIGINT        1181      363         0   155071461 2626235.3073666384 11518273.256474195
+                     transfers_municipal        BIGINT        1181      139         0   110169265  920428.8077900085  5580045.730499594
+                       total_expenditure        BIGINT        1181     1174         0   186854639  6589129.037256562 16793502.668894652
+                              net_income        BIGINT        1181     1177 -80135842   115078541 1556325.8865368331 10190190.754205143
+                            fund_balance        BIGINT        1181     1127         0   400438004 17775227.270956818  34559072.69039699
+         description_of_debt_obligations       VARCHAR         647        2         -           -                  -                  -
+        amount_of_original_debt_issuance        BIGINT        1181       24         0   121870000  2500571.549534293 11161389.865051065
+      amount_designated_debt_obligations        BIGINT        1181       66         0    11945080 175844.39288738358  987657.8888203091
+descriptions_of_project_costs_to_be_paid       VARCHAR        1130        2         -           -                  -                  -
+         amount_designated_project_costs        BIGINT        1181     1128  -4864620   335681538 14770882.558001693 26650711.832949117
+                         surplus_deficit        DOUBLE        1181      330       0.0 155071461.0  2955490.613886537 12535085.521957781

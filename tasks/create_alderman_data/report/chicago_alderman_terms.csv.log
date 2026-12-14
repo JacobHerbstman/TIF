@@ -1,0 +1,14 @@
+File: chicago_alderman_terms.csv
+Rows: 150
+Columns: 4
+SHA-256 (saved bytes): 0f9d62d640ee4a5263652cbd729108b5793a93fa94b996993aab7e14f1951b10
+Key: ward, start_date
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+    column inferred_type non_missing distinct min max  mean                 sd
+      ward        BIGINT         150       50   1  50 24.22 14.618582455906393
+  alderman       VARCHAR         150      147   -   -     -                  -
+start_date          DATE         150       31   -   -     -                  -
+  end_date          DATE         150       37   -   -     -                  -

@@ -1,0 +1,18 @@
+File: council_journal_index_requests.csv
+Rows: 34
+Columns: 8
+SHA-256 (saved bytes): 835ed9532acd242cb3d3dfce29cae25429814ee1a04c45022c1fabfd84ab37d4
+Key: request_id
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+      column inferred_type non_missing distinct  min  max                mean                 sd
+  request_id        BIGINT          34       34    1   34                17.5  9.958246164193104
+        year        BIGINT          34       27 1984 2010  1994.9411764705883  8.205471849378458
+        page        BIGINT          34        2    0    1 0.20588235294117646 0.4104256301219048
+         url       VARCHAR          34       34    -    -                   -                  -
+ http_status        BIGINT          34        1  200  200               200.0                0.0
+ n_rows_page        BIGINT          34       15    1   25  17.470588235294116  6.282420369897244
+  n_new_urls        BIGINT          34       15    1   25  17.470588235294116  6.282420369897244
+retrieved_on          DATE          34        1    -    -                   -                  -

@@ -1,0 +1,19 @@
+File: tif_district_ward_overlap.parquet
+Rows: 525
+Columns: 9
+SHA-256 (saved bytes): 3603fddcab082994b7e2914eab15381fb85eb4595d3090fb7fc3989083a44cfd
+Key: tif_ref, map_year
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                 column inferred_type non_missing distinct                 min                max               mean                  sd
+                tif_ref       VARCHAR         525      175                   -                  -                  -                   -
+           tif_district       VARCHAR         525      175                   -                  -                  -                   -
+        boundary_source       VARCHAR         525        2                   -                  -                  -                   -
+    n_wards_overlapping       INTEGER         525        7                   1                  8 2.1161904761904764  1.1606726637393818
+             wards_list       VARCHAR         525      208                   -                  -                  -                   -
+           primary_ward       INTEGER         525       49                   1                 50  22.69904761904762  14.391237893206863
+primary_ward_area_share        DOUBLE         525      460 0.22389936308427577 1.0000000000002927 0.8277410675339256 0.19735363124194213
+     is_single_ward_tif       BOOLEAN         525        2                   -                  -                  -                   -
+               map_year       INTEGER         525        3                2003               2023 2013.6666666666667   8.227057698320912

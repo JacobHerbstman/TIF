@@ -1,0 +1,40 @@
+File: tif_economic_development_projects.csv
+Rows: 40
+Columns: 30
+SHA-256 (saved bytes): 01cc76bce30b93d79b9bc54d2b3cb22ba386b8aa199c1b34cc0490831ac83d5a
+Key: not declared in this report
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                      column inferred_type non_missing distinct       min         max               mean                   sd
+                project_name       VARCHAR          40       40         -           -                  -                    -
+              applicant_name       VARCHAR          40       38         -           -                  -                    -
+              address_number        BIGINT          40       37       400       11600             4068.3    3163.570850016943
+         address_number_high        BIGINT           4        4       845        5112             3283.0   1778.0313083107771
+            street_direction       VARCHAR          40        4         -           -                  -                    -
+                 street_name       VARCHAR          40       32         -           -                  -                    -
+                 street_type       VARCHAR          39        3         -           -                  -                    -
+                        ward        BIGINT          40       23         1          46             17.225   13.123647671479459
+              community_area       VARCHAR          40       29         -           -                  -                    -
+                tif_district       VARCHAR          40       31         -           -                  -                    -
+     ordinance_approval_date     TIMESTAMP          40       33         -           -                  -                    -
+           rda_approval_date     TIMESTAMP          35       34         -           -                  -                    -
+             completion_date     TIMESTAMP          20       20         -           -                  -                    -
+               property_type       VARCHAR          40       14         -           -                  -                    -
+              square_footage        BIGINT          36       35      3000     2200000 170521.44444444444    373869.2157707744
+           residential_units        BIGINT          40        5         0         381             16.775    67.12349411002427
+affordable_residential_units        BIGINT          40        5         0          72               3.55   12.981150041897537
+         project_description       VARCHAR          40       40         -           -                  -                    -
+            incentive_amount        DOUBLE          40       37  350000.0 551200000.0       34105098.075   113405044.59677005
+          total_project_cost        DOUBLE          40       40 1118000.0 561299970.0        63377704.95   119097825.08310276
+        other_public_funding        DOUBLE          40        9       0.0  26824097.0        2024864.925    5211457.415958486
+   jobs_created_aspirational        BIGINT          23       20         0        2200  153.3913043478261    449.4786615554468
+  jobs_retained_aspirational        BIGINT          21        6         0         100 15.238095238095237    32.92856626381531
+       jobs_created_required        BIGINT          12        7         0         660  69.16666666666667   187.34743287822388
+      jobs_retained_required        BIGINT          12        5         0        2280              402.5    786.6398621524801
+         mbe_requirement_met       BOOLEAN          10        1         -           -                  -                    -
+           mbe_participation        DOUBLE           5        5     0.264       0.405             0.3222 0.051163463526231294
+         wbe_requirement_met       BOOLEAN          10        1         -           -                  -                    -
+           wbe_participation        DOUBLE           5        4     0.051       0.104             0.0712 0.024345430782797824
+                    location       VARCHAR          40       39         -           -                  -                    -
