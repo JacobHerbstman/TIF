@@ -642,6 +642,32 @@ spatial_wards <- bind_rows(lapply(all_ward_eras, function(yr) {
 }))
 stopifnot(!anyDuplicated(spatial_wards$portal_record_id))
 
+# Exact Ketchum v. Byrne special-election refinement (Apr 9, 1986 - Apr 15, 1987):
+# The 7 wards redrawn by court order and filled via the Mar 18 / Apr 29, 1986 special elections
+# (Wards 15, 18, 22, 25, 26, 31, 37) used the 1986 boundaries a year before the Apr 16, 1987
+# full-council inauguration; all other 43 wards remained on the 1981 map until Apr 16, 1987.
+ketchum_wards <- c(15L, 18L, 22L, 25L, 26L, 31L, 37L)
+ketchum_pts <- located_rows |>
+  filter(event_date >= as.Date("1986-04-09"), event_date < as.Date("1987-04-16"))
+if (nrow(ketchum_pts) > 0L) {
+  w86 <- filter(ward_maps, map_year == 1986L) |> select(ward86 = ward)
+  kj <- sf::st_join(ketchum_pts, w86, join = sf::st_within, left = TRUE) |>
+    sf::st_drop_geometry() |>
+    group_by(portal_record_id) |>
+    slice_head(n = 1L) |>
+    ungroup() |>
+    filter(ward86 %in% ketchum_wards) |>
+    select(portal_record_id, ketchum_ward86 = ward86)
+  if (nrow(kj) > 0L) {
+    spatial_wards <- spatial_wards |>
+      left_join(kj, by = "portal_record_id", relationship = "one-to-one") |>
+      mutate(historical_ward = coalesce(ketchum_ward86, historical_ward)) |>
+      select(-ketchum_ward86)
+    portal_all <- portal_all |>
+      mutate(map_year = if_else(portal_record_id %in% kj$portal_record_id, 1986L, map_year))
+  }
+}
+
 # Single-ward TIF fallback (strictly >= 95% area in one ward in that date's historical ward map)
 single_ward_tifs <- tif_district_ward_overlap |>
   filter(is_single_ward_tif) |>
@@ -1415,7 +1441,104 @@ portal_tif_crosswalk <- portal_all |>
     n_linked_journal_items = coalesce(n_linked_journal_items, 0L),
     n_linked_rezonings_all = coalesce(n_linked_rezonings_all, 0L),
     n_linked_rezonings_3yr = coalesce(n_linked_rezonings_3yr, 0L)
-  ) |>
+  )
+
+# --- 7b. Crosswalk economic_development (iekz-rtng) duplicates onto funded_rda_iga (mex4-ppfc) ---
+# Most iekz-rtng rows duplicate a funded_rda_iga project; flagging duplicate_of_funded_rda_iga_id
+# lets tif_project_timelines keep strictly 1 row per unique project while inheriting supplemental
+# fields (ordinance_date, residential_units, missing COC dates, and eLMS links).
+ed_rows <- portal_tif_crosswalk |> filter(portal_source == "economic_development")
+rda_rows <- portal_tif_crosswalk |> filter(portal_source == "funded_rda_iga")
+
+ed_segs <- address_segments(ed_rows$portal_record_id, ed_rows$address_raw)
+rda_segs <- address_segments(rda_rows$portal_record_id, rda_rows$address_raw)
+ed_rda_addr <- overlapping_segments(ed_segs, rda_segs, same_type = FALSE) |>
+  rename(econ_id = id, rda_id = right_id)
+
+ed_dup_match <- rep(NA_character_, nrow(ed_rows))
+ed_dup_method <- rep(NA_character_, nrow(ed_rows))
+
+for (i in seq_len(nrow(ed_rows))) {
+  eid <- ed_rows$portal_record_id[i]
+  e_elms <- ed_rows$linked_elms_record_number[i]
+  e_tif <- ed_rows$tif_district_norm[i]
+  e_dt <- ed_rows$event_date[i]
+  e_amt <- ed_rows$approved_amount[i]
+  e_coc <- ed_rows$coc_date[i]
+  e_name_sq <- gsub("[^a-z0-9]", "", tolower(coalesce(ed_rows$project_name[i], "")))
+  e_toks <- distinctive_tokens(paste(ed_rows$project_name[i], ed_rows$developer_entity[i]))
+
+  # Tier 1: exact shared eLMS record number (prefer private_rda, non-amendment, highest token overlap)
+  if (!is.na(e_elms)) {
+    cands <- which(rda_rows$linked_elms_record_number %in% e_elms)
+    if (length(cands) > 0L) {
+      is_priv <- as.integer(rda_rows$spending_channel[cands] == "private_rda")
+      not_am <- as.integer(!grepl("(?i)amendment", coalesce(rda_rows$project_name[cands], "")))
+      tok_ov <- vapply(cands, function(j) length(intersect(e_toks, distinctive_tokens(paste(rda_rows$project_name[j], rda_rows$developer_entity[j])))), integer(1))
+      dt_diff <- abs(coalesce(as.integer(rda_rows$event_date[cands] - e_dt), 9999L))
+      ord <- order(-is_priv, -not_am, -tok_ov, dt_diff)
+      ed_dup_match[i] <- rda_rows$portal_record_id[cands[ord[1]]]
+      ed_dup_method[i] <- "shared_elms_record"
+      next
+    }
+  }
+
+  # Tier 2: overlapping normalized address segment + temporal/amount/COC corroboration
+  addr_hits <- ed_rda_addr$rda_id[ed_rda_addr$econ_id == eid]
+  if (length(addr_hits) > 0L) {
+    cands <- which(rda_rows$portal_record_id %in% addr_hits)
+    if (length(cands) > 0L) {
+      dt_ok <- !is.na(e_dt) & !is.na(rda_rows$event_date[cands]) & abs(as.integer(rda_rows$event_date[cands] - e_dt)) <= 365L
+      amt_ok <- !is.na(e_amt) & !is.na(rda_rows$approved_amount[cands]) & abs(rda_rows$approved_amount[cands] - e_amt) <= 10000
+      coc_ok <- !is.na(e_coc) & !is.na(rda_rows$coc_date[cands]) & abs(as.integer(rda_rows$coc_date[cands] - e_coc)) <= 30L
+      valid <- cands[dt_ok | amt_ok | coc_ok]
+      if (length(valid) > 0L) {
+        is_priv <- as.integer(rda_rows$spending_channel[valid] == "private_rda")
+        dt_diff <- abs(coalesce(as.integer(rda_rows$event_date[valid] - e_dt), 9999L))
+        ed_dup_match[i] <- rda_rows$portal_record_id[valid[order(-is_priv, dt_diff)[1]]]
+        ed_dup_method[i] <- "address_segment_and_terms"
+        next
+      }
+    }
+  }
+
+  # Tier 3: same TIF district + date within 30 days + entity/name match (e.g., North Point <-> Avenue O; Quad Communities)
+  if (!is.na(e_tif) && !is.na(e_dt)) {
+    cands <- which(
+      rda_rows$tif_district_norm %in% e_tif &
+        !is.na(rda_rows$event_date) &
+        abs(as.integer(rda_rows$event_date - e_dt)) <= 30L
+    )
+    if (length(cands) > 0L) {
+      hit <- vapply(cands, function(j) {
+        r_sq <- gsub("[^a-z0-9]", "", tolower(paste(coalesce(rda_rows$project_name[j], ""), coalesce(rda_rows$developer_entity[j], ""))))
+        tok_ov <- length(intersect(e_toks, distinctive_tokens(paste(rda_rows$project_name[j], rda_rows$developer_entity[j]))))
+        (nchar(e_name_sq) >= 6L && grepl(e_name_sq, r_sq, fixed = TRUE)) || tok_ov >= 1L
+      }, logical(1))
+      if (any(hit)) {
+        valid <- cands[hit]
+        ed_dup_match[i] <- rda_rows$portal_record_id[valid[1]]
+        ed_dup_method[i] <- "same_tif_date_and_entity"
+      }
+    }
+  }
+}
+
+econ_to_rda_map <- tibble(
+  portal_record_id = ed_rows$portal_record_id,
+  duplicate_of_funded_rda_iga_id = ed_dup_match,
+  econ_dedup_method = ed_dup_method
+)
+cat(sprintf(
+  "Crosswalked economic_development (iekz-rtng): %d / %d matched to funded_rda_iga master (%d unique projects retained).\n",
+  sum(!is.na(econ_to_rda_map$duplicate_of_funded_rda_iga_id)),
+  nrow(econ_to_rda_map),
+  sum(is.na(econ_to_rda_map$duplicate_of_funded_rda_iga_id))
+))
+
+portal_tif_crosswalk <- portal_tif_crosswalk |>
+  left_join(select(econ_to_rda_map, portal_record_id, duplicate_of_funded_rda_iga_id),
+    by = "portal_record_id", relationship = "one-to-one") |>
   arrange(portal_source, event_date, portal_record_id)
 
 stopifnot(!anyDuplicated(portal_tif_crosswalk$portal_record_id))
@@ -1463,9 +1586,37 @@ proposals_all <- bind_rows(tic_raw, trr_raw) |>
   filter(!is.na(prop_date)) |>
   mutate(prop_id = paste0("prop:", row_number()))
 
-# Link proposals to funded_rda_iga / economic_development via address overlap OR TIF + entity tokens
+# Build strictly 1-row-per-project master table:
+#   - All funded_rda_iga (mex4-ppfc) projects, enriched with supplemental fields from matched
+#     economic_development (iekz-rtng) duplicates (ordinance_date, residential_units, missing COC, eLMS links)
+#   - Plus ONLY genuinely unique economic_development projects absent from funded_rda_iga (is.na(duplicate_of_funded_rda_iga_id))
+econ_enrich <- portal_tif_crosswalk |>
+  filter(portal_source == "economic_development", !is.na(duplicate_of_funded_rda_iga_id)) |>
+  rename(econ_src_id = portal_record_id) |>
+  arrange(duplicate_of_funded_rda_iga_id, econ_src_id) |>
+  group_by(portal_record_id = duplicate_of_funded_rda_iga_id) |>
+  summarise(
+    linked_econ_dev_id = first(econ_src_id),
+    econ_ordinance_date = first(na.omit(ordinance_date)),
+    econ_coc_date = first(na.omit(coc_date)),
+    econ_residential_units = first(na.omit(residential_units)),
+    econ_elms_rec = first(na.omit(linked_elms_record_number)),
+    .groups = "drop"
+  )
+
 proj_base <- portal_tif_crosswalk |>
-  filter(portal_source %in% c("funded_rda_iga", "economic_development"))
+  filter(
+    portal_source == "funded_rda_iga" |
+      (portal_source == "economic_development" & is.na(duplicate_of_funded_rda_iga_id))
+  ) |>
+  left_join(econ_enrich, by = "portal_record_id", relationship = "one-to-one") |>
+  mutate(
+    ordinance_date = coalesce(ordinance_date, econ_ordinance_date),
+    coc_date = if_else(is.na(coc_date_implausible_flag), coalesce(coc_date, econ_coc_date), coc_date),
+    residential_units = coalesce(residential_units, econ_residential_units),
+    linked_elms_record_number = coalesce(linked_elms_record_number, econ_elms_rec)
+  ) |>
+  select(-econ_ordinance_date, -econ_coc_date, -econ_residential_units, -econ_elms_rec)
 
 prop_segs <- address_segments(proposals_all$prop_id, proposals_all$prop_addr)
 proj_segs <- address_segments(proj_base$portal_record_id, proj_base$address_raw)
@@ -1514,8 +1665,16 @@ ar_proj_summary <- portal_tif_crosswalk |>
     )
   )
 
-# Aggregate linked eLMS original RDA + amendment schedule terms per Portal project
-elms_proj_terms <- tif_elms_portal_links |>
+# Aggregate linked eLMS original RDA + amendment schedule terms per unique master project
+# (including eLMS links discovered via a matched economic_development duplicate, e.g. Method / BUILD).
+elms_links_dedup <- tif_elms_portal_links |>
+  left_join(select(econ_to_rda_map, portal_record_id, duplicate_of_funded_rda_iga_id),
+    by = "portal_record_id", relationship = "many-to-one") |>
+  mutate(master_portal_id = coalesce(duplicate_of_funded_rda_iga_id, portal_record_id)) |>
+  arrange(master_portal_id, matter_id, portal_source != "funded_rda_iga") |>
+  distinct(master_portal_id, matter_id, .keep_all = TRUE)
+
+elms_proj_terms <- elms_links_dedup |>
   left_join(
     select(elms_matters, matter_id, elms_is_substitute = is_substitute),
     by = "matter_id", relationship = "many-to-one"
@@ -1533,8 +1692,8 @@ elms_proj_terms <- tif_elms_portal_links |>
       e_change_types = change_types),
     by = "matter_id", relationship = "many-to-one"
   ) |>
-  arrange(portal_record_id, is_amendment_link, elms_introduction_date) |>
-  group_by(portal_record_id) |>
+  arrange(master_portal_id, is_amendment_link, elms_introduction_date) |>
+  group_by(portal_record_id = master_portal_id) |>
   summarise(
     elms_orig_rec = first(record_number[!is_amendment_link]),
     elms_orig_intro_date = first(elms_introduction_date[!is_amendment_link]),
@@ -1601,7 +1760,7 @@ journal_proj_terms <- tif_journal_portal_links |>
 
 tif_project_timelines <- proj_base |>
   select(
-    portal_record_id, portal_source, spending_channel, era,
+    portal_record_id, portal_source, linked_econ_dev_id, spending_channel, era,
     tif_number, tif_district, tif_district_norm, project_name, developer_entity,
     event_date, cdc_date, ordinance_date, coc_date, coc_date_raw, coc_date_implausible_flag,
     address_raw, latitude, longitude, ward, map_year, ward_source, alderman,
@@ -1660,18 +1819,29 @@ tif_project_timelines <- proj_base |>
     rda_project_budget = coalesce(elms_budget, j_budget, total_project_cost),
     jobs_covenant_fte = coalesce(elms_jobs_fte, j_jobs_fte),
     affordable_units_covenant = coalesce(elms_aff_units, j_aff_units, affordable_units),
+    # Flag retroactive contracts signed AFTER construction was already finished
+    # (e.g. Miracle-Pepsi, Home Depot 87th/Dan Ryan, Trippe Manufacturing) and exclude from delay calculations.
+    is_retroactive_pre_approval_completion = !is.na(implied_scheduled_completion_date) &
+      !is.na(coalesce(council_passed_date, cdc_date)) &
+      implied_scheduled_completion_date < coalesce(council_passed_date, cdc_date),
     # STRICT construction completion ONLY: Portal Certificate of Completion (coc_date),
     # never mixed with Annual Report payout-closeout transition years!
     actual_completion_date = coc_date,
     actual_completion_source = if_else(!is.na(coc_date), "portal_coc_date", "none"),
-    delay_days_actual_vs_scheduled = as.integer(actual_completion_date - implied_scheduled_completion_date),
+    delay_days_actual_vs_scheduled = if_else(
+      is_retroactive_pre_approval_completion %in% TRUE,
+      NA_integer_,
+      as.integer(actual_completion_date - implied_scheduled_completion_date)
+    ),
     delay_months_actual_vs_scheduled = round(delay_days_actual_vs_scheduled / 30.4375, 1),
     completed_on_time = if_else(!is.na(delay_days_actual_vs_scheduled), delay_days_actual_vs_scheduled <= 30L, NA),
     clean_single_phase_timeline = !is.na(delay_days_actual_vs_scheduled) &
-      !(is_multiphase_schedule %in% TRUE) & !(phase1_already_completed %in% TRUE)
+      !(is_multiphase_schedule %in% TRUE) &
+      !(phase1_already_completed %in% TRUE) &
+      !(is_retroactive_pre_approval_completion %in% TRUE)
   ) |>
   select(
-    portal_record_id, portal_source, spending_channel, era,
+    portal_record_id, portal_source, linked_econ_dev_id, spending_channel, era,
     tif_number, tif_district, tif_district_norm, project_name, developer_entity,
     proposal_review_date, proposal_review_source, proposal_review_decision,
     cdc_date, council_intro_date, council_passed_date, days_intro_to_passage, is_substitute,
@@ -1680,7 +1850,8 @@ tif_project_timelines <- proj_base |>
     scheduled_completion_date, scheduled_completion_date_precision,
     scheduled_completion_months, scheduled_completion_anchor, total_relative_months_from_closing,
     implied_scheduled_completion_date, scheduled_completion_source,
-    is_multiphase_schedule, phase1_already_completed, scheduled_completion_snippet,
+    is_multiphase_schedule, phase1_already_completed, is_retroactive_pre_approval_completion,
+    scheduled_completion_snippet,
     n_rda_amendments, has_deadline_extension, revised_completion_date,
     coc_date, coc_date_raw, coc_date_implausible_flag,
     actual_completion_date, actual_completion_source,
@@ -1697,9 +1868,10 @@ tif_project_timelines <- proj_base |>
   arrange(coalesce(council_passed_date, cdc_date), portal_record_id)
 
 cat(sprintf(
-  "Built tif_project_timelines: %d projects (%d scheduled, %d valid Portal COC, %d BOTH, %d clean single-phase).\n",
+  "Built tif_project_timelines (1 row per unique project): %d projects (%d prospective sched, %d retroactive, %d valid Portal COC, %d BOTH, %d clean single-phase).\n",
   nrow(tif_project_timelines),
-  sum(!is.na(tif_project_timelines$implied_scheduled_completion_date)),
+  sum(!is.na(tif_project_timelines$implied_scheduled_completion_date) & !(tif_project_timelines$is_retroactive_pre_approval_completion %in% TRUE)),
+  sum(tif_project_timelines$is_retroactive_pre_approval_completion %in% TRUE),
   sum(!is.na(tif_project_timelines$actual_completion_date)),
   sum(!is.na(tif_project_timelines$delay_days_actual_vs_scheduled)),
   sum(tif_project_timelines$clean_single_phase_timeline, na.rm = TRUE)

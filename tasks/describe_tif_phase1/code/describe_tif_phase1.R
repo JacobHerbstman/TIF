@@ -93,8 +93,14 @@ audit_rows <- tribble(
     sum(dist_ward$map_year == 2015L),
     mean(!dist_ward$is_single_ward_tif[dist_ward$map_year == 2015L]),
   "Pre2010_Journals", "journal_tif_items_total_1984_2010_excl_dec2010", sum(!(journals$overlaps_elms_window %in% TRUE)), NA_integer_, NA_real_,
-  "Timelines", "projects_with_scheduled_completion", sum(!is.na(proj_timelines$implied_scheduled_completion_date)),
-    nrow(proj_timelines), mean(!is.na(proj_timelines$implied_scheduled_completion_date)),
+  "Timelines", "unique_projects_total", nrow(proj_timelines), NA_integer_, NA_real_,
+  "Timelines", "projects_with_prospective_scheduled_completion",
+    sum(!is.na(proj_timelines$implied_scheduled_completion_date) & !(proj_timelines$is_retroactive_pre_approval_completion %in% TRUE)),
+    nrow(proj_timelines),
+    mean(!is.na(proj_timelines$implied_scheduled_completion_date) & !(proj_timelines$is_retroactive_pre_approval_completion %in% TRUE)),
+  "Timelines", "projects_retroactive_pre_approval_completion",
+    sum(proj_timelines$is_retroactive_pre_approval_completion %in% TRUE),
+    nrow(proj_timelines), mean(proj_timelines$is_retroactive_pre_approval_completion %in% TRUE),
   "Timelines", "projects_with_valid_portal_coc", sum(!is.na(proj_timelines$actual_completion_date)),
     nrow(proj_timelines), mean(!is.na(proj_timelines$actual_completion_date)),
   "Timelines", "projects_with_implausible_coc_flagged", sum(!is.na(proj_timelines$coc_date_implausible_flag)),
@@ -372,14 +378,14 @@ pre2010_summary <- journals |>
 
 SaveData(pre2010_summary, "spending_channel", "../output/desc_pre2010_journals_summary.csv")
 
-# --- 8. Proposed vs. Actual Project Timelines Summary (1984-2026; strict Portal COC only, never payout closeout) ---
+# --- 8. Proposed vs. Actual Project Timelines Summary (1984-2026; strictly 1 row per unique project, Portal COC only) ---
 timelines_summary <- proj_timelines |>
-  filter(portal_source == "funded_rda_iga") |>
   summarise(
     n_projects = n(),
     n_with_proposal_review = sum(!is.na(proposal_review_date)),
-    n_with_scheduled_comp = sum(!is.na(implied_scheduled_completion_date)),
-    n_with_explicit_sched_date = sum(scheduled_completion_source %in% c("explicit_rda_calendar_date", "explicit_rda_month_end")),
+    n_with_prospective_sched = sum(!is.na(implied_scheduled_completion_date) & !(is_retroactive_pre_approval_completion %in% TRUE)),
+    n_retroactive_pre_approval = sum(is_retroactive_pre_approval_completion %in% TRUE),
+    n_with_explicit_sched_date = sum(scheduled_completion_source %in% c("explicit_rda_calendar_date", "explicit_rda_month_end") & !(is_retroactive_pre_approval_completion %in% TRUE)),
     n_with_valid_portal_coc = sum(!is.na(actual_completion_date)),
     n_with_implausible_coc_flagged = sum(!is.na(coc_date_implausible_flag)),
     n_with_payout_closeout_2017_2025 = sum(!is.na(payout_closeout_transition_year)),
@@ -401,11 +407,11 @@ timelines_summary <- proj_timelines |>
 
 SaveData(timelines_summary, c("era", "spending_channel"), "../output/desc_project_timelines_summary.csv")
 
-# --- 9. Timeline Sample-Selection Diagnostic (funded_rda_iga private RDAs across 4 coverage cells) ---
-timeline_selection <- proj_timelines |>
-  filter(portal_source == "funded_rda_iga", spending_channel == "private_rda") |>
+# --- 9. Timeline Sample-Selection Diagnostic (all unique private RDAs across 4 coverage cells) ---
+priv_unique <- proj_timelines |> filter(spending_channel == "private_rda")
+timeline_selection <- priv_unique |>
   mutate(
-    has_sched = !is.na(implied_scheduled_completion_date),
+    has_sched = !is.na(implied_scheduled_completion_date) & !(is_retroactive_pre_approval_completion %in% TRUE),
     has_coc = !is.na(actual_completion_date),
     approval_year = as.integer(format(coalesce(council_passed_date, cdc_date), "%Y")),
     coverage_group = case_when(
@@ -417,7 +423,7 @@ timeline_selection <- proj_timelines |>
   ) |>
   summarise(
     n_projects = n(),
-    share_of_private_rdas = n() / nrow(filter(proj_timelines, portal_source == "funded_rda_iga", spending_channel == "private_rda")),
+    share_of_private_rdas = n() / nrow(priv_unique),
     med_approval_year = median(approval_year, na.rm = TRUE),
     p25_approval_year = as.numeric(quantile(approval_year, 0.25, na.rm = TRUE)),
     p75_approval_year = as.numeric(quantile(approval_year, 0.75, na.rm = TRUE)),
