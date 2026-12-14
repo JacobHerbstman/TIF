@@ -1,37 +1,37 @@
 File: tif_rezoning_links.parquet
-Rows: 3372
+Rows: 3387
 Columns: 27
-SHA-256 (saved bytes): c13c8fd1137878eac8eb8ae6baa603a0fa4647aee9ea84c2de534e06e3977b98
+SHA-256 (saved bytes): 559719abdbe22d9ae79f5609ef90c9f4f0b4b7f595f057e250a46d13d18cae68
 Key: tif_source, tif_id, rezoning_id
 Types: Stored Parquet schema.
 Distinct counts: exact (exact up to 100,000 rows).
 Row counts, non-missing counts, and declared-key checks: exact.
 
                          column inferred_type non_missing distinct                  min                 max                  mean                   sd
-                     tif_source       VARCHAR        3372        5                    -                   -                     -                    -
-                         tif_id       VARCHAR        3372     1707                    -                   -                     -                    -
-                    rezoning_id       VARCHAR        3372     1727                    -                   -                     -                    -
-                   link_methods       VARCHAR        3372        3                    -                   -                     -                    -
+                     tif_source       VARCHAR        3387        5                    -                   -                     -                    -
+                         tif_id       VARCHAR        3387     1717                    -                   -                     -                    -
+                    rezoning_id       VARCHAR        3387     1731                    -                   -                     -                    -
+                   link_methods       VARCHAR        3387        3                    -                   -                     -                    -
                      distance_m        DOUBLE        2691     1980  0.02369521736997823   49.99827775162116     34.46778130248831    9.973709508512071
-           tif_spending_channel       VARCHAR        3372        3                    -                   -                     -                    -
-                 tif_event_date          DATE        3372     1155                    -                   -                     -                    -
-                rezoning_source       VARCHAR        3372        2                    -                   -                     -                    -
-         rezoning_record_number       VARCHAR        2024      963                    -                   -                     -                    -
-                 rezoning_filer       VARCHAR        3372        2                    -                   -                     -                    -
-             rezoning_direction       VARCHAR        3372        5                    -                   -                     -                    -
-               rezoning_outcome       VARCHAR        3372        5                    -                   -                     -                    -
-            rezoning_intro_date          DATE        3372      438                    -                   -                     -                    -
-           rezoning_passed_date          DATE        2869      367                    -                   -                     -                    -
-       rezoning_days_to_passage       INTEGER        2786      169                   21                1337     118.2099784637473    133.6735461282666
-   rezoning_planned_development       INTEGER         235      101                    1                1562     777.6042553191489   466.15409669138035
-        rezoning_dwelling_units        DOUBLE         770      133                  0.0             10000.0    177.27792207792209    890.2178854904971
-                     aro_answer       VARCHAR        1246        3                    -                   -                     -                    -
-                  rezoning_ward       INTEGER        3372       48                    1                  50    28.887900355871885   14.941690546427553
-              rezoning_alderman       VARCHAR        3370      139                    -                   -                     -                    -
-          alderman_stall_shrunk        DOUBLE        1899       55 -0.05802601689509931 0.07318934555792865 0.0025370192812267708 0.026948460799836323
-          alderman_delay_shrunk        DOUBLE        1899       55 -0.03034997703588732 0.04685723869486758  0.002024564506932421 0.014543023110958142
-alderman_downzoning_rate_shrunk        DOUBLE        2913       77  0.06346331114702697   3.840871732775222    0.9082767227187404   0.7366695864179517
-     days_rezoning_intro_to_tif       INTEGER        3372     2743               -14057               13160     1221.623665480427    4147.370814316245
-      days_rezoning_pass_to_tif       INTEGER        2869     2345               -14099               12948     911.5827814569536   4082.7101755844237
-              within_3yr_window       BOOLEAN        3372        2                    -                   -                     -                    -
-              within_5yr_window       BOOLEAN        3372        2                    -                   -                     -                    -
+           tif_spending_channel       VARCHAR        3387        3                    -                   -                     -                    -
+                 tif_event_date          DATE        3387     1155                    -                   -                     -                    -
+                rezoning_source       VARCHAR        3387        2                    -                   -                     -                    -
+         rezoning_record_number       VARCHAR        2038      966                    -                   -                     -                    -
+                 rezoning_filer       VARCHAR        3387        2                    -                   -                     -                    -
+             rezoning_direction       VARCHAR        3387        5                    -                   -                     -                    -
+               rezoning_outcome       VARCHAR        3387        5                    -                   -                     -                    -
+            rezoning_intro_date          DATE        3387      438                    -                   -                     -                    -
+           rezoning_passed_date          DATE        2884      367                    -                   -                     -                    -
+       rezoning_days_to_passage       INTEGER        2798      169                   21                1337    118.90636168691923   135.24722191478648
+   rezoning_planned_development       INTEGER         238      101                    1                1562     775.0504201680673    466.1656384916967
+        rezoning_dwelling_units        DOUBLE         777      134                  0.0             10000.0     182.1042471042471    894.6297876228148
+                     aro_answer       VARCHAR        1254        3                    -                   -                     -                    -
+                  rezoning_ward       INTEGER        3387       48                    1                  50     28.83790965456156   14.961399559762906
+              rezoning_alderman       VARCHAR        3385      139                    -                   -                     -                    -
+          alderman_stall_shrunk        DOUBLE        1907       55 -0.05802601689509931 0.07318934555792865 0.0026053737298174866  0.02700787703358445
+          alderman_delay_shrunk        DOUBLE        1907       55 -0.03034997703588732 0.04685723869486758 0.0020365211019105008 0.014549989358015583
+alderman_downzoning_rate_shrunk        DOUBLE        2927       77  0.06346331114702697   3.840871732775222    0.9067359449234955   0.7355814092190334
+     days_rezoning_intro_to_tif       INTEGER        3387     2750               -14057               13160    1207.9441984056687    4149.860392988136
+      days_rezoning_pass_to_tif       INTEGER        2884     2354               -14099               12948     895.9358529819694   4085.5928298250524
+              within_3yr_window       BOOLEAN        3387        2                    -                   -                     -                    -
+              within_5yr_window       BOOLEAN        3387        2                    -                   -                     -                    -

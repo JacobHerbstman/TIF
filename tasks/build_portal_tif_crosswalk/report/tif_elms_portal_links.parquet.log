@@ -1,26 +1,26 @@
 File: tif_elms_portal_links.parquet
-Rows: 455
+Rows: 503
 Columns: 16
-SHA-256 (saved bytes): 1601657dbdb618fbe154d35605ad565a8dffcf4aa8f38a6ad708d7f0f343009f
+SHA-256 (saved bytes): 2edaaf3f37153906a15a2688ef8a7f4d5f3ad62aa46280f027c963ed5606de98
 Key: portal_record_id, matter_id
 Types: Stored Parquet schema.
 Distinct counts: exact (exact up to 100,000 rows).
 Row counts, non-missing counts, and declared-key checks: exact.
 
-                 column inferred_type non_missing distinct   min  max              mean                 sd
-       portal_record_id       VARCHAR         455      424     -    -                 -                  -
-              matter_id       VARCHAR         455      406     -    -                 -                  -
-          portal_source       VARCHAR         455        2     -    -                 -                  -
-       spending_channel       VARCHAR         455        2     -    -                 -                  -
-          record_number       VARCHAR         455      406     -    -                 -                  -
-           link_methods       VARCHAR         455       11     -    -                 -                  -
-    primary_link_method       VARCHAR         455        4     -    -                 -                  -
-   entity_token_overlap       INTEGER         125        4     2    5               2.4 0.6475761258027332
-               cdc_date          DATE         450      186     -    -                 -                  -
-         ordinance_date          DATE          44       30     -    -                 -                  -
- elms_introduction_date          DATE         455      144     -    -                 -                  -
-       elms_passed_date          DATE         452      144     -    -                 -                  -
-               coc_date          DATE         178      140     -    -                 -                  -
- days_cdc_to_elms_intro       INTEGER         455       73  -217 5481 96.28791208791209  605.1769706645517
-days_elms_passed_to_coc       INTEGER         178      148 -3303 2777  888.938202247191  730.3241224573356
-      is_amendment_link       BOOLEAN         455        2     -    -                 -                  -
+                 column inferred_type non_missing distinct   min  max               mean                 sd
+       portal_record_id       VARCHAR         503      456     -    -                  -                  -
+              matter_id       VARCHAR         503      436     -    -                  -                  -
+          portal_source       VARCHAR         503        2     -    -                  -                  -
+       spending_channel       VARCHAR         503        2     -    -                  -                  -
+          record_number       VARCHAR         503      436     -    -                  -                  -
+           link_methods       VARCHAR         503       26     -    -                  -                  -
+    primary_link_method       VARCHAR         503        7     -    -                  -                  -
+   entity_token_overlap       INTEGER         194        6     0    5 1.8762886597938144 0.9358460964516498
+               cdc_date          DATE         497      200     -    -                  -                  -
+         ordinance_date          DATE          48       32     -    -                  -                  -
+ elms_introduction_date          DATE         503      152     -    -                  -                  -
+       elms_passed_date          DATE         499      152     -    -                  -                  -
+               coc_date          DATE         203      154     -    -                  -                  -
+ days_cdc_to_elms_intro       INTEGER         503       98  -462 7988  152.2465208747515  846.5069278789371
+days_elms_passed_to_coc       INTEGER         202      167 -6994 2777   815.049504950495 1006.5688171241536
+      is_amendment_link       BOOLEAN         503        2     -    -                  -                  -

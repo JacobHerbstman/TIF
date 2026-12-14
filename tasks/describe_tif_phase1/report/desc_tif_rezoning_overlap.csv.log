@@ -1,27 +1,27 @@
 File: desc_tif_rezoning_overlap.csv
 Rows: 12
 Columns: 17
-SHA-256 (saved bytes): 216ce02fcd2cdf8bb0974f597152b0488bf2a955670bfd98d79d62de0dc7b8e3
+SHA-256 (saved bytes): 28d84c637a71b7fc3397ac0b7c0d1d246e4ac9b2d1e47c41f6c80dfd65bcd6c4
 Key: tif_source, tif_spending_channel, window
 Types: DuckDB inference from the complete saved CSV.
 Distinct counts: exact (exact up to 100,000 rows).
 Row counts, non-missing counts, and declared-key checks: exact.
 
-                         column inferred_type non_missing distinct                   min                  max                 mean                    sd
-                     tif_source       VARCHAR          12        5                     -                    -                    -                     -
-           tif_spending_channel       VARCHAR          12        3                     -                    -                    -                     -
-                         window       VARCHAR          12        2                     -                    -                    -                     -
-                        n_links        BIGINT          12       11                     3                 1998                281.0     555.1622203546373
-           n_unique_tif_records        BIGINT          12       12                     3                 1046   173.41666666666666    291.07682782552394
-             n_unique_rezonings        BIGINT          12       12                     3                 1057               184.25     291.9281122592902
-                       share_pd        DOUBLE          12       12                   0.0                  0.5  0.20690042323306687   0.17200973268877076
-                   share_upzone        DOUBLE          12       12                  0.05  0.41150442477876104  0.22419626030046544   0.11807625113877573
-                    share_to_pd        DOUBLE          12       12   0.03982300884955752                  0.8  0.42058753596905274   0.24893019418261292
-          share_passed_rezoning        DOUBLE          12       12                  0.72                  1.0   0.8517570238629361     0.080806463128053
-              n_with_aro_answer        BIGINT          12       12                     0                  465    89.58333333333333    129.90937983724257
-                  share_aro_yes        DOUBLE          11       10   0.11864406779661017   0.5428571428571428  0.29609709213011315   0.14935662276885125
- med_days_rezoning_intro_to_tif        DOUBLE          12       12               -5068.0               3300.5    520.7083333333334     2058.810937259366
-   med_rezoning_days_to_passage        DOUBLE          12       10                  56.0                147.0                 86.5     24.80377537245636
-             med_dwelling_units        DOUBLE          11       11                   3.0               3737.0   404.22727272727275     1107.005834755092
-     mean_alderman_stall_shrunk        DOUBLE          12       12 -0.012490137280185554 0.010109852555492856 0.004294483348652528 0.0068614041376451225
-mean_alderman_downzoning_shrunk        DOUBLE          12       12    0.6317966640704247    1.272393134396822   0.9301868010977524   0.16780174288759556
+                         column inferred_type non_missing distinct                   min                  max                 mean                   sd
+                     tif_source       VARCHAR          12        5                     -                    -                    -                    -
+           tif_spending_channel       VARCHAR          12        3                     -                    -                    -                    -
+                         window       VARCHAR          12        2                     -                    -                    -                    -
+                        n_links        BIGINT          12       12                     4                 1998               282.25    554.6588017544086
+           n_unique_tif_records        BIGINT          12       12                     4                 1046               174.25   290.71608299007283
+             n_unique_rezonings        BIGINT          12       12                     4                 1057   185.41666666666666   291.41425008313365
+                       share_pd        DOUBLE          12       12   0.01327433628318584                  0.5  0.22511951681993894  0.15598285029641132
+                   share_upzone        DOUBLE          12       12                  0.05  0.41150442477876104  0.22034859214989522  0.10957283996114593
+                    share_to_pd        DOUBLE          12       12   0.03982300884955752                  0.8   0.4284788686410131   0.2406443405807836
+          share_passed_rezoning        DOUBLE          12       12                  0.72                  1.0    0.855344371949086  0.07672575280127601
+              n_with_aro_answer        BIGINT          12       12                     0                  465    90.16666666666667   129.74368671509316
+                  share_aro_yes        DOUBLE          11       11   0.11864406779661017   0.5428571428571428   0.3032194130685175  0.14798294573071683
+ med_days_rezoning_intro_to_tif        DOUBLE          12       12               -5348.0               3297.0              474.375   2131.1504695501058
+   med_rezoning_days_to_passage        BIGINT          12       10                    57                  147    90.83333333333333     22.8068304494841
+             med_dwelling_units        DOUBLE          11       11                   3.0               3737.0    395.8181818181818   1108.9620884576548
+     mean_alderman_stall_shrunk        DOUBLE          12       12 -0.012490137280185554 0.010203850419913351 0.004461437299484604 0.006721325281636292
+mean_alderman_downzoning_shrunk        DOUBLE          12       12    0.6317966640704247    1.272393134396822   0.9226677304147602   0.1682155198412315

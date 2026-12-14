@@ -1,7 +1,7 @@
 File: desc_spending_mix_by_year.csv
 Rows: 159
 Columns: 16
-SHA-256 (saved bytes): 4ab9cd0ce3bcadc60fc9bd44c9968330650733cf5e76bf0f7d213e453f1169ee
+SHA-256 (saved bytes): c4196e5b4c07bdd0792e03c1ad2f29ed51831aa07550e3fb5c68eccea54ad458
 Key: year, spending_channel
 Types: DuckDB inference from the complete saved CSV.
 Distinct counts: exact (exact up to 100,000 rows).
@@ -10,17 +10,17 @@ Row counts, non-missing counts, and declared-key checks: exact.
                         column inferred_type non_missing distinct      min          max               mean                 sd
                           year        BIGINT         159       43     1984         2026 2008.7924528301887 11.397354496336618
               spending_channel       VARCHAR         159        5        -            -                  -                  -
-              journal_passages        BIGINT          79       38        1          138 22.139240506329113  31.07836834363982
-           journal_substitutes        BIGINT          79       12        0           20 1.7974683544303798  3.200079112946104
-        journal_rda_amendments        BIGINT          79        8        0            8 0.5316455696202531 1.4661605452894486
-       journal_rule14_recusals        BIGINT          79       12        0           11 2.7721518987341773 3.2892574451893437
-          journal_med_lag_days        DOUBLE          64       28      0.0        194.0            32.9375  25.96235064075768
-               elms_ordinances        BIGINT          66       29        1           72 15.606060606060606 12.788069906546959
-                   elms_passed        BIGINT          66       29        0           72 14.742424242424242 12.565288702870308
-              elms_substitutes        BIGINT          66        8        0            9 1.6818181818181819 2.2199036078109398
-          portal_site_projects        BIGINT         105       48        1          166  32.78095238095238 43.170943966172466
-       portal_approved_dollars        DOUBLE         105      105  36240.0 1202703431.0  64898252.55838095 152957537.32500434
-     portal_total_project_cost        DOUBLE         105      105 93444.05 3953478431.0 234012536.47485712  499500987.7418365
+              journal_passages        BIGINT          79       37        1          137 22.139240506329113   30.6463425588811
+           journal_substitutes        BIGINT          79       11        0           20 1.7974683544303798 3.1678664940280736
+        journal_rda_amendments        BIGINT          79        8        0            9  0.569620253164557 1.6067449521075248
+       journal_rule14_recusals        BIGINT          79       12        0           11 2.7721518987341773  3.389082649833166
+          journal_med_lag_days        DOUBLE          64       28      0.0        194.0         33.0546875 25.970544546231174
+               elms_ordinances        BIGINT          66       31        1           71 15.606060606060606 12.685398981480532
+                   elms_passed        BIGINT          66       30        0           71 14.742424242424242 12.458312771381088
+              elms_substitutes        BIGINT          66        8        0            9 1.6818181818181819  2.212962448213434
+          portal_site_projects        BIGINT         105       48        1          166  32.78095238095238  43.17072123744485
+       portal_approved_dollars        DOUBLE         105      105  36240.0 1202703431.0  64898252.55838095 152680436.81404987
+     portal_total_project_cost        DOUBLE         105      105 93444.05 3953478431.0 234012536.47485712 499263259.86947703
        portal_affordable_units        BIGINT         105       32        0         1087 111.91428571428571 226.18190068571403
             annual_report_rows        BIGINT          44       35       52          296  131.4090909090909    80.900547093852
 annual_report_current_payments        DOUBLE          44       42      0.0  254303124.0  46345831.15409091  62926014.35529053

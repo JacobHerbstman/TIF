@@ -21,6 +21,9 @@ month_end_date <- function(yr, mo) {
 normalize_sec301_ocr <- function(s) {
   if (is.na(s) || !nzchar(s)) return("")
   out <- s
+  # Collapse bold-layer doubled words/tokens produced by layered PDF fonts
+  # (e.g. "With With respect respect ... October 31, 31, 2021" in O2020-1543)
+  out <- gsub("\\b([A-Za-z]{2,}|[0-9]{1,2})(?:,\\s*|\\s+)\\1\\b", "\\1", out, perl = TRUE)
   # Collapse OCR-spaced month names ("J u n e" -> "June", "J u l y" -> "July")
   out <- gsub("(?i)\\bJ\\s+u\\s+n\\s+e\\b", "June", out, perl = TRUE)
   out <- gsub("(?i)\\bJ\\s+u\\s+l\\s+y\\b", "July", out, perl = TRUE)
@@ -30,17 +33,30 @@ normalize_sec301_ocr <- function(s) {
   out <- gsub("(?i)\\bMav\\b", "May", out, perl = TRUE)
   out <- gsub("(?i)\\bJulv\\b", "July", out, perl = TRUE)
   out <- gsub("(?i)\\bMeuch\\b", "March", out, perl = TRUE)
-  # Collapse OCR-spaced 2-digit day numbers ("December 3 1 , 1998" -> "December 31, 1998")
+  # Normalize common OCR word defects inside construction/completion clauses
+  out <- gsub("(?i)\\bcornplet", "complet", out, perl = TRUE)
+  out <- gsub("(?i)\\brehabilit[a-z]{1,2}fion\\b|\\brehabilitaiion\\b|\\brehabilitatlon\\b", "rehabilitation", out, perl = TRUE)
+  out <- gsub("(?i)\\bconstmction\\b|\\bconstraction\\b|\\bconstrucfion\\b|\\bcon\\.struclion\\b|\\bconstmcfion\\b", "construction", out, perl = TRUE)
+  out <- gsub("(?i)\\bmontiis\\b|\\bmonthis\\b|\\bmonlhs\\b", "months", out, perl = TRUE)
+  out <- gsub("(?i)\\bofthe\\b", "of the", out, perl = TRUE)
+  out <- gsub("(?i)\\bthirtysix\\b", "thirty-six", out, perl = TRUE)
+  out <- gsub("(?i)\\btwentyfour\\b", "twenty-four", out, perl = TRUE)
+  out <- gsub("(?i)\\bsbc\\s*\\(\\s*6\\s*\\)", "six (6)", out, perl = TRUE)
+  # Collapse OCR-spaced 4-digit years ("2 007" -> "2007", "1 999" -> "1999")
+  out <- gsub("\\b(19|20)\\s+([0-9]{2})\\b", "\\1\\2", out, perl = TRUE)
+  out <- gsub("\\b([12])\\s+(0[0-9]{2}|9[89][0-9])\\b", "\\1\\2", out, perl = TRUE)
+  # Collapse OCR-spaced 2-digit day numbers ("December 3 1 , 1998" or "December 3 1 . 2012" -> "December 31, 1998")
   months_re <- "(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan\\.?|Feb\\.?|Mar\\.?|Apr\\.?|Aug\\.?|Sept?\\.?|Oct\\.?|Nov\\.?|Dec\\.?)"
-  out <- gsub(paste0("(?i)(", months_re, "\\s+)([0-3])\\s+([0-9])(\\s*\\]?\\s*,?\\s*(?:19|20)[0-9]{2})"), "\\1\\2\\3\\4", out, perl = TRUE)
-  # Fix OCR "]" misread for "1" in "July ], 2011"
-  out <- gsub(paste0("(?i)(", months_re, "\\s+)\\](\\s*,\\s*(?:19|20)[0-9]{2})"), "\\11\\2", out, perl = TRUE)
+  out <- gsub(paste0("(?i)(", months_re, "\\s+)([0-3])\\s+([0-9])(\\s*\\]?\\s*[,.]?\\s*(?:19|20)[0-9]{2})"), "\\1\\2\\3\\4", out, perl = TRUE)
+  # Fix OCR "]", "I", or "l" misread for day "1" ("July ], 2011", "September I, 2007", "June I, 2006")
+  out <- gsub(paste0("(?i)(", months_re, "\\s+)[\\]Il](\\s*[,.]\\s*(?:19|20)[0-9]{2})"), "\\11\\2", out, perl = TRUE)
+  # Normalize stray space before comma/period inside Month Day , Year ("December 31 , 2009" -> "December 31, 2009")
+  out <- gsub(paste0("(?i)(", months_re, "\\s+[0-9]{1,2})\\s*[,.]\\s*((?:19|20)[0-9]{2})"), "\\1, \\2", out, perl = TRUE)
   # Fix OCR "[" misread as leading "1" in "118 months after the Closing Date]" (unmatched "]")
   out <- gsub("(?i)(?<!\\[)\\b1(1[2-9]|2[0-9]|3[0-9]|4[0-8])(\\s+months?\\s+(?:after|following|from|of)[^.;]{0,45}\\])", "[\\1\\2", out, perl = TRUE)
-  # Normalize OCR "no {ater than" / "no later tfaan" / "no later them" / "no l a t e r , than"
-  out <- gsub("(?i)\\bno\\s+l\\s*a\\s*t\\s*e\\s*r\\s*,?\\s+(?:than|tfaan|tban|them)\\b", "no later than", out, perl = TRUE)
-  out <- gsub("(?i)\\bno\\s+\\{ater\\s+than\\b", "no later than", out, perl = TRUE)
-  out <- gsub("(?i)\\bnot\\s+later\\s+(?:tfaan|tban|them)\\b", "not later than", out, perl = TRUE)
+  # Normalize OCR "no {ater than" / "no later tfaan" / "no later tiian" / "no later them" / "no Sater than"
+  out <- gsub("(?i)\\bno\\s+(?:l\\s*a\\s*t\\s*e\\s*r|\\{ater|sater)\\s*,?\\s+(?:than|tfaan|tban|tiian|them)\\b", "no later than", out, perl = TRUE)
+  out <- gsub("(?i)\\bnot\\s+later\\s+(?:tfaan|tban|tiian|them)\\b", "not later than", out, perl = TRUE)
   out
 }
 
@@ -205,7 +221,7 @@ locate_section_301_window <- function(clean_txt) {
   # Strategy 1: Direct OCR-tolerant Section 3.01 heading
   locs <- str_locate_all(
     clean_txt,
-    "(?i)(?:Section\\s+)?3\\.0[1ilI]\\.?\\s+(?:(?:T[hf]?[ae]e?\\s+)?(?:[PF][rRY]o[jil1]ect|Faci[li1u]ity|Work|Improvements)|Construction\\s+of\\s+the\\s+Pro[jil1]ect|Pro[jil1]ect\\s+Schedule)\\b"
+    "(?i)(?:Section\\s+)?3\\.0[1ilI]\\.?\\s+(?:(?:T[hf]?[ae]e?\\s+)?(?:[PF][rRY]o[jil1]ect(?:\\s+Completion)?|Faci[li1u]ity|Work|Improvements)|Construction\\s+of\\s+the\\s+Pro[jil1]ect|Pro[jil1]ect\\s+Schedule)\\b"
   )[[1]]
   if (nrow(locs) > 0L) {
     for (k in seq_len(nrow(locs))) {
@@ -267,10 +283,10 @@ locate_section_403_window <- function(clean_txt) {
 
 extract_rda_schedule_and_terms <- function(clean_txt, ref_date = as.Date(NA)) {
   months_re <- "(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan\\.?|Feb\\.?|Mar\\.?|Apr\\.?|Aug\\.?|Sept?\\.?|Oct\\.?|Nov\\.?|Dec\\.?)"
-  # Exact calendar date: allows optional brackets around full date or month+day ("[July 1], 1998", "[[October 1, 2016")
-  date_day_re <- paste0("\\[*", months_re, "\\s+[0-9]{1,2}\\]?,?\\s*(?:19|20)[0-9]{2}\\]*")
+  # Exact calendar date: allows optional brackets and optional spaces around punctuation
+  date_day_re <- paste0("\\[*", months_re, "\\s+[0-9]{1,2}\\]?\\s*[,.]?\\s*(?:19|20)[0-9]{2}\\]*")
   # Month + Year without day number ("March, 1999", "October, 2004", "December _ , 2013")
-  date_my_re <- paste0("\\[*", months_re, "\\s*(?:_+\\s*)?,?\\s*(?:19|20)[0-9]{2}\\]*")
+  date_my_re <- paste0("\\[*", months_re, "\\s*(?:_+\\s*)?[,.]?\\s*(?:19|20)[0-9]{2}\\]*")
   dollar_re <- "\\$\\s*([0-9]{1,3}(?:,[0-9]{3})+(?:\\.[0-9]{1,2})?|[0-9]+(?:\\.[0-9]{1,2})?)(?:\\s*(million|thousand))?"
   words_before_dollar <- "(?:[A-Za-z0-9 ,/'\"-]{0,90}\\(?\\s*)?"
 
@@ -341,7 +357,7 @@ extract_rda_schedule_and_terms <- function(clean_txt, ref_date = as.Date(NA)) {
     }
     m_cm <- str_match(
       sec301,
-      "(?i)(?:commence|begin|start)\\s+(?:the\\s+)?(?:redevelopment\\s+|rehabilitation\\s+)?(?:const[a-z]{2,8}tion|rehab[a-z]{2,10}tion|work|pro[jil1]ect)[^;]{0,180}?(?:no\\s+later(?:\\s+than)?|not\\s+later\\s+than|within|by\\s+the\\s+later\\s+of)\\s+(?:[^;]{0,40}?the\\s+date\\s+which\\s+is\\s+)?\\[?([A-Za-z0-9 ()-]{2,45}?(?:months?|days?|years?))\\]?\\s+(?:after|following|from|of)"
+      "(?i)(?:commence|begin|start)\\s+(?:the\\s+)?(?:redevelopment\\s+|rehabilitation\\s+)?(?:rehab[a-z]{2,10}tion(?:\\s*/\\s*const[a-z]{2,8}tion)?|const[a-z]{2,8}tion|work|pro[jil1]ect)[^;]{0,180}?(?:no\\s+later(?:\\s+than)?|not\\s+later\\s+than|within|by\\s+the\\s+later\\s+of)\\s+(?:[^;]{0,40}?the\\s+date\\s+which\\s+is\\s+)?\\[?([A-Za-z0-9 ()\\[\\]-]{2,45}?(?:months?|days?|years?))\\]?\\s+(?:after|following|from|of)"
     )
     if (!is.na(m_cm[1, 2])) {
       comm_months <- parse_months_phrase(m_cm[1, 2], min_months = 1L, max_months = 36L)
@@ -350,13 +366,28 @@ extract_rda_schedule_and_terms <- function(clean_txt, ref_date = as.Date(NA)) {
     # --- 2. Scheduled Completion Date (explicit calendar dates inside Section 3.01 ONLY) ---
     # Scan ALL completion clauses in Section 3.01 so multi-phase RDAs (e.g. WHC Phase + ER Phase,
     # retail + residential) capture the final overall completion deadline and set is_multiphase = TRUE.
-    comp_verb_re <- "(?:(?:substantially\\s+)?comp[li1]et(?:e|ed)\\s+(?:all\\s+portions\\s+of\\s+|the\\s+construction\\s+portion\\s+of\\s+|the\\s+rehabilitation\\s+of\\s+|rehab[a-z]{2,10}tion\\s+(?:and\\s+const[a-z]{2,8}tion\\s+)?(?:of\\s+)?|redevelopment\\s+|renov[a-z]{2,6}tion\\s+(?:of\\s+)?|const[a-z]{2,8}tion\\s+(?:of\\s+)?|the\\s+)?(?:(?:redevelopment\\s+)?const[a-z]{2,8}tion|rehab[a-z]{2,10}tion|renov[a-z]{2,6}tion|pro[jil1]ect|faci[li1u]ity|improvements|building|homes|phase\\s+[a-z0-9]+|thereof)|conduct\\s+business\\s+operations(?:\\s+(?:therein|thereon|in\\s+the\\s+faci[li1u]ity|within\\s+the\\s+pro[jil1]ect\\s+site))?|comp[li1]etion\\s+of\\s+(?:(?:redevelopment\\s+)?const[a-z]{2,8}tion\\s+of\\s+)?the\\s+(?:pro[jil1]ect|faci[li1u]ity)|(?:scheduled|pro[jil1]ect)\\s+comp[li1]etion\\s+date[\"'”]?\\s+(?:shall\\s+mean|means|is|of))"
+    comp_verb_re <- paste0(
+      "(?:(?:substantially\\s+)?comp[li1]et(?:e|ed|ing)\\s+",
+      "(?:all\\s+portions\\s+of\\s+|the\\s+construction\\s+portion\\s+of\\s+|the\\s+rehabilitation\\s+of\\s+|the\\s+renovation\\s+of\\s+|",
+      "rehab[a-z]{2,10}tion(?:\\s*/\\s*const[a-z]{2,8}tion|\\s+and\\s+(?:const[a-z]{2,8}tion|renov[a-z]{2,6}tion))?(?:\\s+of\\s+(?:and\\s+conduct\\s+business\\s+operations\\s+in,?\\s+|the\\s+)?)?|",
+      "renov[a-z]{2,6}tion(?:\\s+and\\s+equipping)?(?:\\s+of\\s+(?:the\\s+)?)?|",
+      "redevelopment\\s+|const[a-z]{2,8}tion(?:\\s+of\\s+(?:the\\s+)?)?|the\\s+)?",
+      "(?:(?:redevelopment\\s+|rehabilitation\\s+)?const[a-z]{2,8}tion|rehab[a-z]{2,10}tion(?:\\s+and\\s+renov[a-z]{2,6}tion)?|renov[a-z]{2,6}tion(?:\\s+and\\s+equipping)?|pro[jil1]ect|faci[li1u]ity|improvements|building|homes|work|space|phase\\s+[a-z0-9]+|thereof)|",
+      "pro[jil1]ect\\s+(?:is\\s+to|shall|will)\\s+be\\s+(?:substantially\\s+)?comp[li1]eted|",
+      "(?:commence\\s+(?:the\\s+conducting\\s+of\\s+)?)?conduct(?:ing)?\\s+(?:[a-z]+\\s+){0,2}business\\s+operations(?:\\s+(?:therein|thereon|in\\s+the\\s+faci[li1u]ity|within\\s+the\\s+(?:pro[jil1]ect\\s+site|main\\s+faci[li1u]ity)))?|",
+      "comp[li1]etion\\s+of\\s+(?:(?:redevelopment\\s+)?const[a-z]{2,8}tion\\s+of\\s+)?the\\s+(?:pro[jil1]ect|faci[li1u]ity)|",
+      "(?:scheduled|pro[jil1]ect)\\s+comp[li1]etion\\s+date[\"'”]?\\s+(?:shall\\s+mean|means|is|of))"
+    )
 
     prep_re <- "(?:on\\s+or\\s+before|no\\s+later(?:\\s+than)?|not\\s+later\\s+than|by|on\\s+or\\s+about)"
 
-    # Split Section 3.01 on semicolons, sentence-ending periods, and numbered sub-clauses "(i)/(ii)/(iii)/(iv)"
-    # so commencement "(i)" and Phase I/Phase II "(ii)/(iii)/(iv)" never cross-bleed into one match!
-    sec301_clauses <- str_split(sec301, "(?:;|(?<![0-9A-Z])\\.(?=\\s+[A-Z(])|,?\\s+(?:and\\s+)?(?=\\((?:i{1,3}|iv|v|1|2|a|b)\\)\\s+))")[[1]]
+    # Split Section 3.01 on semicolons, sentence-ending periods (including periods right after a 4-digit year,
+    # so trailing "Notwithstanding... TIF Area expires..." sentences never bleed into the completion clause),
+    # and numbered sub-clauses "(i)/(ii)/(iii)/(iv)".
+    sec301_clauses <- str_split(
+      sec301,
+      "(?:;|(?:(?<![0-9A-Z])|(?<=(?:19|20)[0-9]{2}))\\.(?=\\s+[A-Z(])|,?\\s+(?:and\\s+)?(?=\\((?:i{1,3}|iv|v|1|2|a|b)\\)\\s+))"
+    )[[1]]
     found_dts <- as.Date(character())
     found_precs <- character()
     found_snips <- character()
@@ -377,7 +408,7 @@ extract_rda_schedule_and_terms <- function(clean_txt, ref_date = as.Date(NA)) {
         }
         next
       }
-      # Second try Month + Year without day number ("no later than March, 1999", "no later than December _ , 2013")
+      # Second try Month + Year without day number ("no later than March, 1999", "anticipates completing by October, 2014")
       m_mys <- str_match_all(cl, paste0("(?i)", comp_verb_re, no_commence_bridge, prep_re, "\\s+(", date_my_re, ")"))[[1]]
       if (nrow(m_mys) > 0L) {
         for (r in seq_len(nrow(m_mys))) {
@@ -402,12 +433,14 @@ extract_rda_schedule_and_terms <- function(clean_txt, ref_date = as.Date(NA)) {
     }
 
     # --- 3. Relative Completion Horizon inside Section 3.01 ONLY ---
-    # Handles: "no later than 24 months after the Closing Date", "no later than the [third anniversary] of",
-    # "no later than , 2024 (the 'Completion Deadline'), the date which is 24 months after the Closing Date",
-    # "no later than the second (2nd) anniversary of", "within two (2) years of", "no later than 150 days after"
+    # Handles: "no later than 24 months after the Closing Date", "no later than [36] months following the Commencement Date",
+    # "no later than [18 months later]", "not later than the date that is six months after the Closing Date, complete ...",
+    # "no later than the [third anniversary] of", "within two (2) years of", "no later than 150 days after".
     rel_pats <- c(
-      paste0("(?i)", comp_verb_re, "[^;]{0,280}?the\\s+date\\s+(?:which|that)\\s+is\\s+(?:the\\s+)?\\[?([A-Za-z0-9 ()\"'^/-]{2,55}?(?:months?|years?|days?|anniversary))\\]?\\s+(after|following|from|of)\\s+([^.;]{3,65})"),
-      paste0("(?i)", comp_verb_re, "[^;]{0,280}?(?:no\\s+later(?:\\s+than)?|not\\s+later\\s+than|within)\\s+(?:the\\s+)?\\[?(?:the\\s+)?([A-Za-z0-9 ()\"'^/-]{2,55}?(?:months?|years?|days?|anniversary))\\]?\\s+(after|following|from|of)\\s+([^.;]{3,65})")
+      paste0("(?i)", comp_verb_re, "[^;]{0,280}?the\\s+date\\s+(?:which|that)\\s+is\\s+(?:the\\s+)?\\[?([A-Za-z0-9 ()\\[\\]\"'^/-]{2,55}?(?:months?|years?|days?|anniversary))\\]?\\s+(after|following|from|of)\\s+([^.;]{3,75})"),
+      paste0("(?i)", comp_verb_re, "[^;]{0,280}?(?:no\\s+later(?:\\s+than)?|not\\s+later\\s+than|within)\\s+(?:the\\s+)?\\[?(?:the\\s+)?([A-Za-z0-9 ()\\[\\]\"'^/-]{2,55}?(?:months?|years?|days?|anniversary))\\]?\\s+(after|following|from|of)\\s+([^.;]{3,75})"),
+      paste0("(?i)", comp_verb_re, "[^;]{0,220}?(?:no\\s+later(?:\\s+than)?|not\\s+later\\s+than)\\s+\\[?([A-Za-z0-9 ()\\[\\]-]{2,35}?(?:months?|years?))\\s+(later)\\]?()"),
+      paste0("(?i)(?:no\\s+later(?:\\s+than)?|not\\s+later\\s+than)\\s+(?:the\\s+date\\s+(?:which|that)\\s+is\\s+)?\\[?([A-Za-z0-9 ()\\[\\]-]{2,45}?(?:months?|years?|days?|anniversary))\\]?\\s+(after|following|from|of)\\s+([^.;,]{3,55}),\\s*(?:substantially\\s+)?comp[li1]et(?:e|ed)")
     )
     for (cl in sec301_clauses) {
       if (!is.na(comp_months)) break
@@ -417,16 +450,77 @@ extract_rda_schedule_and_terms <- function(clean_txt, ref_date = as.Date(NA)) {
         if (!is.na(m[1, 2])) {
           val <- parse_months_phrase(m[1, 2], min_months = 3L, max_months = 72L)
           if (!is.na(val)) {
-            comp_months <- val
-            anc_txt <- tolower(coalesce(m[1, 4], ""))
-            comp_anchor <- dplyr::case_when(
-              grepl("commenc|start|begin|deadline\\s+to\\s+commence", anc_txt) ~ "commencement_of_construction",
-              grepl("council|ordinance|approv|passage", anc_txt) ~ "ordinance_passage",
-              grepl("closing|execution|effective\\s+date|this\\s+agreement", anc_txt) ~ "closing_date",
-              TRUE ~ "other_relative"
-            )
-            if (is.na(comp_snippet)) comp_snippet <- substr(str_squish(cl), 1L, 300L)
-            break
+            anc_raw <- tolower(coalesce(m[1, 4], ""))
+            prep_hit <- tolower(coalesce(m[1, 3], ""))
+            if (prep_hit == "later") {
+              comp_months <- val
+              comp_anchor <- "commencement_of_construction"
+              if (is.na(comp_snippet)) comp_snippet <- substr(str_squish(cl), 1L, 300L)
+              break
+            } else if (grepl("partial\\s+certificate", anc_raw)) {
+              # Staged partial-CO clause (e.g. O2023-899: 16m from commencement to partial CO + 6m after partial CO)
+              m_pco <- str_match(
+                sec301,
+                "(?i)partial\\s+certificate\\s+of\\s+occupancy[^;]{0,120}?(?:no\\s+later(?:\\s+than)?|within)\\s+\\[?([A-Za-z0-9 ()\\[\\]-]{2,45}?(?:months?|years?))\\]?\\s+(?:after|following|from|of)\\s+([^.;]{3,55})"
+              )
+              pco_val <- if (!is.na(m_pco[1, 2])) parse_months_phrase(m_pco[1, 2], min_months = 3L, max_months = 60L) else NA_integer_
+              if (!is.na(pco_val)) {
+                comp_months <- as.integer(pco_val + val)
+                pco_anc <- tolower(coalesce(m_pco[1, 3], ""))
+                comp_anchor <- if (grepl("commenc|start|begin", pco_anc)) "commencement_of_construction" else "closing_date"
+                if (is.na(comp_snippet)) comp_snippet <- substr(str_squish(paste(m_pco[1, 1], "|", cl)), 1L, 300L)
+                break
+              }
+            } else {
+              comp_months <- val
+              comp_anchor <- dplyr::case_when(
+                grepl("commenc|start|begin|deadline\\s+to\\s+commence", anc_raw) ~ "commencement_of_construction",
+                grepl("council|ordinance|approv|passage", anc_raw) ~ "ordinance_passage",
+                grepl("closing|execution|effective\\s+date|this\\s+agreement", anc_raw) ~ "closing_date",
+                TRUE ~ "other_relative"
+              )
+              if (is.na(comp_snippet)) comp_snippet <- substr(str_squish(cl), 1L, 300L)
+              break
+            }
+          }
+        }
+      }
+    }
+
+    # --- 3b. Modern 2023-2025 Capital Grant RDA Summary Table ("Completion Date (3.01)") ---
+    # When Section 3.01 delegates to a front-page Term/Definition table ("no later than the Completion Date"),
+    # locate the pair of Commencement Date + Completion Date entries between the City Grant amount and
+    # Estimated Project Cost amount in that summary table (e.g. O2023-890, O2023-1336).
+    if (is.na(comp_dt) && is.na(comp_months) &&
+      grepl("(?i)no\\s+later\\s+than\\s+the\\s+comp[li1]etion\\s+date", sec301, perl = TRUE)) {
+      m_tbl <- str_match(
+        clean_txt,
+        "(?i)Commencement\\s+Date\\s*\\(3\\.01\\)\\s+Completion\\s+Date\\s*\\(3\\.01\\)\\s+Estimated\\s+Project\\s+Cost\\s*\\(4\\.01\\)(.{100,2600}?)(?:Trade\\s+Names\\s*\\(5\\.05\\)|Funding\\s+Source)"
+      )
+      if (!is.na(m_tbl[1, 2])) {
+        tbl_body <- normalize_sec301_ocr(m_tbl[1, 2])
+        # Extract the narrow slice right after the City Grant "$X" and before Estimated Project Cost "$Y"
+        m_cell <- str_match(
+          tbl_body,
+          paste0("(?i)\\$[0-9,]+\\s+((?:Not\\s+later\\s+than\\s+|No\\s+later\\s+than\\s+)?(?:[0-9]{1,3}\\s+days|[A-Za-z]+\\s+[0-9]{1,2},\\s*(?:19|20)[0-9]{2}|[0-9]{1,2}\\s+months)[^$]{0,90}?)\\s+((?:Not\\s+later\\s+than\\s+|No\\s+later\\s+than\\s+)?(?:[0-9]{1,2}\\s+months\\s+(?:after|following|from)\\s+[^$]{3,40}|", date_day_re, "))\\s+\\$[0-9,]+")
+        )
+        if (!is.na(m_cell[1, 3])) {
+          c_val <- str_squish(m_cell[1, 3])
+          if (is.na(comm_months)) {
+            comm_months <- parse_months_phrase(m_cell[1, 2], min_months = 1L, max_months = 36L)
+          }
+          cand_dt <- valid_schedule_date(parse_us_date_safe(str_extract(c_val, date_day_re)))
+          if (!is.na(cand_dt)) {
+            comp_dt <- cand_dt
+            comp_dt_prec <- "exact_day"
+            comp_snippet <- substr(paste0("Summary Table Completion Date (3.01): ", c_val), 1L, 300L)
+          } else {
+            rel_m <- parse_months_phrase(c_val, min_months = 3L, max_months = 72L)
+            if (!is.na(rel_m)) {
+              comp_months <- rel_m
+              comp_anchor <- if (grepl("ordinance", tolower(c_val))) "ordinance_passage" else "closing_date"
+              comp_snippet <- substr(paste0("Summary Table Completion Date (3.01): ", c_val), 1L, 300L)
+            }
           }
         }
       }

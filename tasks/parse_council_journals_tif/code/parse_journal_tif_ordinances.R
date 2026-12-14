@@ -427,7 +427,16 @@ classify_one_item <- function(i) {
   title_txt <- coalesce(row$title, "")
   clean_txt <- str_squish(coalesce(row$item_text, ""))
   both <- paste(title_txt, substr(clean_txt, 1L, min(3500L, nchar(clean_txt))))
+  # Normalize OCR-spaced uppercase title words and stray OCR punctuation
+  # (e.g. "DESIGNATION O F ... AS P R O J E C T D E V E L O P E R", "DE'VELOPER", "REDE-^ELOPMENT")
   tl <- tolower(title_txt)
+  tl <- gsub("\\bo\\s+f\\b", "of", tl, perl = TRUE)
+  tl <- gsub("\\bp\\s+r\\s+o\\s+j\\s+e\\s+c\\s+t\\b", "project", tl, perl = TRUE)
+  tl <- gsub("\\bd\\s+e\\s+v\\s+e\\s+l\\s+o\\s+p\\s+e\\s+r\\b", "developer", tl, perl = TRUE)
+  tl <- gsub("\\br\\s+e\\s+d\\s+e\\s+v\\s+e\\s+l\\s+o\\s+p\\s+m\\s+e\\s+n\\s+t\\b", "redevelopment", tl, perl = TRUE)
+  tl <- gsub("\\ba\\s+g\\s+r\\s+e\\s+e\\s+m\\s+e\\s+n\\s+t\\b", "agreement", tl, perl = TRUE)
+  tl <- gsub("\\bde['^`~-]veloper\\b", "developer", tl, perl = TRUE)
+  tl <- gsub("\\brede[-^`~']{1,3}[ve]?lopment\\b", "redevelopment", tl, perl = TRUE)
   bl <- tolower(both)
 
   # Pre-Exhibit ordinance recitals window
@@ -442,10 +451,18 @@ classify_one_item <- function(i) {
   has_iga <- grepl("intergovernmental|board\\s+of\\s+education|chicago\\s+park\\s+district|chicago\\s+transit\\s+authority|public\\s+building\\s+commission|chicago\\s+housing\\s+authority|chicago\\s+public\\s+schools|chicago\\s+public\\s+library|city\\s+colleges|metropolitan\\s+water", tl) |
     grepl("intergovernmental\\s+agreement", substr(tolower(clean_txt), 1L, 1200L))
   is_housing_comm <- grepl("housing", coalesce(row$committee_name, ""), ignore.case = TRUE)
+  has_tif_funding_in_body <- grepl(
+    "(?i)tax\\s+increment\\s+(?:note|bond|funds|assistance|allocation\\s+revenue)|special\\s+tax\\s+allocation\\s+fund|incremental\\s+taxes|city\\s+funds\\s+not\\s+to\\s+exceed|redevelopment\\s+tax\\s+increment",
+    substr(clean_txt, 1L, min(20000L, nchar(clean_txt))), perl = TRUE
+  )
+  has_project_dev_title <- grepl("designation\\s+of\\s+[^.;]{3,220}?\\s+as\\s+(?:project\\s+|master\\s+)?developer", tl)
   is_city_land_sale <- (is_housing_comm || grepl("negotiated\\s+sale\\s+of|sale\\s+of\\s+(?:various\\s+)?city-?owned|conveyance\\s+of\\s+(?:various\\s+)?city-?owned", tl)) &&
-    !grepl("(?i)tax\\s+increment\\s+(?:note|bond|funds|assistance)|special\\s+tax\\s+allocation\\s+fund|incremental\\s+taxes|city\\s+funds\\s+not\\s+to\\s+exceed", substr(clean_txt, 1L, min(8000L, nchar(clean_txt))), perl = TRUE)
+    !has_tif_funding_in_body &&
+    !(has_project_dev_title && grepl("redevelopment\\s+agreement|loan\\s+agreement", tl))
   has_rda <- !is_city_land_sale && (
-    grepl("redevelopment\\s+agreement|redevelopment\\s+and\\s+financing|designation\\s+of\\s+[^.;]{3,90}?\\s+as\\s+(?:project\\s+|master\\s+)?developer", tl) |
+    grepl("redevelopment\\s+agreement|redevelopment\\s+and\\s+financing", tl) |
+      has_project_dev_title |
+      (grepl("loan\\s+agreement\\s+with", tl) && has_tif_funding_in_body) |
       grepl("execution\\s+of\\s+(?:a\\s+|an\\s+|the\\s+)?(?:amended\\s+and\\s+restated\\s+|first\\s+|second\\s+|third\\s+)?(?:amendment\\s+to\\s+)?redevelopment\\s+agreement|redevelopment\\s+tax\\s+increment\\s+note", substr(tolower(clean_txt), 1L, 1800L))
   )
 
@@ -455,7 +472,7 @@ classify_one_item <- function(i) {
     has_iga & grepl("intergovernmental", tl) ~ "public_iga",
     is_city_land_sale ~ "tif_admin_or_plan",
     has_iga & !(has_rda & !grepl("intergovernmental", tl)) ~ "public_iga",
-    has_rda & !grepl("redevelopment\\s+project\\s+and\\s+plan|redevelopment\\s+plan\\s+and\\s+project|designation\\s+of\\s+[^.;]{2,60}?\\s+redevelopment\\s+project\\s+area|annual\\s+report|\\baudit\\b|municipal\\s+code", tl) ~ "private_rda",
+    has_rda & !grepl("redevelopment\\s+project\\s+and\\s+plan|redevelopment\\s+plan\\s+and\\s+project|designation\\s+of\\s+(?:the\\s+)?[^.;]{2,60}?\\s+redevelopment\\s+project\\s+area\\s+as\\s+(?:a\\s+)?tax\\s+increment|annual\\s+report|\\baudit\\b|municipal\\s+code", tl) ~ "private_rda",
     TRUE ~ "tif_admin_or_plan"
   )
 
@@ -589,31 +606,49 @@ classify_one_item <- function(i) {
     if (!is.na(m_dev2[1, 2])) dev_ent <- str_squish(gsub("(?i)^WHEREAS,\\s*", "", m_dev2[1, 2], perl = TRUE))
   }
 
-  # Addresses & PINs (first collapse OCR-spaced digits like "3 4 3 SOUTH DEARBORN" -> "343 SOUTH DEARBORN")
-  title_addr_clean <- collapse_ocr_spaced_street_nums(title_txt)
-  body_addr_clean <- collapse_ocr_spaced_street_nums(substr(clean_txt, 1L, min(24000L, nchar(clean_txt))))
+  # Addresses & PINs: collapse OCR-spaced street numbers ("3 4 3 SOUTH DEARBORN") and
+  # normalize garbled OCR ordinal superscripts ("W. 79™ ST." / "W. 63^^° ST." -> "W. 79th ST." / "W. 63rd ST.")
+  fix_ocr_ordinals <- function(s) {
+    s <- gsub("([0-9]*1)[^A-Za-z0-9\\s.,;/()-]{1,4}(?=\\s+(?:St|Ave|Pl|Rd|Blvd|Dr|Street|Avenue))", "\\1st", s, perl = TRUE)
+    s <- gsub("([0-9]*2)[^A-Za-z0-9\\s.,;/()-]{1,4}(?=\\s+(?:St|Ave|Pl|Rd|Blvd|Dr|Street|Avenue))", "\\1nd", s, perl = TRUE)
+    s <- gsub("([0-9]*3)[^A-Za-z0-9\\s.,;/()-]{1,4}(?=\\s+(?:St|Ave|Pl|Rd|Blvd|Dr|Street|Avenue))", "\\1rd", s, perl = TRUE)
+    gsub("([0-9]+)[^A-Za-z0-9\\s.,;/()-]{1,4}(?=\\s+(?:St|Ave|Pl|Rd|Blvd|Dr|Street|Avenue))", "\\1th", s, perl = TRUE)
+  }
+  title_addr_clean <- fix_ocr_ordinals(collapse_ocr_spaced_street_nums(title_txt))
+  body_addr_clean <- fix_ocr_ordinals(collapse_ocr_spaced_street_nums(substr(clean_txt, 1L, min(24000L, nchar(clean_txt)))))
   addr_raw <- unique(c(str_extract_all(title_addr_clean, addr_re)[[1]], str_extract_all(body_addr_clean, addr_re)[[1]]))
   addr_norm <- unique(na.omit(normalize_address(addr_raw)))
   addr_norm <- head(addr_norm[!grepl("^121 N LA ?SALLE ST", addr_norm)], 25L)
   pins_found <- head(unique(str_extract_all(clean_txt, pin_re)[[1]]), 60L)
 
-  # For ALL pre-2010 private_rda committee passages (both original RDAs and amendments), read up to 50
-  # contiguous PDF pages from the Journal PDF (stopping at the next committee report) so Section 3.01
-  # scheduled completion dates, Section 4.03 caps, budgets, and Exhibit A revisions are captured in full.
+  # For ALL pre-2010 private_rda committee passages (both original RDAs and amendments), read up to 85
+  # contiguous PDF pages from the Journal PDF so full Exhibit A text (Section 3.01 schedules, Section 4.03 caps,
+  # budgets, and covenants) is captured even for long multi-document housing RDAs (e.g., +55 pages).
+  # Anchor strictly on THIS item's own opening before cutting at the NEXT committee report (>= 3,000 chars
+  # downstream) so paired "submitted the following report" + "Your Committee on Finance, having had..."
+  # headers on the same item never self-truncate the ordinance.
   amend_full_txt <- clean_txt
   if (channel == "private_rda" && row$legislative_stage == "committee_passage") {
     jpdf <- file.path("../input/journal_pdfs", paste0(row$journal_id, ".pdf"))
     if (file.exists(jpdf)) {
       p1 <- as.integer(row$pdf_page_start)
       raw_ex <- suppressWarnings(system2(
-        "pdftotext", c("-f", as.character(p1), "-l", as.character(p1 + 50L), jpdf, "-"),
+        "pdftotext", c("-f", as.character(p1), "-l", as.character(p1 + 85L), jpdf, "-"),
         stdout = TRUE, stderr = FALSE
       ))
       ex_str <- str_squish(strip_journal_headers(paste(raw_ex, collapse = "\n")))
-      if (nchar(ex_str) > 1200L) {
-        tail_str <- substr(ex_str, 1201L, nchar(ex_str))
+      # Align ex_str to start at THIS item's opening (skipping any prior item's tail printed on page p1)
+      if (nchar(clean_txt) >= 35L && nchar(ex_str) > 100L) {
+        self_key <- substr(clean_txt, 1L, 45L)
+        self_pos <- regexpr(self_key, substr(ex_str, 1L, min(8000L, nchar(ex_str))), fixed = TRUE)[1]
+        if (!is.na(self_pos) && self_pos > 1L) {
+          ex_str <- substr(ex_str, self_pos, nchar(ex_str))
+        }
+      }
+      if (nchar(ex_str) > 3000L) {
+        tail_str <- substr(ex_str, 3001L, nchar(ex_str))
         m_nxt <- regexpr(comm_anchor_re, tail_str, perl = TRUE)[1]
-        if (!is.na(m_nxt) && m_nxt > 0L) ex_str <- substr(ex_str, 1L, 1200L + m_nxt - 1L)
+        if (!is.na(m_nxt) && m_nxt > 0L) ex_str <- substr(ex_str, 1L, 3000L + m_nxt - 1L)
       }
       if (nchar(ex_str) > nchar(amend_full_txt)) amend_full_txt <- ex_str
     }

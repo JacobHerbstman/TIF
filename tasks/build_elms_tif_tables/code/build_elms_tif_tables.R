@@ -242,10 +242,14 @@ matters_classified <- matters_all |>
     has_iga_title = grepl("intergovernmental|chicago\\s+board\\s+of\\s+education|chicago\\s+park\\s+district|chicago\\s+transit\\s+authority|public\\s+building\\s+commission|chicago\\s+housing\\s+authority|chicago\\s+public\\s+schools|chicago\\s+public\\s+library", tl) |
       cat_upper == "AGREEMENTS | INTERGOVERNMENTAL",
     has_sbif_title = grepl("small\\s+business\\s+improvement|\\bsbif\\b|somercor", tl),
+    is_mixed_finance_private_rda = (has_rda_title |
+      grepl("multi-?family\\s+housing\\s+revenue|housing\\s+revenue\\s+(?:tax-exempt\\s+)?bonds?|borrower", tl)) &
+      has_iga_title &
+      !grepl("^intergovernmental\\s+agreement\\s+with", tl),
     has_private_tif_financing = (has_tif_in_title | pdf_mentions_tif %in% TRUE) &
       (grepl("loan\\s+agreement|restructuring\\s+agreement|financial\\s+assistance|multi-?family|housing\\s+(?:revenue\\s+)?bonds?|program\\s+funds|sales\\s+tax\\s+securitization|grant.*llc|grant.*lp|grant.*inc", tl) |
         cat_upper %in% c("BONDS & BOND ISSUES", "AGREEMENTS | LOAN & SECURITY", "FINANCE FUNDS | MULTI-FAMILY PROGRAM FUNDS")) &
-      !has_iga_title &
+      (!has_iga_title | is_mixed_finance_private_rda) &
       !grepl("bond\\s+inducement|notification\\s+of\\s+sale|special\\s+purpose\\s+entity", tl),
     has_class_incentive_only = grepl("class\\s+[67cl]\\b|class\\s+[67]\\([abc]\\)", tl) & !has_tif_in_title & !(pdf_mentions_tif %in% TRUE),
 
@@ -264,12 +268,14 @@ matters_classified <- matters_all |>
     # Spending channel (4 primary channels from Phase 1 brief)
     # Keep citywide/district homeowner & small-business program agreements (TIF-NIP / Neighborhood Housing Services,
     # TIFWorks, Retail Thrive, Vacant Building TIF Program) in tif_admin_or_plan rather than private_rda.
+    # Mixed-finance affordable housing deals that bundle a private developer RDA/bond with an associated CHA IGA
+    # (e.g. Park Boulevard IIB / 3B) remain private_rda rather than public_iga.
     is_program_admin = grepl("neighborhood\\s+housing\\s+services|tif-?nip|neighborhood\\s+improvement\\s+program|neighborhood\\s+improvement\\s+fund|tif\\s*works|retail\\s+thrive|vacant\\s+building\\s+tif", tl),
     spending_channel = case_when(
       tif_verified_source == "non_tif_excluded" ~ NA_character_,
       has_sbif_title ~ "sbif",
       is_program_admin ~ "tif_admin_or_plan",
-      has_iga_title & !(has_rda_title & !grepl("intergovernmental", tl)) ~ "public_iga",
+      has_iga_title & !is_mixed_finance_private_rda & !(has_rda_title & !grepl("intergovernmental", tl)) ~ "public_iga",
       (has_rda_title | has_private_tif_financing) &
         !grepl("annual\\s+report|\\baudit\\b|municipal\\s+code|redevelopment\\s+project\\s+and\\s+plan|redevelopment\\s+plan\\s+and\\s+project", tl) &
         !type %in% c("Report", "Communication", "Resolution") ~ "private_rda",

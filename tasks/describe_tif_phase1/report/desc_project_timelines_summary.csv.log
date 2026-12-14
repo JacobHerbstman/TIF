@@ -1,7 +1,7 @@
 File: desc_project_timelines_summary.csv
 Rows: 5
 Columns: 22
-SHA-256 (saved bytes): 8602caa2b7820070f381c2414d8d8bb12be56fc786b8b07a9acd5bf5b366a92d
+SHA-256 (saved bytes): a32f69648d0280967a8343a9db2f898192bd723802c4855990e66c93d1fe1584
 Key: era, spending_channel
 Types: DuckDB inference from the complete saved CSV.
 Distinct counts: exact (exact up to 100,000 rows).
@@ -10,23 +10,23 @@ Row counts, non-missing counts, and declared-key checks: exact.
                               column inferred_type non_missing distinct min                 max                mean                  sd
                                  era       VARCHAR           5        3   -                   -                   -                   -
                     spending_channel       VARCHAR           5        2   -                   -                   -                   -
-                          n_projects        BIGINT           5        5   5                 301               149.8  126.17725627069247
-              n_with_proposal_review        BIGINT           5        3   0                 125                37.2   55.73777892955549
-            n_with_prospective_sched        BIGINT           5        5   0                 100                39.2   52.37079338715426
-          n_retroactive_pre_approval        BIGINT           5        2   0                   3                 0.6  1.3416407864998738
-          n_with_explicit_sched_date        BIGINT           5        4   0                  81                25.4   36.31528603770043
-             n_with_valid_portal_coc        BIGINT           5        4   0                 115                52.4  53.854433429384436
+                          n_projects        BIGINT           5        5   5                 303               149.8  126.64793721178407
+              n_with_proposal_review        BIGINT           5        3   0                 126                37.2   56.02856414365801
+            n_with_prospective_sched        BIGINT           5        5   0                 141                54.0   72.77018620286745
+          n_retroactive_pre_approval        BIGINT           5        2   0                   5                 2.0  2.7386127875258306
+          n_with_explicit_sched_date        BIGINT           5        4   0                 116                34.6   51.23280199247353
+             n_with_valid_portal_coc        BIGINT           5        4   0                 113                52.4  53.247535154220984
       n_with_implausible_coc_flagged        BIGINT           5        2   0                   2                 0.4   0.894427190999916
     n_with_payout_closeout_2017_2025        BIGINT           5        5   0                  54                26.8  24.273442277518036
-           n_with_both_sched_and_coc        BIGINT           5        4   0                  64                22.4   30.81071242279217
-n_multiphase_or_prior_done_with_both        BIGINT           5        3   0                  11                 3.6   5.128352561983234
-                share_ontime_all_coc        DOUBLE           3        3 0.0 0.23404255319148937 0.15093085106382978 0.13093340634810358
-                med_delay_mo_all_coc        DOUBLE           3        3 5.1                14.7  10.033333333333333   4.805552344250693
-               mean_delay_mo_all_coc        DOUBLE           3        3 5.1   21.05531914893617  12.028856382978724   8.181871221764439
-                p75_delay_mo_all_coc        DOUBLE           3        3 5.1                34.1  18.733333333333334  14.577494069054989
-                n_clean_single_phase        BIGINT           5        4   0                  57                18.8   26.35716221447218
-     share_ontime_clean_single_phase        DOUBLE           3        3 0.0 0.19444444444444445  0.1232943469785575 0.10719807629690419
-     med_delay_mo_clean_single_phase        DOUBLE           3        3 5.1  14.399999999999999   9.933333333333332   4.660829682935574
-    mean_delay_mo_clean_single_phase        DOUBLE           3        3 5.1  23.636111111111113   14.01379142300195    9.28834554738927
-     p75_delay_mo_clean_single_phase        DOUBLE           3        3 5.1  36.525000000000006  19.541666666666668  15.865929167033785
-       n_with_deadline_ext_amendment        BIGINT           5        3   0                  12                 4.0   5.656854249492381
+           n_with_both_sched_and_coc        BIGINT           5        4   0                  90                32.6   44.64078852350169
+n_multiphase_or_prior_done_with_both        BIGINT           5        3   0                  14                 3.8   6.099180272790763
+                share_ontime_all_coc        DOUBLE           3        3 0.0 0.25555555555555554 0.15925925925925924 0.13892592098897075
+                med_delay_mo_all_coc        DOUBLE           3        3 5.1                13.8   9.633333333333333  4.3615746392023755
+               mean_delay_mo_all_coc        DOUBLE           3        3 5.1   20.78472222222222  11.814907407407409   8.081836632786727
+                p75_delay_mo_all_coc        DOUBLE           3        3 5.1              34.325                18.8  14.697725164119788
+                n_clean_single_phase        BIGINT           5        4   0                  85                28.8  40.133527131315034
+     share_ontime_clean_single_phase        DOUBLE           3        3 0.0  0.2235294117647059 0.13198106828938472 0.11712153263975929
+     med_delay_mo_clean_single_phase        DOUBLE           3        3 5.1                14.5   9.966666666666667   4.708856903042747
+    mean_delay_mo_clean_single_phase        DOUBLE           3        3 5.1   23.33103448275862   13.44210953346856   9.213421352887904
+     p75_delay_mo_clean_single_phase        DOUBLE           3        3 5.1              34.575   18.89166666666667  14.828273949901702
+       n_with_deadline_ext_amendment        BIGINT           5        3   0                  14                 4.6    6.54217089351845

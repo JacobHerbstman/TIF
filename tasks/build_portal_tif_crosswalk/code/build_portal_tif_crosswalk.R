@@ -71,21 +71,61 @@ extract_title_tif_name <- function(x) {
   norm_tif_name(m)
 }
 
-tif_districts_match <- function(a, b, b_text = "") {
-  a_ok <- !is.na(a) & nchar(a) >= 4L
-  b_ok <- !is.na(b) & nchar(b) >= 4L
-  exact <- a_ok & b_ok & (a == b)
-  sub_ab <- a_ok & b_ok & mapply(function(x, y) {
-    (nchar(x) >= 6L && grepl(x, y, fixed = TRUE)) || (nchar(y) >= 6L && grepl(y, x, fixed = TRUE))
-  }, a, b)
-  in_txt <- a_ok & mapply(function(x, txt) {
-    nchar(x) >= 6L && grepl(substr(x, 1L, min(nchar(x), 10L)), tolower(coalesce(txt, "")), fixed = TRUE)
-  }, a, b_text)
-  exact | sub_ab | in_txt
+tif_districts_match <- function(a, b, b_text = "", a_raw = NULL) {
+  check_one <- function(av, bv, txt, ar) {
+    parts <- if (!is.na(ar) && grepl(",", ar, fixed = TRUE)) {
+      unique(na.omit(norm_tif_name(str_split(ar, ",")[[1]])))
+    } else if (!is.na(av) && nchar(av) >= 4L) {
+      av
+    } else {
+      character()
+    }
+    parts <- parts[nchar(parts) >= 4L]
+    if (length(parts) == 0L) return(FALSE)
+    txt_l <- tolower(coalesce(txt, ""))
+    b_ok <- !is.na(bv) && nchar(bv) >= 4L
+    for (p in parts) {
+      if (b_ok && (p == bv ||
+        (nchar(p) >= 4L && grepl(paste0("\\b", p, "\\b"), bv, perl = TRUE)) ||
+        (nchar(bv) >= 4L && grepl(paste0("\\b", bv, "\\b"), p, perl = TRUE)) ||
+        (nchar(p) >= 6L && grepl(p, bv, fixed = TRUE)) ||
+        (nchar(bv) >= 6L && grepl(bv, p, fixed = TRUE)))) {
+        return(TRUE)
+      }
+      if (nchar(p) >= 6L && grepl(substr(p, 1L, min(nchar(p), 10L)), txt_l, fixed = TRUE)) {
+        return(TRUE)
+      }
+    }
+    FALSE
+  }
+  a_raw_vec <- if (is.null(a_raw)) rep(NA_character_, length(a)) else as.character(a_raw)
+  mapply(check_one, a, b, b_text, a_raw_vec, USE.NAMES = FALSE)
 }
 
-tif_districts_compatible <- function(a, b, b_text = "") {
-  is.na(a) | is.na(b) | tif_districts_match(a, b, b_text)
+tif_districts_compatible <- function(a, b, b_text = "", a_raw = NULL) {
+  is.na(a) | is.na(b) | tif_districts_match(a, b, b_text, a_raw = a_raw)
+}
+
+# Nearby same-street address match (adjacent doors/corner lots within +-pad house numbers on the same street & side)
+nearby_segments <- function(left_segments, right_segments, pad = 12L) {
+  left_segments |>
+    mutate(street_key = str_remove_all(street, " ")) |>
+    inner_join(
+      right_segments |>
+        rename(right_id = id, right_low = low, right_high = high, right_direction = direction, right_side = side) |>
+        mutate(street_key = str_remove_all(street, " ")) |>
+        select(-street, -type) |>
+        tidyr::nest(right = -street_key),
+      by = "street_key", relationship = "many-to-one"
+    ) |>
+    tidyr::unnest(right) |>
+    filter(
+      (low - pad) <= right_high,
+      right_low <= (high + pad),
+      is.na(direction) | is.na(right_direction) | direction == right_direction,
+      side == "both" | right_side == "both" | side == right_side
+    ) |>
+    distinct(id, right_id)
 }
 
 norm_tif_ref <- function(x) {
@@ -230,8 +270,8 @@ rda_iga <- rda_iga_raw |>
     portal_source = "funded_rda_iga",
     dev_l = tolower(paste(coalesce(developer, ""), coalesce(project_name, ""), coalesce(project_description, ""))),
     spending_channel = case_when(
-      grepl("chicago\\s+public\\s+schools|board\\s+of\\s+education|\\bcps\\b|chicago\\s+park\\s+district|chicago\\s+transit\\s+authority|public\\s+building\\s+commission|chicago\\s+housing\\s+authority|chicago\\s+public\\s+library|department\\s+of\\s+transportation|cdot\\b|\\biga\\b|intergovernmental|city\\s+colleges|metropolitan\\s+water|metropolitan\\s+pier|\\bmpea\\b|\\belementary\\b|\\bhigh\\s+school\\b|\\bhs\\b|\\bes\\b|\\bacademy\\b|\\bfieldhouse\\b|\\bplaylot\\b|\\bsplash\\s+pad\\b|\\bclarendon\\s+park\\b|\\bmadigan\\s+park\\b|fire\\s+alarm|plumbing\\s+system", dev_l) |
-        (is.na(na_if(trimws(developer), "")) & grepl("^cta\\b", tolower(trimws(coalesce(project_name, ""))))) ~ "public_iga",
+      grepl("chicago\\s+public\\s+schools|board\\s+of\\s+education|\\bcps\\b|chicago\\s+park\\s+district|chicago\\s+transit\\s+authority|public\\s+building\\s+commission|chicago\\s+housing\\s+authority|chicago\\s+public\\s+library|department\\s+of\\s+transportation|cdot\\b|\\biga\\b|intergovernmental|city\\s+colleges|metropolitan\\s+water|metropolitan\\s+pier|\\bmpea\\b|illinois\\s+international\\s+port\\s+district|\\belementary\\b|\\bhigh\\s+school\\b|\\bhs\\b|\\bes\\b|\\bacademy\\b|\\bfieldhouse\\b|\\bplaylot\\b|\\bsplash\\s+pad\\b|\\bclarendon\\s+park\\b|\\bmadigan\\s+park\\b|fire\\s+alarm|plumbing\\s+system", dev_l) |
+        (is.na(na_if(trimws(developer), "")) & grepl("^cta\\b|public\\s+infrastructure", tolower(trimws(coalesce(project_name, ""))))) ~ "public_iga",
       TRUE ~ "private_rda"
     ),
     is_district_level = FALSE,
@@ -806,15 +846,21 @@ portal_linkable <- portal_linkable |>
 elms_site_meta <- elms_site_meta |>
   mutate(elms_agency = if_else(spending_channel == "public_iga", extract_iga_agency(elms_entity_text), NA_character_))
 
-# 5a. Link via overlapping normalized Chicago address segments
+# 5a. Link via overlapping normalized Chicago address segments (plus adjacent-door +-12 numbers within +-180d)
 portal_segs <- address_segments(portal_linkable$portal_record_id, portal_linkable$address_raw)
 elms_segs <- address_segments(elms_site_meta$matter_id, elms_site_meta$elms_all_addr)
 
-addr_links <- overlapping_segments(portal_segs, elms_segs, same_type = FALSE) |>
+exact_addr_pairs <- overlapping_segments(portal_segs, elms_segs, same_type = FALSE) |>
+  mutate(addr_match_type = "address_segment_overlap")
+near_addr_pairs <- nearby_segments(portal_segs, elms_segs, pad = 12L) |>
+  anti_join(exact_addr_pairs, by = c("id", "right_id")) |>
+  mutate(addr_match_type = "adjacent_address_overlap")
+
+addr_links <- bind_rows(exact_addr_pairs, near_addr_pairs) |>
   rename(portal_record_id = id, matter_id = right_id) |>
   inner_join(
-    select(portal_linkable, portal_record_id, portal_source, spending_channel, portal_agency, tif_district_norm,
-      project_name, developer_entity, cdc_date, ordinance_date, coc_date, event_date),
+    select(portal_linkable, portal_record_id, portal_source, spending_channel, portal_agency,
+      tif_district, tif_district_norm, project_name, developer_entity, cdc_date, ordinance_date, coc_date, event_date),
     by = "portal_record_id", relationship = "many-to-one"
   ) |>
   inner_join(
@@ -830,47 +876,79 @@ addr_links <- overlapping_segments(portal_segs, elms_segs, same_type = FALSE) |>
     days_elms_passed_to_coc = as.integer(coc_date - coalesce(passed_date, final_action_date)),
     addr_tok_ov = mapply(function(a, b) length(intersect(distinctive_tokens(a), distinctive_tokens(b))),
       paste(project_name, developer_entity), elms_entity_text),
-    link_method = "address_segment_overlap"
+    tif_ok = tif_districts_compatible(tif_district_norm, elms_tif_norm, elms_entity_text, a_raw = tif_district),
+    link_method = addr_match_type
   ) |>
   filter(
     spending_channel == elms_channel,
     agencies_compatible(portal_agency, elms_agency),
-    # Near-exact passage window (+-45d for RDAs, +-60d for IGAs) OR entity-corroborated RDA CDC-to-Council window OR post-passage amendment
+    # Adjacent-lot matches (+-12 house numbers) require compatible TIF and tight +-180d window
     if_else(
-      spending_channel == "public_iga",
-      is.na(days_portal_to_elms_act) | abs(days_portal_to_elms_act) <= 60L,
-      is.na(days_portal_to_elms_act) |
-        abs(days_portal_to_elms_act) <= 45L |
-        (days_portal_to_elms_act >= -90L & days_portal_to_elms_act <= 450L & addr_tok_ov >= 1L) |
-        (is_rda_amendment %in% TRUE & days_portal_to_elms_act >= 30L)
+      addr_match_type == "adjacent_address_overlap",
+      tif_ok & !is.na(days_portal_to_elms_act) & abs(days_portal_to_elms_act) <= 180L,
+      if_else(
+        spending_channel == "public_iga",
+        is.na(days_portal_to_elms_act) | abs(days_portal_to_elms_act) <= 60L,
+        is.na(days_portal_to_elms_act) |
+          abs(days_portal_to_elms_act) <= 60L |
+          (days_portal_to_elms_act >= -400L & days_portal_to_elms_act <= 550L & (addr_tok_ov >= 1L | tif_ok)) |
+          (is_rda_amendment %in% TRUE & days_portal_to_elms_act >= 30L)
+      )
     )
   ) |>
-  select(-elms_act_dt, -portal_ref_dt, -days_portal_to_elms_act, -addr_tok_ov, -portal_agency, -elms_agency)
+  select(-elms_act_dt, -portal_ref_dt, -days_portal_to_elms_act, -addr_tok_ov, -tif_ok, -addr_match_type, -portal_agency, -elms_agency, -tif_district)
 
-# 5b. Link via exact Council approval/passage date + TIF district OR distinctive token overlap
+# 5b. Link via exact Council approval/passage date (+-2d for clerk timestamp lag) + TIF OR entity token OR unique RDA
 ord_dt_links <- portal_linkable |>
   mutate(portal_council_dt = coalesce(ordinance_date, cdc_date)) |>
   filter(!is.na(portal_council_dt)) |>
-  select(portal_record_id, portal_source, spending_channel, portal_agency, tif_district_norm,
+  select(portal_record_id, portal_source, spending_channel, portal_agency, tif_district, tif_district_norm,
     project_name, developer_entity, cdc_date, ordinance_date, coc_date, event_date, portal_council_dt) |>
   inner_join(
     select(elms_site_meta, matter_id, record_number, elms_channel = spending_channel, elms_agency,
       introduction_date, passed_date, final_action_date, is_rda_amendment, elms_tif_norm, elms_entity_text) |>
-      mutate(elms_act_dt = coalesce(passed_date, final_action_date)),
-    by = join_by(portal_council_dt == elms_act_dt),
+      mutate(
+        elms_act_dt = coalesce(passed_date, final_action_date),
+        elms_dt_lo = elms_act_dt - 2L,
+        elms_dt_hi = elms_act_dt + 2L
+      ) |>
+      filter(!is.na(elms_act_dt)),
+    by = join_by(between(portal_council_dt, elms_dt_lo, elms_dt_hi)),
     relationship = "many-to-many"
   ) |>
   filter(spending_channel == elms_channel, agencies_compatible(portal_agency, elms_agency)) |>
   mutate(
-    same_tif = tif_districts_match(tif_district_norm, elms_tif_norm, elms_entity_text),
+    same_tif = tif_districts_match(tif_district_norm, elms_tif_norm, elms_entity_text, a_raw = tif_district),
     exact_dt_tok_overlap = mapply(function(a, b) length(intersect(distinctive_tokens(a), distinctive_tokens(b))),
       paste(project_name, developer_entity), elms_entity_text),
-    tif_compat = tif_districts_compatible(tif_district_norm, elms_tif_norm, elms_entity_text)
+    # Also check looser 4+ char entity overlap (e.g. "manor") strictly on exact same-day passage
+    loose_exact_ov = mapply(function(a, b) {
+      ta <- setdiff(unique(str_extract_all(tolower(coalesce(a, "")), "[a-z]{4,}")[[1]]),
+        c("chicago", "redevelopment", "development", "agreement", "project", "phase", "limited", "partnership",
+          "company", "corp", "corporation", "associates", "housing", "senior", "affordable", "apartments",
+          "with", "from", "that", "this", "city", "multi", "family", "loan", "grant", "fund", "funds", "building"))
+      tb <- unique(str_extract_all(tolower(coalesce(b, "")), "[a-z]{4,}")[[1]])
+      length(intersect(ta, tb))
+    }, paste(project_name, developer_entity), elms_entity_text),
+    tif_compat = tif_districts_compatible(tif_district_norm, elms_tif_norm, elms_entity_text, a_raw = tif_district)
   ) |>
-  filter(same_tif | exact_dt_tok_overlap >= 2L | (exact_dt_tok_overlap >= 1L & tif_compat)) |>
+  group_by(portal_record_id) |>
+  mutate(n_cands_on_date = n()) |>
+  ungroup() |>
+  filter(
+    same_tif |
+      exact_dt_tok_overlap >= 1L |
+      (portal_council_dt == elms_act_dt & loose_exact_ov >= 1L & tif_compat)
+  ) |>
   group_by(portal_record_id) |>
   filter(
-    if (any(exact_dt_tok_overlap >= 1L)) exact_dt_tok_overlap >= 1L else n() == 1L
+    if (any(exact_dt_tok_overlap >= 1L)) {
+      exact_dt_tok_overlap >= 1L
+    } else if (any(same_tif)) {
+      same_tif & sum(same_tif) == 1L
+    } else {
+      loose_exact_ov >= 1L & sum(loose_exact_ov >= 1L) == 1L
+    }
   ) |>
   ungroup() |>
   mutate(
@@ -878,56 +956,103 @@ ord_dt_links <- portal_linkable |>
     days_elms_passed_to_coc = as.integer(coc_date - coalesce(passed_date, final_action_date)),
     link_method = if_else(same_tif, "exact_ordinance_date_and_tif", "exact_date_and_entity_token")
   ) |>
-  select(-portal_council_dt, -same_tif, -tif_compat, -exact_dt_tok_overlap, -portal_agency, -elms_agency)
+  select(-portal_council_dt, -elms_act_dt, -elms_dt_lo, -elms_dt_hi, -same_tif, -tif_compat, -exact_dt_tok_overlap, -loose_exact_ov, -n_cands_on_date, -portal_agency, -elms_agency, -tif_district)
 
-# 5c. Link via distinctive non-street/non-mechanical entity tokens (strict: >= 2 tokens, same channel, same agency, tight date window)
+# 5c. Link via distinctive entity tokens (>= 2 tokens, or 1 long distinctive token + same TIF within -30..+180d)
+# OR exact single-project developer entity (strictly private_rda where that developer appears on only 1 Portal
+# project, preventing repeat-developer cross-links like Chicago Neighborhood Initiatives or Park District).
 p_toks <- lapply(paste(portal_linkable$project_name, portal_linkable$developer_entity), distinctive_tokens)
 e_toks <- lapply(elms_site_meta$elms_entity_text, distinctive_tokens)
+strip_legal_suffix <- function(x) {
+  s <- tolower(coalesce(as.character(x), ""))
+  s <- gsub("\\b(?:l\\.?l\\.?c\\.?|l\\.?p\\.?|inc\\.?|incorporated|corp\\.?|corporation|nfp|company|co\\.?|limited\\s+partnership)\\b", " ", s)
+  str_squish(gsub("[^a-z0-9]+", " ", s))
+}
+p_dev_core <- strip_legal_suffix(portal_linkable$developer_entity)
+# Count distinct projects per developer core within funded_rda_iga (ignoring econ_dev duplicates of the same project)
+dev_counts <- portal_linkable |>
+  filter(portal_source == "funded_rda_iga", spending_channel == "private_rda") |>
+  mutate(dc = strip_legal_suffix(developer_entity)) |>
+  filter(!is.na(dc), nchar(dc) >= 8L) |>
+  count(dc, name = "n_dev_proj")
+unique_dev_cores <- dev_counts$dc[dev_counts$n_dev_proj == 1L]
+e_ent_norm <- str_squish(gsub("[^a-z0-9]+", " ", tolower(elms_site_meta$elms_entity_text)))
 elms_act_dates <- coalesce(elms_site_meta$passed_date, elms_site_meta$final_action_date, elms_site_meta$introduction_date)
 
 token_matches <- list()
 for (i in seq_len(nrow(portal_linkable))) {
-  if (length(p_toks[[i]]) < 2L) next
+  p_ch <- portal_linkable$spending_channel[i]
+  has_unique_dev <- (p_ch == "private_rda") && !is.na(p_dev_core[i]) && (p_dev_core[i] %in% unique_dev_cores)
+  if (length(p_toks[[i]]) < 1L && !has_unique_dev) next
   p_dt <- coalesce(portal_linkable$ordinance_date[i], portal_linkable$cdc_date[i])
   p_tif <- portal_linkable$tif_district_norm[i]
-  p_ch <- portal_linkable$spending_channel[i]
+  p_tif_raw <- portal_linkable$tif_district[i]
   p_ag <- portal_linkable$portal_agency[i]
   cand_idx <- which(
     elms_site_meta$spending_channel == p_ch &
       agencies_compatible(p_ag, elms_site_meta$elms_agency)
   )
   if (length(cand_idx) == 0L) next
+  dd_signed <- if (!is.na(p_dt)) as.integer(elms_act_dates[cand_idx] - p_dt) else rep(NA_integer_, length(cand_idx))
   if (!is.na(p_dt)) {
-    dd_signed <- as.integer(elms_act_dates[cand_idx] - p_dt)
     if (p_ch == "public_iga") {
       keep_dt <- !is.na(dd_signed) & abs(dd_signed) <= 60L
     } else {
       keep_dt <- !is.na(dd_signed) & (
-        (dd_signed >= -90L & dd_signed <= 365L) |
+        (dd_signed >= -400L & dd_signed <= 550L) |
           (elms_site_meta$is_rda_amendment[cand_idx] %in% TRUE & dd_signed >= 30L)
       )
     }
     cand_idx <- cand_idx[keep_dt]
+    dd_signed <- dd_signed[keep_dt]
   }
   if (length(cand_idx) == 0L) next
-  # Require compatible TIF district when both sides name one (prevents cross-TIF generic collisions)
+  # Require compatible TIF district when both sides name one (comma-aware for multi-TIF projects)
   if (!is.na(p_tif)) {
     tif_ok <- tif_districts_compatible(
       rep(p_tif, length(cand_idx)),
       elms_site_meta$elms_tif_norm[cand_idx],
-      elms_site_meta$elms_entity_text[cand_idx]
+      elms_site_meta$elms_entity_text[cand_idx],
+      a_raw = rep(p_tif_raw, length(cand_idx))
     )
     cand_idx <- cand_idx[tif_ok]
+    dd_signed <- dd_signed[tif_ok]
   }
   if (length(cand_idx) == 0L) next
   overlaps <- vapply(cand_idx, function(j) length(intersect(p_toks[[i]], e_toks[[j]])), integer(1))
-  hits <- cand_idx[overlaps >= 2L]
+  same_tif_c <- if (!is.na(p_tif)) {
+    tif_districts_match(
+      rep(p_tif, length(cand_idx)),
+      elms_site_meta$elms_tif_norm[cand_idx],
+      elms_site_meta$elms_entity_text[cand_idx],
+      a_raw = rep(p_tif_raw, length(cand_idx))
+    )
+  } else {
+    rep(FALSE, length(cand_idx))
+  }
+  # 1 long distinctive token (>= 6 chars) + exact same TIF + tight CDC-to-Council window (-30..+180d)
+  long_tok_hit <- (p_ch == "private_rda") & same_tif_c & !is.na(dd_signed) & dd_signed >= -30L & dd_signed <= 180L &
+    vapply(cand_idx, function(j) any(nchar(intersect(p_toks[[i]], e_toks[[j]])) >= 6L), logical(1))
+  # Unique single-project developer entity (non-amendments restricted to -400..+550d window)
+  dev_exact <- if (has_unique_dev) {
+    grepl(p_dev_core[i], e_ent_norm[cand_idx], fixed = TRUE) &
+      (is.na(dd_signed) | (dd_signed >= -400L & dd_signed <= 550L) | (elms_site_meta$is_rda_amendment[cand_idx] %in% TRUE & dd_signed >= 30L))
+  } else {
+    rep(FALSE, length(cand_idx))
+  }
+  hit_mask <- (overlaps >= 2L) | long_tok_hit | dev_exact
+  hits <- cand_idx[hit_mask]
   if (length(hits) > 0L) {
+    pos <- which(hit_mask)
     token_matches[[length(token_matches) + 1L]] <- tibble(
       portal_record_id = portal_linkable$portal_record_id[i],
       matter_id = elms_site_meta$matter_id[hits],
-      entity_token_overlap = overlaps[match(hits, cand_idx)],
-      link_method = "tif_and_entity_tokens"
+      entity_token_overlap = overlaps[pos],
+      link_method = case_when(
+        overlaps[pos] >= 2L ~ "tif_and_entity_tokens",
+        long_tok_hit[pos] ~ "same_tif_and_distinctive_token",
+        TRUE ~ "exact_unique_developer_entity"
+      )
     )
   }
 }
@@ -1011,29 +1136,36 @@ journal_funded_cands <- journal_passages |>
 portal_pre2010 <- portal_linkable |>
   filter(!is.na(event_date), event_date < as.Date("2010-12-01"))
 
-# Tier 1: overlapping normalized Chicago address segments
+# Tier 1: overlapping normalized Chicago address segments (plus adjacent-door +-12 numbers within +-60d)
 p_pre_segs <- address_segments(portal_pre2010$portal_record_id, portal_pre2010$address_raw)
 j_segs <- address_segments(journal_funded_cands$journal_item_id, journal_funded_cands$j_addr_str)
 
-j_addr_links <- overlapping_segments(p_pre_segs, j_segs, same_type = FALSE) |>
+j_exact_addr <- overlapping_segments(p_pre_segs, j_segs, same_type = FALSE) |>
+  mutate(addr_match_type = "address_segment_overlap")
+j_near_addr <- nearby_segments(p_pre_segs, j_segs, pad = 12L) |>
+  anti_join(j_exact_addr, by = c("id", "right_id")) |>
+  mutate(addr_match_type = "adjacent_address_overlap")
+
+j_addr_links <- bind_rows(j_exact_addr, j_near_addr) |>
   rename(portal_record_id = id, journal_item_id = right_id) |>
   inner_join(
-    select(portal_pre2010, portal_record_id, portal_source, spending_channel, portal_agency, tif_district_norm,
-      project_name, developer_entity, event_date, cdc_date, coc_date),
+    select(portal_pre2010, portal_record_id, portal_source, spending_channel, portal_agency,
+      tif_district, tif_district_norm, project_name, developer_entity, event_date, cdc_date, coc_date),
     by = "portal_record_id", relationship = "many-to-one"
   ) |>
   inner_join(
     select(journal_funded_cands, journal_item_id, j_channel = spending_channel, j_agency, j_date = meeting_date,
       j_intro_date = matched_intro_date, j_lag = days_intro_to_passage, j_sub = is_substitute,
       j_amend = is_rda_amendment, j_yeas = yeas_count, j_nays = nays_count, j_rule14 = has_rule14_recusal,
-      j_cap = stated_tif_cap, j_printed_pg = printed_page_start, j_title = title, j_entity_text),
+      j_cap = stated_tif_cap, j_printed_pg = printed_page_start, j_title = title, j_tif_norm, j_entity_text),
     by = "journal_item_id", relationship = "many-to-one"
   ) |>
   mutate(
     days_portal_to_journal = as.integer(j_date - event_date),
     addr_tok_ov = mapply(function(a, b) length(intersect(distinctive_tokens(a), distinctive_tokens(b))),
       paste(project_name, developer_entity), j_entity_text),
-    link_method = "address_segment_overlap",
+    tif_ok = tif_districts_compatible(tif_district_norm, j_tif_norm, j_entity_text, a_raw = tif_district),
+    link_method = addr_match_type,
     entity_token_overlap = addr_tok_ov,
     method_rank = 1L
   ) |>
@@ -1041,16 +1173,19 @@ j_addr_links <- overlapping_segments(p_pre_segs, j_segs, same_type = FALSE) |>
     # Require same channel (or exact-day passage on a TIF bond/note ordinance in tif_admin_or_plan)
     (spending_channel == j_channel | (j_channel == "tif_admin_or_plan" & abs(days_portal_to_journal) <= 7L)),
     agencies_compatible(portal_agency, j_agency),
-    # Near-exact passage (+-45d RDA / +-60d IGA) OR entity-corroborated RDA CDC-to-Council window OR post-passage amendment
     if_else(
-      spending_channel == "public_iga",
-      abs(days_portal_to_journal) <= 60L,
-      abs(days_portal_to_journal) <= 45L |
-        (days_portal_to_journal >= -90L & days_portal_to_journal <= 450L & addr_tok_ov >= 1L) |
-        (j_amend %in% TRUE & days_portal_to_journal >= 30L)
+      addr_match_type == "adjacent_address_overlap",
+      tif_ok & abs(days_portal_to_journal) <= 60L,
+      if_else(
+        spending_channel == "public_iga",
+        abs(days_portal_to_journal) <= 60L,
+        abs(days_portal_to_journal) <= 60L |
+          (days_portal_to_journal >= -90L & days_portal_to_journal <= 450L & addr_tok_ov >= 1L) |
+          (j_amend %in% TRUE & days_portal_to_journal >= 30L)
+      )
     )
   ) |>
-  select(-addr_tok_ov, -portal_agency, -j_agency, -j_entity_text)
+  select(-addr_tok_ov, -tif_ok, -addr_match_type, -portal_agency, -j_agency, -j_entity_text, -j_tif_norm, -tif_district)
 
 # Tier 2 & 3: date proximity (exact / +-45d) OR >= 2 distinctive non-street entity tokens within strict channel/agency/date guards
 p_pre_toks <- lapply(paste(portal_pre2010$project_name, portal_pre2010$developer_entity), distinctive_tokens)
@@ -1060,6 +1195,7 @@ j_dt_tok_matches <- list()
 for (i in seq_len(nrow(portal_pre2010))) {
   p_dt <- portal_pre2010$event_date[i]
   p_tif <- portal_pre2010$tif_district_norm[i]
+  p_tif_raw <- portal_pre2010$tif_district[i]
   p_ch <- portal_pre2010$spending_channel[i]
   p_ag <- portal_pre2010$portal_agency[i]
   pt <- p_pre_toks[[i]]
@@ -1081,17 +1217,19 @@ for (i in seq_len(nrow(portal_pre2010))) {
   same_tif <- tif_districts_match(
     rep(p_tif, length(cands)),
     journal_funded_cands$j_tif_norm[cands],
-    journal_funded_cands$j_entity_text[cands]
+    journal_funded_cands$j_entity_text[cands],
+    a_raw = rep(p_tif_raw, length(cands))
   )
 
-  # Tier 2: exact passage date (or <= 45d CDC-to-Council window) + (>= 1 distinctive token OR unique exact-date same TIF)
+  # Tier 2: exact passage date (+-2d) + unique same-TIF OR <= 45d window + distinctive token overlap
   tif_compat <- tif_districts_compatible(
     rep(p_tif, length(cands)),
     journal_funded_cands$j_tif_norm[cands],
-    journal_funded_cands$j_entity_text[cands]
+    journal_funded_cands$j_entity_text[cands],
+    a_raw = rep(p_tif_raw, length(cands))
   )
-  unique_exact_tif <- (dd == 0L & same_tif) & (sum(dd == 0L & same_tif) == 1L) & !any(dd == 0L & ov >= 1L)
-  t2 <- dd <= 45L & (ov >= 2L | (ov >= 1L & tif_compat) | unique_exact_tif)
+  unique_exact_tif <- (dd <= 2L & same_tif) & (sum(dd <= 2L & same_tif) == 1L)
+  t2 <- (dd <= 45L & (ov >= 2L | (ov >= 1L & tif_compat))) | unique_exact_tif
   # Tier 3: strict >= 2 distinctive non-street tokens + TIF compatibility (when both sides name a TIF)
   if (p_ch == "public_iga") {
     t3 <- !t2 & tif_compat & ov >= 2L & dd <= 60L
@@ -1667,6 +1805,38 @@ ar_proj_summary <- portal_tif_crosswalk |>
 
 # Aggregate linked eLMS original RDA + amendment schedule terms per unique master project
 # (including eLMS links discovered via a matched economic_development duplicate, e.g. Method / BUILD).
+# For projects linked only to an eLMS amendment (e.g. Pulaski Promenade O2014-4786 -> parent O2012-6602,
+# Ramova Theater O2021-1651 -> parent O2020-1543, Montclare Avalon Park O2017-7404 -> parent Journal),
+# also follow resolved parent_matter_id / parent_journal_item_id links back to the original ordinance's
+# Section 3.01 schedule, and if neither original nor parent has a schedule, allow a same-day (+-30d)
+# restated/authorizing amendment (e.g. Harper Court O2011-2615) with explicit provenance tagging.
+elms_parent_sched <- elms_parsed |>
+  filter(!is_rda_amendment) |>
+  left_join(select(elms_matters, matter_id, pe_passed = passed_date, pe_final = final_action_date),
+    by = "matter_id", relationship = "one-to-one") |>
+  transmute(
+    parent_matter_id = matter_id,
+    pe_rec = record_number,
+    pe_passed_date = coalesce(pe_passed, pe_final),
+    pe_comm_dt = scheduled_commencement_date, pe_comm_mos = scheduled_commencement_months,
+    pe_comp_dt = scheduled_completion_date, pe_comp_prec = scheduled_completion_date_precision,
+    pe_comp_mos = scheduled_completion_months, pe_comp_anc = scheduled_completion_anchor,
+    pe_multiphase = is_multiphase_schedule, pe_p1_done = phase1_already_completed,
+    pe_comp_snip = scheduled_completion_snippet
+  )
+
+journal_parent_sched <- journals_raw |>
+  filter(legislative_stage == "committee_passage", !(overlaps_elms_window %in% TRUE)) |>
+  select(
+    parent_journal_item_id = journal_item_id,
+    pj_passed_date = meeting_date,
+    pj_comm_dt = scheduled_commencement_date, pj_comm_mos = scheduled_commencement_months,
+    pj_comp_dt = scheduled_completion_date, pj_comp_prec = scheduled_completion_date_precision,
+    pj_comp_mos = scheduled_completion_months, pj_comp_anc = scheduled_completion_anchor,
+    pj_multiphase = is_multiphase_schedule, pj_p1_done = phase1_already_completed,
+    pj_comp_snip = scheduled_completion_snippet
+  )
+
 elms_links_dedup <- tif_elms_portal_links |>
   left_join(select(econ_to_rda_map, portal_record_id, duplicate_of_funded_rda_iga_id),
     by = "portal_record_id", relationship = "many-to-one") |>
@@ -1680,7 +1850,7 @@ elms_proj_terms <- elms_links_dedup |>
     by = "matter_id", relationship = "many-to-one"
   ) |>
   left_join(
-    select(elms_parsed, matter_id,
+    select(elms_parsed, matter_id, parent_matter_id,
       e_comm_dt = scheduled_commencement_date, e_comm_mos = scheduled_commencement_months,
       e_comp_dt = scheduled_completion_date, e_comp_prec = scheduled_completion_date_precision,
       e_comp_mos = scheduled_completion_months, e_comp_anc = scheduled_completion_anchor,
@@ -1691,6 +1861,16 @@ elms_proj_terms <- elms_links_dedup |>
       e_old_comp = old_completion_date, e_new_comp = new_completion_date,
       e_change_types = change_types),
     by = "matter_id", relationship = "many-to-one"
+  ) |>
+  left_join(elms_parent_sched, by = "parent_matter_id", relationship = "many-to-one") |>
+  left_join(
+    select(tif_elms_to_journal_parent_links, matter_id = elms_matter_id, parent_journal_item_id),
+    by = "matter_id", relationship = "many-to-one"
+  ) |>
+  left_join(journal_parent_sched, by = "parent_journal_item_id", relationship = "many-to-one") |>
+  mutate(
+    is_sameday_restate = is_amendment_link & !is.na(elms_passed_date) & !is.na(coalesce(ordinance_date, cdc_date)) &
+      abs(as.integer(elms_passed_date - coalesce(ordinance_date, cdc_date))) <= 30L
   ) |>
   arrange(master_portal_id, is_amendment_link, elms_introduction_date) |>
   group_by(portal_record_id = master_portal_id) |>
@@ -1708,6 +1888,39 @@ elms_proj_terms <- elms_links_dedup |>
     elms_multiphase = any(e_multiphase[!is_amendment_link] %in% TRUE),
     elms_p1_done = any(e_p1_done[!is_amendment_link] %in% TRUE),
     elms_sched_snip = first(na.omit(e_comp_snip[!is_amendment_link])),
+    # Parent-ordinance & same-day restatement fallbacks when only an amendment linked directly
+    par_elms_rec = first(na.omit(pe_rec[!is.na(pe_comp_dt) | !is.na(pe_comp_mos)])),
+    par_elms_passed_date = first(na.omit(pe_passed_date[!is.na(pe_comp_dt) | !is.na(pe_comp_mos)])),
+    par_elms_comm_dt = first(na.omit(pe_comm_dt)),
+    par_elms_comm_mos = first(na.omit(pe_comm_mos)),
+    par_elms_comp_dt = first(na.omit(pe_comp_dt)),
+    par_elms_comp_prec = first(na.omit(pe_comp_prec)),
+    par_elms_comp_mos = first(na.omit(pe_comp_mos)),
+    par_elms_comp_anc = first(na.omit(pe_comp_anc)),
+    par_elms_multiphase = any(pe_multiphase %in% TRUE),
+    par_elms_p1_done = any(pe_p1_done %in% TRUE),
+    par_elms_snip = first(na.omit(pe_comp_snip)),
+    par_j_id = first(na.omit(parent_journal_item_id[!is.na(pj_comp_dt) | !is.na(pj_comp_mos)])),
+    par_j_passed_date = first(na.omit(pj_passed_date[!is.na(pj_comp_dt) | !is.na(pj_comp_mos)])),
+    par_j_comm_dt = first(na.omit(pj_comm_dt)),
+    par_j_comm_mos = first(na.omit(pj_comm_mos)),
+    par_j_comp_dt = first(na.omit(pj_comp_dt)),
+    par_j_comp_prec = first(na.omit(pj_comp_prec)),
+    par_j_comp_mos = first(na.omit(pj_comp_mos)),
+    par_j_comp_anc = first(na.omit(pj_comp_anc)),
+    par_j_multiphase = any(pj_multiphase %in% TRUE),
+    par_j_p1_done = any(pj_p1_done %in% TRUE),
+    par_j_snip = first(na.omit(pj_comp_snip)),
+    rest_rec = first(na.omit(record_number[is_sameday_restate & (!is.na(e_comp_dt) | !is.na(e_comp_mos))])),
+    rest_comm_dt = first(na.omit(e_comm_dt[is_sameday_restate])),
+    rest_comm_mos = first(na.omit(e_comm_mos[is_sameday_restate])),
+    rest_comp_dt = first(na.omit(e_comp_dt[is_sameday_restate])),
+    rest_comp_prec = first(na.omit(e_comp_prec[is_sameday_restate])),
+    rest_comp_mos = first(na.omit(e_comp_mos[is_sameday_restate])),
+    rest_comp_anc = first(na.omit(e_comp_anc[is_sameday_restate])),
+    rest_multiphase = any(e_multiphase[is_sameday_restate] %in% TRUE),
+    rest_p1_done = any(e_p1_done[is_sameday_restate] %in% TRUE),
+    rest_snip = first(na.omit(e_comp_snip[is_sameday_restate])),
     elms_stated_cap = first(na.omit(e_cap[!is_amendment_link])),
     elms_budget = first(na.omit(e_budget)),
     elms_jobs_fte = first(na.omit(e_jobs)),
@@ -1777,40 +1990,136 @@ tif_project_timelines <- proj_base |>
     council_passed_date = coalesce(elms_orig_passed_date, j_orig_passed_date, ordinance_date),
     days_intro_to_passage = as.integer(council_passed_date - council_intro_date),
     is_substitute = coalesce(elms_orig_is_sub, j_orig_is_sub),
-    use_elms_sched = !is.na(elms_sched_comp_dt) | !is.na(elms_sched_comp_mos),
+    # Schedule priority hierarchy:
+    #   1. Linked original eLMS RDA
+    #   2. Linked original pre-2010 Journal RDA
+    #   3. Resolved parent original eLMS RDA (followed from an eLMS amendment)
+    #   4. Resolved parent original pre-2010 Journal RDA (followed from an eLMS amendment)
+    #   5. Same-day (+-30d) restated/authorizing eLMS RDA (when Portal approval date IS the restatement)
+    sched_tier = case_when(
+      !is.na(elms_sched_comp_dt) | !is.na(elms_sched_comp_mos) ~ "elms_orig",
+      !is.na(j_sched_comp_dt) | !is.na(j_sched_comp_mos) ~ "journal_orig",
+      !is.na(par_elms_comp_dt) | !is.na(par_elms_comp_mos) ~ "parent_elms_orig",
+      !is.na(par_j_comp_dt) | !is.na(par_j_comp_mos) ~ "parent_journal_orig",
+      !is.na(rest_comp_dt) | !is.na(rest_comp_mos) ~ "sameday_restated_rda",
+      TRUE ~ "none"
+    ),
     scheduled_completion_legis_id = case_when(
-      use_elms_sched ~ elms_orig_rec,
-      !is.na(j_sched_comp_dt) | !is.na(j_sched_comp_mos) ~ j_orig_id,
+      sched_tier == "elms_orig" ~ elms_orig_rec,
+      sched_tier == "journal_orig" ~ j_orig_id,
+      sched_tier == "parent_elms_orig" ~ par_elms_rec,
+      sched_tier == "parent_journal_orig" ~ par_j_id,
+      sched_tier == "sameday_restated_rda" ~ rest_rec,
       TRUE ~ NA_character_
     ),
-    scheduled_commencement_date = coalesce(elms_sched_comm_dt, j_sched_comm_dt),
-    scheduled_commencement_months = coalesce(elms_sched_comm_mos, j_sched_comm_mos),
-    scheduled_completion_date = if_else(use_elms_sched, elms_sched_comp_dt, j_sched_comp_dt),
-    scheduled_completion_date_precision = if_else(use_elms_sched, elms_sched_comp_prec, j_sched_comp_prec),
-    scheduled_completion_months = if_else(use_elms_sched, elms_sched_comp_mos, j_sched_comp_mos),
-    scheduled_completion_anchor = if_else(use_elms_sched, elms_sched_comp_anc, j_sched_comp_anc),
-    is_multiphase_schedule = if_else(use_elms_sched, coalesce(elms_multiphase, FALSE), coalesce(j_multiphase, FALSE)),
-    phase1_already_completed = if_else(use_elms_sched, coalesce(elms_p1_done, FALSE), coalesce(j_p1_done, FALSE)),
-    scheduled_completion_snippet = if_else(use_elms_sched, elms_sched_snip, j_sched_snip),
-    # For relative horizons anchored to "commencement of construction", include allowed commencement window
-    # (e.g., 6 months after Closing to start + 24 months to complete = 30 months total from Closing).
+    scheduled_commencement_date = case_when(
+      sched_tier == "elms_orig" ~ elms_sched_comm_dt,
+      sched_tier == "journal_orig" ~ j_sched_comm_dt,
+      sched_tier == "parent_elms_orig" ~ par_elms_comm_dt,
+      sched_tier == "parent_journal_orig" ~ par_j_comm_dt,
+      sched_tier == "sameday_restated_rda" ~ rest_comm_dt,
+      TRUE ~ coalesce(elms_sched_comm_dt, j_sched_comm_dt)
+    ),
+    scheduled_commencement_months = case_when(
+      sched_tier == "elms_orig" ~ elms_sched_comm_mos,
+      sched_tier == "journal_orig" ~ j_sched_comm_mos,
+      sched_tier == "parent_elms_orig" ~ par_elms_comm_mos,
+      sched_tier == "parent_journal_orig" ~ par_j_comm_mos,
+      sched_tier == "sameday_restated_rda" ~ rest_comm_mos,
+      TRUE ~ coalesce(elms_sched_comm_mos, j_sched_comm_mos)
+    ),
+    scheduled_completion_date = case_when(
+      sched_tier == "elms_orig" ~ elms_sched_comp_dt,
+      sched_tier == "journal_orig" ~ j_sched_comp_dt,
+      sched_tier == "parent_elms_orig" ~ par_elms_comp_dt,
+      sched_tier == "parent_journal_orig" ~ par_j_comp_dt,
+      sched_tier == "sameday_restated_rda" ~ rest_comp_dt,
+      TRUE ~ as.Date(NA)
+    ),
+    scheduled_completion_date_precision = case_when(
+      sched_tier == "elms_orig" ~ elms_sched_comp_prec,
+      sched_tier == "journal_orig" ~ j_sched_comp_prec,
+      sched_tier == "parent_elms_orig" ~ par_elms_comp_prec,
+      sched_tier == "parent_journal_orig" ~ par_j_comp_prec,
+      sched_tier == "sameday_restated_rda" ~ rest_comp_prec,
+      TRUE ~ NA_character_
+    ),
+    scheduled_completion_months = case_when(
+      sched_tier == "elms_orig" ~ elms_sched_comp_mos,
+      sched_tier == "journal_orig" ~ j_sched_comp_mos,
+      sched_tier == "parent_elms_orig" ~ par_elms_comp_mos,
+      sched_tier == "parent_journal_orig" ~ par_j_comp_mos,
+      sched_tier == "sameday_restated_rda" ~ rest_comp_mos,
+      TRUE ~ NA_integer_
+    ),
+    scheduled_completion_anchor = case_when(
+      sched_tier == "elms_orig" ~ elms_sched_comp_anc,
+      sched_tier == "journal_orig" ~ j_sched_comp_anc,
+      sched_tier == "parent_elms_orig" ~ par_elms_comp_anc,
+      sched_tier == "parent_journal_orig" ~ par_j_comp_anc,
+      sched_tier == "sameday_restated_rda" ~ rest_comp_anc,
+      TRUE ~ NA_character_
+    ),
+    is_multiphase_schedule = case_when(
+      sched_tier == "elms_orig" ~ coalesce(elms_multiphase, FALSE),
+      sched_tier == "journal_orig" ~ coalesce(j_multiphase, FALSE),
+      sched_tier == "parent_elms_orig" ~ coalesce(par_elms_multiphase, FALSE),
+      sched_tier == "parent_journal_orig" ~ coalesce(par_j_multiphase, FALSE),
+      sched_tier == "sameday_restated_rda" ~ coalesce(rest_multiphase, FALSE),
+      TRUE ~ FALSE
+    ),
+    phase1_already_completed = case_when(
+      sched_tier == "elms_orig" ~ coalesce(elms_p1_done, FALSE),
+      sched_tier == "journal_orig" ~ coalesce(j_p1_done, FALSE),
+      sched_tier == "parent_elms_orig" ~ coalesce(par_elms_p1_done, FALSE),
+      sched_tier == "parent_journal_orig" ~ coalesce(par_j_p1_done, FALSE),
+      sched_tier == "sameday_restated_rda" ~ coalesce(rest_p1_done, FALSE),
+      TRUE ~ FALSE
+    ),
+    scheduled_completion_snippet = case_when(
+      sched_tier == "elms_orig" ~ elms_sched_snip,
+      sched_tier == "journal_orig" ~ j_sched_snip,
+      sched_tier == "parent_elms_orig" ~ par_elms_snip,
+      sched_tier == "parent_journal_orig" ~ par_j_snip,
+      sched_tier == "sameday_restated_rda" ~ rest_snip,
+      TRUE ~ NA_character_
+    ),
+    # For relative horizons anchored to "commencement of construction":
+    #   - If an explicit scheduled_commencement_date exists (e.g. O2023-899 Dec 31, 2023 + 22m), anchor directly to it;
+    #   - Otherwise include the allowed commencement window (e.g. 6m after Closing to start + 24m to complete = 30m).
+    # Never blindly add unanchored "other_relative" horizons to approval date.
     total_relative_months_from_closing = case_when(
       is.na(scheduled_completion_months) ~ NA_integer_,
+      scheduled_completion_anchor == "other_relative" ~ NA_integer_,
+      scheduled_completion_anchor == "commencement_of_construction" & !is.na(scheduled_commencement_date) ~
+        as.integer(scheduled_completion_months),
       scheduled_completion_anchor == "commencement_of_construction" & !is.na(scheduled_commencement_months) ~
         as.integer(scheduled_commencement_months + scheduled_completion_months),
       TRUE ~ as.integer(scheduled_completion_months)
     ),
+    sched_anchor_ref_date = case_when(
+      sched_tier == "parent_elms_orig" ~ coalesce(par_elms_passed_date, council_passed_date, event_date),
+      sched_tier == "parent_journal_orig" ~ coalesce(par_j_passed_date, council_passed_date, event_date),
+      TRUE ~ coalesce(council_passed_date, event_date)
+    ),
     implied_scheduled_completion_date = case_when(
       !is.na(scheduled_completion_date) ~ scheduled_completion_date,
-      !is.na(total_relative_months_from_closing) & !is.na(coalesce(council_passed_date, event_date)) ~
-        coalesce(council_passed_date, event_date) + as.integer(round(total_relative_months_from_closing * 30.4375)),
+      scheduled_completion_anchor == "commencement_of_construction" &
+        !is.na(scheduled_commencement_date) & !is.na(scheduled_completion_months) ~
+        scheduled_commencement_date + as.integer(round(scheduled_completion_months * 30.4375)),
+      !is.na(total_relative_months_from_closing) & !is.na(sched_anchor_ref_date) ~
+        sched_anchor_ref_date + as.integer(round(total_relative_months_from_closing * 30.4375)),
       TRUE ~ as.Date(NA)
     ),
     scheduled_completion_source = case_when(
+      is.na(implied_scheduled_completion_date) ~ "none",
+      sched_tier == "sameday_restated_rda" & !is.na(scheduled_completion_date) ~ "restated_rda_calendar_date",
+      sched_tier == "sameday_restated_rda" ~ "restated_rda_relative_months",
+      sched_tier %in% c("parent_elms_orig", "parent_journal_orig") & !is.na(scheduled_completion_date) ~ "parent_rda_calendar_date",
+      sched_tier %in% c("parent_elms_orig", "parent_journal_orig") ~ "parent_rda_relative_months",
       !is.na(scheduled_completion_date) & scheduled_completion_date_precision == "month_end" ~ "explicit_rda_month_end",
       !is.na(scheduled_completion_date) ~ "explicit_rda_calendar_date",
-      !is.na(implied_scheduled_completion_date) ~ "relative_months_from_approval",
-      TRUE ~ "none"
+      TRUE ~ "relative_months_from_approval"
     ),
     n_rda_amendments = coalesce(elms_n_amendments, 0L) + coalesce(j_n_amendments, 0L),
     has_deadline_extension = coalesce(elms_has_deadline_ext, FALSE) | coalesce(j_has_deadline_ext, FALSE),

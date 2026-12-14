@@ -63,10 +63,15 @@ extract_ord_caption <- function(text_clean) {
 }
 
 extract_amendment_sequence <- function(title_txt, ord_caption, ord_recitals) {
-  # Remove "and associated amendment to <District> TIF Plan" clauses from title so original RDAs paired
-  # with a TIF district plan amendment are not misclassified as RDA amendments.
-  t_clean <- gsub("(?i)and\\s+associated\\s+amendment\\s+to\\s+[^;]+?(?:plan|area|district)", "", coalesce(title_txt, ""), perl = TRUE)
-  both <- paste(t_clean, coalesce(ord_caption, ""))
+  # Remove TIF *district plan* amendment clauses (either leading "Amendment No. 2 to X TIF Plan ..." or
+  # trailing "and associated amendment to X TIF Plan") so original RDAs paired with a TIF plan amendment
+  # (e.g. SO2019-3236 Ickes Southbridge) are not misclassified as RDA amendments.
+  strip_plan_amend <- function(x) {
+    s <- gsub("(?i)and\\s+associated\\s+amendment\\s+to\\s+[^;]+?(?:plan|area|district)", "", coalesce(x, ""), perl = TRUE)
+    s <- gsub("(?i)amendment\\s+(?:no\\.?|number)\\s*[0-9]+\\s+to\\s+[^;]{3,160}?(?:redevelopment\\s+(?:project\\s+and\\s+)?plan|plan\\s+and\\s+project|redevelopment\\s+(?:project\\s+)?area|district)", "", s, perl = TRUE)
+    s
+  }
+  both <- paste(strip_plan_amend(title_txt), strip_plan_amend(ord_caption))
 
   if (grepl("(?i)second\\s+amended\\s+and\\s+restated", both, perl = TRUE)) return("Restated_2nd")
   if (grepl("(?i)third\\s+amended\\s+and\\s+restated", both, perl = TRUE)) return("Restated_3rd")
@@ -76,8 +81,9 @@ extract_amendment_sequence <- function(title_txt, ord_caption, ord_recitals) {
   if (grepl("(?i)\\b(?:third|3rd)\\s+amendment|amendment\\s+(?:no\\.?|number)\\s*3\\b", both, perl = TRUE)) return("3rd")
   if (grepl("(?i)\\b(?:fourth|4th|fifth|5th|sixth|6th|seventh|7th|eighth|8th)\\s+amendment|amendment\\s+(?:no\\.?|number)\\s*[4-9]\\b", both, perl = TRUE)) return("4th+")
 
-  # Explicit RDA amendment phrasing in title or caption (excluding "as amended from time to time")
-  if (grepl("(?i)amend(?:ed|ment|ing)\\s+(?:of|to)\\s+(?:a\\s+|the\\s+|previously\\s+executed\\s+|an\\s+amended\\s+and\\s+restated\\s+)?[^.;]{0,60}?redevelopment\\s+agreement|amended\\s+redevelopment\\s+agreement|revised\\s+redevelopment\\s+agreement|authorizing\\s+an?\\s+amendment\\s+to|modification\\s+of\\s+[^.;]{0,40}?redevelopment\\s+agreement|extension\\s+of\\s+[^.;]{0,40}?redevelopment\\s+agreement|assignment\\s+of\\s+[^.;]{0,40}?redevelopment\\s+agreement|termination\\s+of\\s+[^.;]{0,40}?redevelopment\\s+agreement|reconveyance|restructuring\\s+agreement", both, perl = TRUE)) {
+  # Explicit RDA amendment phrasing in title or caption (excluding "as amended from time to time" and
+  # excluding multi-family HOME/loan restructurings paired with a brand-new TIF redevelopment agreement)
+  if (grepl("(?i)amend(?:ed|ment|ing)\\s+(?:of|to)\\s+(?:a\\s+|the\\s+|previously\\s+executed\\s+|an\\s+amended\\s+and\\s+restated\\s+)?[^.;]{0,60}?redevelopment\\s+agreement|amended\\s+redevelopment\\s+agreement|revised\\s+redevelopment\\s+agreement|authorizing\\s+an?\\s+amendment\\s+to|modification\\s+of\\s+[^.;]{0,40}?redevelopment\\s+agreement|extension\\s+of\\s+[^.;]{0,40}?redevelopment\\s+agreement|assignment\\s+of\\s+[^.;]{0,40}?redevelopment\\s+agreement|termination\\s+of\\s+[^.;]{0,40}?redevelopment\\s+agreement|reconveyance|restructuring\\s+(?:of\\s+)?(?:the\\s+)?[^.;]{0,40}?redevelopment\\s+agreement", both, perl = TRUE)) {
     return("Amendment_Unspecified")
   }
   # Also check pre-Exhibit recitals for explicit amendment of a prior RDA or substitution of an Original Ordinance
@@ -91,9 +97,14 @@ extract_amendment_sequence <- function(title_txt, ord_caption, ord_recitals) {
 }
 
 extract_tif_district <- function(text_clean, title_txt) {
-  m <- str_match(text_clean, "(?i)(?:for|within|in)\\s+the\\s+([A-Z][A-Za-z0-9/&'. -]{2,65}?)\\s+(?:Tax\\s+Increment\\s+Financing\\s+)?Redevelopment\\s+Project\\s+Area")
+  m <- str_match(text_clean, "(?i)(?:for|within|in|of)\\s+the\\s+([A-Z][A-Za-z0-9/&'. -]{2,65}?)\\s+(?:Tax\\s+Increment\\s+Financing\\s+)?Redevelopment\\s+Project\\s+Area")
   if (!is.na(m[1, 2])) {
     cand <- str_squish(gsub("(?i)^(Expanded\\s+|Amended\\s+)", "", m[1, 2], perl = TRUE))
+    if (nchar(cand) >= 3L && !grepl("(?i)^(city|area|project|district|certain|proposed)$", cand)) return(cand)
+  }
+  m_fund <- str_match(text_clean, "(?i)\\b([A-Z0-9][A-Za-z0-9/&'. -]{2,55}?)\\s+Redevelopment\\s+Project\\s+Area\\s+Special\\s+Tax\\s+Allocation\\s+Fund")
+  if (!is.na(m_fund[1, 2])) {
+    cand <- str_squish(gsub("(?i)^.*\\b(?:the|of|for)\\s+", "", m_fund[1, 2], perl = TRUE))
     if (nchar(cand) >= 3L && !grepl("(?i)^(city|area|project|district|certain|proposed)$", cand)) return(cand)
   }
   m2 <- str_match(coalesce(title_txt, ""), "(?i)([A-Z][A-Za-z0-9/&'. -]{2,55}?)\\s+(?:Tax\\s+Increment\\s+Financing|T\\.?I\\.?F\\.?)\\s+(?:Redevelopment\\s+Project\\s+Area|District|Area)")
@@ -104,11 +115,11 @@ extract_tif_district <- function(text_clean, title_txt) {
 extract_developer <- function(title_txt, text_clean) {
   m_t <- str_match(
     coalesce(title_txt, ""),
-    "(?i)(?:redevelopment\\s+agreement|loan\\s+agreement|restructuring\\s+agreement|financial\\s+assistance|grant)\\s+(?:with|to)\\s+([^;]{3,140}?)(?:\\s+(?:for|to\\s+(?:provide|fund|rehabilitate|construct|develop|acquire|extend|modify|amend|increase|decrease)|regarding|concerning|at\\s+[0-9]|in\\s+connection)|$)"
+    "(?i)(?:redevelopment\\s+agreement|loan\\s+agreement|restructuring\\s+agreement|financial\\s+assistance|grant)\\s+(?:with\\s+and\\s+[^;]{3,60}?\\s+(?:for|to)|with|to)\\s+([^;]{3,140}?)(?:\\s+(?:for|to\\s+(?:provide|fund|rehabilitate|construct|develop|acquire|extend|modify|amend|increase|decrease)|regarding|concerning|at\\s+[0-9]|in\\s+connection)|$)"
   )
   if (!is.na(m_t[1, 2])) {
     ent <- str_squish(gsub("[.,;:]+$", "", m_t[1, 2]))
-    if (nchar(ent) >= 3L) return(ent)
+    if (nchar(ent) >= 3L && !grepl("(?i)^and\\s+", ent)) return(ent)
   }
   m_r <- str_match(
     text_clean,
@@ -165,6 +176,9 @@ for (i in seq_len(n_rda)) {
   }
 
   tif_dist <- extract_tif_district(ord_plus_ex, title_txt)
+  if (is.na(tif_dist) && nchar(clean_txt) > 35000L) {
+    tif_dist <- extract_tif_district(substr(clean_txt, 1L, min(200000L, nchar(clean_txt))), title_txt)
+  }
   dev_ent <- extract_developer(title_txt, ord_plus_ex)
 
   addr_raw <- unique(c(
@@ -173,6 +187,11 @@ for (i in seq_len(n_rda)) {
   ))
   addr_norm <- unique(na.omit(normalize_address(addr_raw)))
   addr_norm <- addr_norm[!grepl("^121 N LA ?SALLE ST", addr_norm)]
+  if (length(addr_norm) == 0L && nchar(clean_txt_addr) > 60000L) {
+    addr_extra <- unique(str_extract_all(substr(clean_txt_addr, 60001L, min(250000L, nchar(clean_txt_addr))), addr_re)[[1]])
+    addr_norm <- unique(na.omit(normalize_address(addr_extra)))
+    addr_norm <- addr_norm[!grepl("^121 N LA ?SALLE ST", addr_norm)]
+  }
   addr_norm <- head(addr_norm, 25L)
 
   # --- Extract full-agreement schedule (Section 3.01), Section 4.03 cap, budget, jobs & affordable covenants ---

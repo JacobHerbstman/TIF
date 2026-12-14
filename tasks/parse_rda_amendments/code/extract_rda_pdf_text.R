@@ -109,10 +109,12 @@ if (all(!need_extract)) {
 cat(sprintf("Pass 1: extracting embedded text for %d RDA ordinances + %d separate Exhibit PDFs (%d cached)...\n",
   sum(need_extract), sum(!is.na(rda_matters$exhibit_path[need_extract])), sum(!need_extract)))
 
-# Pass 1: fast parallel embedded-text extraction for all primary & exhibit PDFs
-pass1 <- parallel::mclapply(seq_len(nrow(rda_matters)), function(i) {
-  p_path <- rda_matters$pdf_path[i]
-  e_path <- rda_matters$exhibit_path[i]
+todo <- rda_matters[need_extract, , drop = FALSE]
+
+# Pass 1: fast parallel embedded-text extraction ONLY for uncached primary & exhibit PDFs
+pass1 <- parallel::mclapply(seq_len(nrow(todo)), function(i) {
+  p_path <- todo$pdf_path[i]
+  e_path <- todo$exhibit_path[i]
   p_pages <- get_pdf_pages(p_path)
   e_pages <- get_pdf_pages(e_path)
   p_txt <- extract_pdf_text_full(p_path)
@@ -127,9 +129,9 @@ pass1 <- parallel::mclapply(seq_len(nrow(rda_matters)), function(i) {
   )
 }, mc.cores = ocr_workers)
 
-# Pass 2: page-parallel full OCR only for PDFs lacking embedded text
-need_p_ocr <- which(!is.na(rda_matters$pdf_path) & file.exists(rda_matters$pdf_path) & !vapply(pass1, `[[`, logical(1), "p_has_emb"))
-need_e_ocr <- which(!is.na(rda_matters$exhibit_path) & file.exists(rda_matters$exhibit_path) & !vapply(pass1, `[[`, logical(1), "e_has_emb"))
+# Pass 2: page-parallel full OCR only for uncached PDFs lacking embedded text
+need_p_ocr <- which(!is.na(todo$pdf_path) & file.exists(todo$pdf_path) & !vapply(pass1, `[[`, logical(1), "p_has_emb"))
+need_e_ocr <- which(!is.na(todo$exhibit_path) & file.exists(todo$exhibit_path) & !vapply(pass1, `[[`, logical(1), "e_has_emb"))
 cat(sprintf("Pass 2: OCR needed for %d primary PDFs (%d total pages) and %d exhibit PDFs (%d total pages).\n",
   length(need_p_ocr),
   sum(vapply(pass1[need_p_ocr], function(x) coalesce(x$p_pages, 0L), integer(1))),
@@ -137,8 +139,8 @@ cat(sprintf("Pass 2: OCR needed for %d primary PDFs (%d total pages) and %d exhi
   sum(vapply(pass1[need_e_ocr], function(x) coalesce(x$e_pages, 0L), integer(1)))))
 
 p_methods <- ifelse(vapply(pass1, `[[`, logical(1), "p_has_emb"), "embedded_full",
-  ifelse(is.na(rda_matters$pdf_path), "no_pdf", "pending_ocr"))
-e_methods <- ifelse(is.na(rda_matters$exhibit_path), "none",
+  ifelse(is.na(todo$pdf_path), "no_pdf", "pending_ocr"))
+e_methods <- ifelse(is.na(todo$exhibit_path), "none",
   ifelse(vapply(pass1, `[[`, logical(1), "e_has_emb"), "embedded_full", "pending_ocr"))
 
 for (idx in need_p_ocr) {
@@ -146,11 +148,11 @@ for (idx in need_p_ocr) {
   # If a scanned Signed-by-Mayor PDF has a separate digital Exhibit PDF, OCR only the opening signed ordinance (<=12p)
   # and rely on the clean digital Exhibit PDF for the attached Redevelopment Agreement.
   if (isTRUE(pass1[[idx]]$e_has_emb) && !is.na(pgs) && pgs > 15L) {
-    ocr_txt <- ocr_pdf_full(rda_matters$pdf_path[idx], pgs, max_pages = 12L, workers = ocr_workers)
+    ocr_txt <- ocr_pdf_full(todo$pdf_path[idx], pgs, max_pages = 12L, workers = ocr_workers)
     pass1[[idx]]$p_txt <- ocr_txt
     p_methods[idx] <- if (nchar(trimws(ocr_txt)) >= 100L) "ocr_ord_plus_digital_exhibit" else "ocr_empty"
   } else {
-    ocr_txt <- ocr_pdf_full(rda_matters$pdf_path[idx], pgs, max_pages = Inf, workers = ocr_workers)
+    ocr_txt <- ocr_pdf_full(todo$pdf_path[idx], pgs, max_pages = Inf, workers = ocr_workers)
     pass1[[idx]]$p_txt <- ocr_txt
     p_methods[idx] <- if (nchar(trimws(ocr_txt)) >= 100L) "ocr_full" else "ocr_empty"
   }
@@ -158,12 +160,12 @@ for (idx in need_p_ocr) {
 
 for (idx in need_e_ocr) {
   pgs <- pass1[[idx]]$e_pages
-  ocr_txt <- ocr_pdf_full(rda_matters$exhibit_path[idx], pgs, max_pages = Inf, workers = ocr_workers)
+  ocr_txt <- ocr_pdf_full(todo$exhibit_path[idx], pgs, max_pages = Inf, workers = ocr_workers)
   pass1[[idx]]$e_txt <- ocr_txt
   e_methods[idx] <- if (nchar(trimws(ocr_txt)) >= 100L) "ocr_full" else "ocr_empty"
 }
 
-extracted <- bind_rows(lapply(seq_len(nrow(rda_matters)), function(i) {
+new_extracted <- bind_rows(lapply(seq_len(nrow(todo)), function(i) {
   p_txt <- coalesce(pass1[[i]]$p_txt, "")
   e_txt <- coalesce(pass1[[i]]$e_txt, "")
   combined <- if (nzchar(trimws(e_txt))) {
@@ -173,12 +175,12 @@ extracted <- bind_rows(lapply(seq_len(nrow(rda_matters)), function(i) {
   }
   pins_found <- sort(unique(str_extract_all(combined, pin_re)[[1]]))
   tibble(
-    matter_id = rda_matters$matter_id[i],
-    record_number = rda_matters$record_number[i],
-    pdf_file = rda_matters$pdf_file[i],
+    matter_id = todo$matter_id[i],
+    record_number = todo$record_number[i],
+    pdf_file = todo$pdf_file[i],
     pdf_pages = pass1[[i]]$p_pages,
     text_method = p_methods[i],
-    exhibit_file = rda_matters$exhibit_file[i],
+    exhibit_file = todo$exhibit_file[i],
     exhibit_pages = pass1[[i]]$e_pages,
     exhibit_text_method = e_methods[i],
     text_full = combined,
@@ -186,6 +188,17 @@ extracted <- bind_rows(lapply(seq_len(nrow(rda_matters)), function(i) {
     pins = list(pins_found)
   )
 }))
+
+cached_keep <- if (!is.null(cached_df)) {
+  cached_df |>
+    semi_join(select(rda_matters[!need_extract, , drop = FALSE], matter_id), by = "matter_id") |>
+    mutate(pins = as.list(pins))
+} else {
+  NULL
+}
+
+extracted <- bind_rows(cached_keep, new_extracted) |>
+  arrange(match(matter_id, rda_matters$matter_id))
 
 stopifnot(nrow(extracted) == nrow(rda_matters), !anyDuplicated(extracted$matter_id))
 print(count(extracted, text_method, exhibit_text_method, sort = TRUE))
