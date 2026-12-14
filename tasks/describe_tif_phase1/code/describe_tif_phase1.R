@@ -57,8 +57,12 @@ audit_rows <- tribble(
   "RDA_Parser", "rda_parsed_with_pins", sum(lengths(parsed$pins) > 0L), nrow(parsed), mean(lengths(parsed$pins) > 0L),
   "RDA_Parser", "rda_amendments_with_old_and_new_cap", sum(parsed$is_rda_amendment & !is.na(parsed$old_tif_cap) & !is.na(parsed$new_tif_cap)),
     sum(parsed$is_rda_amendment), mean(!is.na(parsed$old_tif_cap[parsed$is_rda_amendment]) & !is.na(parsed$new_tif_cap[parsed$is_rda_amendment])),
+  "RDA_Parser", "rda_amendments_with_cap_change_vs_parent", sum(parsed$is_rda_amendment & !is.na(parsed$cap_change_vs_parent)),
+    sum(parsed$is_rda_amendment), mean(!is.na(parsed$cap_change_vs_parent[parsed$is_rda_amendment])),
   "RDA_Parser", "rda_amendments_with_new_completion_date", sum(parsed$is_rda_amendment & !is.na(parsed$new_completion_date)),
     sum(parsed$is_rda_amendment), mean(!is.na(parsed$new_completion_date[parsed$is_rda_amendment])),
+  "RDA_Parser", "rda_amendments_with_ext_days_vs_parent", sum(parsed$is_rda_amendment & !is.na(parsed$ext_days_vs_parent)),
+    sum(parsed$is_rda_amendment), mean(!is.na(parsed$ext_days_vs_parent[parsed$is_rda_amendment])),
   "RDA_Parser", "rda_amendments_deferring_to_exhibit", sum(parsed$defers_terms_to_exhibit),
     sum(parsed$is_rda_amendment), mean(parsed$defers_terms_to_exhibit[parsed$is_rda_amendment]),
   "Portal", "funded_rda_iga_total", nrow(rda_iga_portal), NA_integer_, NA_real_,
@@ -124,6 +128,16 @@ audit_rows <- tribble(
     sum(portal$portal_source == "annual_report_project" & !portal$is_district_level & !is.na(portal$ward)),
     sum(portal$portal_source == "annual_report_project" & !portal$is_district_level),
     mean(!is.na(portal$ward[portal$portal_source == "annual_report_project" & !portal$is_district_level])),
+  "Annual_Payments", "annual_report_site_dollars_located",
+    round(sum(portal$current_year_payments[portal$portal_source == "annual_report_project" & !portal$is_district_level & !is.na(portal$ward)], na.rm = TRUE)),
+    round(sum(portal$current_year_payments[portal$portal_source == "annual_report_project" & !portal$is_district_level], na.rm = TRUE)),
+    sum(portal$current_year_payments[portal$portal_source == "annual_report_project" & !portal$is_district_level & !is.na(portal$ward)], na.rm = TRUE) /
+      sum(portal$current_year_payments[portal$portal_source == "annual_report_project" & !portal$is_district_level], na.rm = TRUE),
+  "Annual_Payments", "annual_report_transit_corridor_dollars",
+    round(sum(portal$current_year_payments[portal$portal_source == "annual_report_project" & portal$ward_source == "multi_ward_transit_corridor"], na.rm = TRUE)),
+    round(sum(portal$current_year_payments[portal$portal_source == "annual_report_project"], na.rm = TRUE)),
+    sum(portal$current_year_payments[portal$portal_source == "annual_report_project" & portal$ward_source == "multi_ward_transit_corridor"], na.rm = TRUE) /
+      sum(portal$current_year_payments[portal$portal_source == "annual_report_project"], na.rm = TRUE),
   "Pre2010_Journals", "journal_committee_passages", sum(journals$legislative_stage == "committee_passage"),
     nrow(journals), mean(journals$legislative_stage == "committee_passage"),
   "Pre2010_Journals", "journal_introductions_referrals", sum(journals$legislative_stage == "introduction_referral"),
@@ -295,7 +309,8 @@ SaveData(ord_delays, c("subgroup", "is_substitute"), "../output/desc_legislative
 amend_change_counts <- parsed |>
   filter(is_rda_amendment) |>
   select(matter_id, amendment_sequence, is_substitute, passed_flag, change_types,
-    old_tif_cap, new_tif_cap, old_completion_date, new_completion_date, defers_terms_to_exhibit) |>
+    old_tif_cap, new_tif_cap, cap_change_vs_parent, old_completion_date, new_completion_date,
+    ext_days_vs_parent, defers_terms_to_exhibit) |>
   mutate(
     has_deadline_extension = vapply(change_types, function(x) "deadline_extension" %in% x, logical(1)),
     has_cap_increase = vapply(change_types, function(x) "subsidy_cap_increase" %in% x, logical(1)),
@@ -315,7 +330,9 @@ amend_change_counts <- parsed |>
     n_transfer_or_assignment = sum(has_transfer_or_assignment),
     n_default_or_termination = sum(has_default_or_termination),
     n_parsed_old_new_cap = sum(!is.na(old_tif_cap) & !is.na(new_tif_cap)),
+    n_cap_change_vs_parent = sum(!is.na(cap_change_vs_parent)),
     n_parsed_new_completion_date = sum(!is.na(new_completion_date)),
+    n_ext_days_vs_parent = sum(!is.na(ext_days_vs_parent)),
     n_defers_to_exhibit = sum(defers_terms_to_exhibit),
     .by = amendment_sequence
   ) |>

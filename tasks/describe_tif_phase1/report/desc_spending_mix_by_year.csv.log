@@ -1,7 +1,7 @@
 File: desc_spending_mix_by_year.csv
 Rows: 159
 Columns: 16
-SHA-256 (saved bytes): c4196e5b4c07bdd0792e03c1ad2f29ed51831aa07550e3fb5c68eccea54ad458
+SHA-256 (saved bytes): 3c010777534fec87cd9404c58ea793b927eb7d10e6c34161d4419e8ccb66589d
 Key: year, spending_channel
 Types: DuckDB inference from the complete saved CSV.
 Distinct counts: exact (exact up to 100,000 rows).
@@ -22,5 +22,5 @@ Row counts, non-missing counts, and declared-key checks: exact.
        portal_approved_dollars        DOUBLE         105      105  36240.0 1202703431.0  64898252.55838095 152680436.81404987
      portal_total_project_cost        DOUBLE         105      105 93444.05 3953478431.0 234012536.47485712 499263259.86947703
        portal_affordable_units        BIGINT         105       32        0         1087 111.91428571428571 226.18190068571403
-            annual_report_rows        BIGINT          44       35       52          296  131.4090909090909    80.900547093852
-annual_report_current_payments        DOUBLE          44       42      0.0  254303124.0  46345831.15409091  62926014.35529053
+            annual_report_rows        BIGINT          45       36       53          296 128.48888888888888  78.60968660593188
+annual_report_current_payments        DOUBLE          45       43      0.0  254303124.0  45315923.79511111  62537528.29386314

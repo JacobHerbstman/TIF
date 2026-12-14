@@ -1,7 +1,7 @@
 File: desc_amendments_summary.csv
 Rows: 6
-Columns: 13
-SHA-256 (saved bytes): 48278641c9a144cec7d1473744aba212d5bd8d9266ce492aa7246fa898bff66a
+Columns: 15
+SHA-256 (saved bytes): 30322cd3c10751b956f6d4024d7503e139dfb2b8f1aca5889628e82e78f15dc6
 Key: amendment_sequence
 Types: DuckDB inference from the complete saved CSV.
 Distinct counts: exact (exact up to 100,000 rows).
@@ -13,11 +13,13 @@ Row counts, non-missing counts, and declared-key checks: exact.
                     n_passed        BIGINT           6        5   1  30                9.5  11.74308307047174
       n_in_flight_substitute        BIGINT           6        3   0   3 1.3333333333333333 1.3662601021279464
         n_deadline_extension        BIGINT           6        5   0  17  5.166666666666667  6.400520812142295
-      n_subsidy_cap_increase        BIGINT           6        4   0   7 2.8333333333333335 3.3115957885386114
-      n_subsidy_cap_decrease        BIGINT           6        4   0   4 1.1666666666666667  1.602081978759722
+      n_subsidy_cap_increase        BIGINT           6        5   0   8                3.0 3.5777087639996634
+      n_subsidy_cap_decrease        BIGINT           6        3   0   4                1.0 1.5491933384829668
       n_scope_or_unit_change        BIGINT           6        5   0  14 3.8333333333333335  5.344779384283945
     n_transfer_or_assignment        BIGINT           6        3   0   8 1.6666666666666667  3.141125063837266
     n_default_or_termination        BIGINT           6        5   0  17                4.5  6.473020933072903
-        n_parsed_old_new_cap        BIGINT           6        3   0   3 0.8333333333333334 1.1690451944500122
-n_parsed_new_completion_date        BIGINT           6        5   0   9                3.0  3.521363372331802
-         n_defers_to_exhibit        BIGINT           6        5   0  14  4.833333333333333  5.776388721914987
+        n_parsed_old_new_cap        BIGINT           6        3   0   5 1.1666666666666667 1.9407902170679516
+      n_cap_change_vs_parent        BIGINT           6        3   0   5 1.1666666666666667 1.9407902170679516
+n_parsed_new_completion_date        BIGINT           6        5   0   9 3.3333333333333335  3.669695718539436
+        n_ext_days_vs_parent        BIGINT           6        4   0   5 1.3333333333333333   1.96638416050035
+         n_defers_to_exhibit        BIGINT           6        5   0  12  4.166666666666667  5.036533199202271

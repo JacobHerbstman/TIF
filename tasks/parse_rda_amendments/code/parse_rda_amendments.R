@@ -12,6 +12,7 @@
 source("../../setup_environment/code/packages.R")
 source("../../shared/code/save_data.R")
 source("../../shared/code/normalize_chicago_address.R")
+source("../../shared/code/address_segments.R")
 source("../../shared/code/extract_rda_timelines.R")
 
 matters <- arrow::read_parquet("../input/elms_tif_matters.parquet")
@@ -97,15 +98,19 @@ extract_amendment_sequence <- function(title_txt, ord_caption, ord_recitals) {
 }
 
 extract_tif_district <- function(text_clean, title_txt) {
-  m <- str_match(text_clean, "(?i)(?:for|within|in|of)\\s+the\\s+([A-Z][A-Za-z0-9/&'. -]{2,65}?)\\s+(?:Tax\\s+Increment\\s+Financing\\s+)?Redevelopment\\s+Project\\s+Area")
-  if (!is.na(m[1, 2])) {
-    cand <- str_squish(gsub("(?i)^(Expanded\\s+|Amended\\s+)", "", m[1, 2], perl = TRUE))
-    if (nchar(cand) >= 3L && !grepl("(?i)^(city|area|project|district|certain|proposed)$", cand)) return(cand)
+  bad_tif_re <- "(?i)^(?:city|area|project|district|certain|proposed)$|\\b(?:journal|ordinance|such\\s+date|council|adopted|designated\\s+as|hereby)\\b"
+  ms <- str_match_all(text_clean, "(?i)(?:for|within|in|of)\\s+the\\s+([A-Z][A-Za-z0-9/&'. -]{2,65}?)\\s+(?:Tax\\s+Increment\\s+Financing\\s+)?Redevelopment\\s+Project\\s+Area")[[1]]
+  if (nrow(ms) > 0L) {
+    for (r in seq_len(nrow(ms))) {
+      cand <- str_squish(gsub("(?i)^(Expanded\\s+|Amended\\s+)", "", ms[r, 2], perl = TRUE))
+      cand <- sub("^[A-Z](?=[A-Z][a-z])", "", cand, perl = TRUE)
+      if (nchar(cand) >= 3L && !grepl(bad_tif_re, cand, perl = TRUE)) return(cand)
+    }
   }
   m_fund <- str_match(text_clean, "(?i)\\b([A-Z0-9][A-Za-z0-9/&'. -]{2,55}?)\\s+Redevelopment\\s+Project\\s+Area\\s+Special\\s+Tax\\s+Allocation\\s+Fund")
   if (!is.na(m_fund[1, 2])) {
     cand <- str_squish(gsub("(?i)^.*\\b(?:the|of|for)\\s+", "", m_fund[1, 2], perl = TRUE))
-    if (nchar(cand) >= 3L && !grepl("(?i)^(city|area|project|district|certain|proposed)$", cand)) return(cand)
+    if (nchar(cand) >= 3L && !grepl(bad_tif_re, cand, perl = TRUE)) return(cand)
   }
   m2 <- str_match(coalesce(title_txt, ""), "(?i)([A-Z][A-Za-z0-9/&'. -]{2,55}?)\\s+(?:Tax\\s+Increment\\s+Financing|T\\.?I\\.?F\\.?)\\s+(?:Redevelopment\\s+Project\\s+Area|District|Area)")
   if (!is.na(m2[1, 2])) return(str_squish(m2[1, 2]))
@@ -247,10 +252,10 @@ for (i in seq_len(n_rda)) {
         new_cap <- parse_dollar_amount(m_rev[1, 2], m_rev[1, 3])
         old_cap <- parse_dollar_amount(m_rev[1, 4], m_rev[1, 5])
       } else {
-        # "increase ... by $D to $Y"
+        # "increase ... by $D to $Y" OR "additional $D (for a total ... of $Y)"
         m_inc <- str_match(
           clean_txt,
-          paste0("(?i)increas(?:e|ed|ing)[^.;]{0,120}?by\\s+(?:up\\s+to\\s+)?", words_before_dollar, dollar_re, "[^.;]{0,80}?to\\s+(?:a\\s+(?:new\\s+)?(?:maximum|total|aggregate)\\s+(?:amount\\s+)?of\\s+)?", words_before_dollar, dollar_re)
+          paste0("(?i)(?:increas(?:e|ed|ing)[^.;]{0,120}?by\\s+(?:up\\s+to\\s+)?|additional\\s+)", words_before_dollar, dollar_re, "[^.;]{0,80}?(?:to\\s+(?:a\\s+(?:new\\s+)?(?:maximum|total|aggregate)\\s+(?:amount\\s+)?of\\s+)?|for\\s+a\\s+total\\s+(?:payment|amount|city\\s+funds|tif\\s+assistance)?\\s*(?:of\\s+)?)", words_before_dollar, dollar_re)
         )
         if (!is.na(m_inc[1, 1])) {
           delta <- parse_dollar_amount(m_inc[1, 2], m_inc[1, 3])
@@ -292,14 +297,15 @@ for (i in seq_len(n_rda)) {
   old_comp_dt <- as.Date(NA)
   new_comp_dt <- as.Date(NA)
   if (is_amend) {
+    clean_norm <- normalize_sec301_ocr(clean_txt)
     dt_pair <- str_match(
-      clean_txt,
-      paste0("(?i)(?:project\\s+)?(?:completion|commencement|closing|certificate\\s+of\\s+completion|construction)\\s+(?:date|deadline)[^.;]{0,120}?from\\s+[\"'“]?(", date_re, ")[\"'”]?\\s+to\\s+[\"'“]?(", date_re, ")[\"'”]?")
+      clean_norm,
+      paste0("(?i)(?:project\\s+)?(?:completion|commencement|closing|certificate\\s+of\\s+completion|construction)\\s+(?:date|deadline)[^.;]{0,140}?from\\s+[\"'“]?(", date_re, ")[\"'”]?\\s+to\\s+[\"'“]?(", date_re, ")[\"'”]?")
     )
     if (is.na(dt_pair[1, 1])) {
       dt_pair <- str_match(
-        clean_txt,
-        paste0("(?i)(?:completion|commencement|closing|construction|section\\s+3\\.01)[^.;]{0,140}?(?:delet(?:e|ing)|replac(?:e|ing))[^.;]{0,60}?[\"'“]?(", date_re, ")[\"'”]?[^.;]{0,60}?(?:insert(?:ing)?|with|substitut(?:e|ing))[^.;]{0,60}?[\"'“]?(", date_re, ")[\"'”]?")
+        clean_norm,
+        paste0("(?i)(?:completion|commencement|closing|construction|section\\s+3\\.01)[^.;]{0,180}?(?:delet(?:e|ing)|replac(?:e|ing))[^.;]{0,80}?[\"'“]?(", date_re, ")[\"'”]?[^.;]{0,80}?(?:insert(?:ing)?|with|substitut(?:e|ing))[^.;]{0,80}?[\"'“]?(", date_re, ")[\"'”]?")
       )
     }
     if (!is.na(dt_pair[1, 1])) {
@@ -307,19 +313,19 @@ for (i in seq_len(n_rda)) {
       new_comp_dt <- parse_us_date(dt_pair[1, 3])
     } else {
       dt_ext <- str_match(
-        clean_txt,
-        paste0("(?i)(?:completion|commencement|construction|closing)\\s+(?:date|deadline)[^.;]{0,80}?(?:extended|modified|changed)\\s+(?:to|through|until)\\s+(", date_re, ")")
+        clean_norm,
+        paste0("(?i)(?:completion|commencement|construction|closing)\\s+(?:date|deadline)[^.;]{0,90}?(?:extended|modified|changed)\\s+(?:to|through|until)\\s+(", date_re, ")")
       )
       if (is.na(dt_ext[1, 1])) {
         dt_ext <- str_match(
-          clean_txt,
+          clean_norm,
           paste0("(?i)exten(?:d|ding|ded|sion\\s+of)[^.;]{0,100}?(?:project\\s+)?(?:completion|commencement|construction|certificate\\s+of\\s+completion|closing)\\s+(?:date|deadline)[^.;]{0,80}?(?:to|through|until)\\s+(", date_re, ")")
         )
       }
       if (is.na(dt_ext[1, 1])) {
         dt_ext <- str_match(
-          clean_txt,
-          paste0("(?i)(?:completed\\s+(?:by\\s+the\\s+developer(?:\\s+parties)?\\s+)?(?:no\\s+later\\s+than|on\\s+or\\s+before)|completion\\s+(?:date|deadline)[\"'”]?\\s+shall\\s+mean)\\s+(", date_re, ")")
+          clean_norm,
+          paste0("(?i)(?:completed\\s+(?:by\\s+the\\s+developer(?:\\s+parties)?\\s+)?(?:no\\s+later\\s+than|on\\s+or\\s+before|prior\\s+to)|completion\\s+(?:date|deadline)[\"'”]?\\s+shall\\s+mean)\\s+(", date_re, ")")
         )
       }
       if (!is.na(dt_ext[1, 1])) {
@@ -334,9 +340,16 @@ for (i in seq_len(n_rda)) {
   }
 
   # --- Change types (amendments ONLY; strictly scoped to title + caption + ordinance + opening of Exhibit A) ---
+  # Strip boilerplate compliance-penalty reduction clauses ("reduced by $250,000 if Developer does not comply
+  # with the Chicago Sustainable Development Policy", "reduced by $1" cost-underrun clawback) before checking
+  # for genuine subsidy_cap_decrease.
   ctypes <- character()
   if (is_amend) {
     scope_txt <- paste(title_txt, ord_caption, ord_recitals, substr(clean_txt, 1L, min(30000L, nchar(clean_txt))))
+    scope_no_penalty <- gsub(
+      "(?i)(?:city\\s+funds|tif\\s+funds)[^.;]{0,45}?(?:will\\s+be\\s+|shall\\s+be\\s+)?reduced\\s+by\\s+\\$(?:1\\b|250,000)[^.;]{0,140}|reduce\\s+the\\s+total\\s+amount\\s+of\\s+the\\s+city\\s+funds\\s+by\\s+\\$250,000[^.;]{0,120}",
+      " ", scope_txt, perl = TRUE
+    )
     if (!is.na(new_comp_dt) || grepl("(?i)(?:exten(?:d|ded|ding|sion)|postpon|delay|revised\\s+completion|new\\s+completion)[^.;]{0,100}?(?:completion|commencement|construction|schedule|deadline|closing|certificate|occupancy|time)|(?:completion|commencement|construction|closing)\\s+date[^.;]{0,60}?(?:exten|modif|chang)", scope_txt, perl = TRUE)) {
       ctypes <- c(ctypes, "deadline_extension")
     }
@@ -345,7 +358,7 @@ for (i in seq_len(n_rda)) {
       ctypes <- c(ctypes, "subsidy_cap_increase")
     }
     if ((!is.na(old_cap) && !is.na(new_cap) && new_cap < old_cap) ||
-      grepl("(?i)(?:decreas(?:e|ed|ing)|reduc(?:e|ed|ing|tion)|waiv(?:e|ing)\\s+[^.;]{0,40}?remaining|forego)[^.;]{0,90}?(?:tif\\s+(?:funds|assistance|subsidy|note)|city\\s+funds|maximum\\s+city|reimbursement\\s+amount|principal\\s+amount)", scope_txt, perl = TRUE)) {
+      grepl("(?i)(?:decreas(?:e|ed|ing)|reduc(?:e|ed|ing|tion)|waiv(?:e|ing)\\s+[^.;]{0,40}?remaining|forego)[^.;]{0,90}?(?:tif\\s+(?:funds|assistance|subsidy|note)|city\\s+funds|maximum\\s+city|reimbursement\\s+amount|principal\\s+amount)", scope_no_penalty, perl = TRUE)) {
       ctypes <- c(ctypes, "subsidy_cap_decrease")
     }
     if (grepl("(?i)(?:modif|chang|revis|reduc|increas|amend)[^.;]{0,90}?(?:project\\s+scope|scope\\s+of\\s+(?:the\\s+)?project|affordable\\s+(?:housing\\s+)?units?|residential\\s+units?|dwelling\\s+units?|square\\s+feet|minimum\\s+assessed|project\\s+budget|jobs?\\s+requirement|occupancy\\s+covenant|payout\\s+terms?)", scope_txt, perl = TRUE)) {
@@ -434,23 +447,76 @@ rec_map <- bind_rows(
   distinct(match_rec, .keep_all = TRUE)
 
 dev_tokens <- function(x) {
-  toks <- str_extract_all(tolower(coalesce(x, "")), "[a-z0-9]{4,}")[[1]]
-  setdiff(toks, c("chicago", "development", "redevelopment", "partners", "partnership", "limited",
+  toks <- unique(str_extract_all(tolower(gsub("[-/]", " ", coalesce(x, ""))), "[a-z0-9]{4,}")[[1]])
+  toks <- toks[!grepl("^[0-9]{4}$", toks)]
+  setdiff(toks, c(
+    "chicago", "development", "redevelopment", "partners", "partnership", "limited",
     "company", "corp", "corporation", "associates", "ventures", "properties", "holdings", "group",
     "center", "housing", "community", "project", "north", "south", "east", "west", "street", "avenue",
-    "illinois", "with", "agreement", "amendment", "first", "second", "third", "fourth", "fifth"))
+    "illinois", "with", "agreement", "amendment", "first", "second", "third", "fourth", "fifth",
+    "city", "owned", "lots", "sale", "property", "additional", "phase", "senior", "affordable",
+    "building", "construction", "rehabilitation", "funds", "grant", "loan", "increment", "financing",
+    "assistance", "section", "restructuring", "revised", "payout", "terms", "adjusting", "regarding",
+    "related", "provision", "execution", "issuance", "various", "financial", "eligible", "area",
+    "district", "plan", "families", "working", "program", "under", "from", "that", "this", "provide",
+    "tax", "note", "notes", "bond", "bonds", "revenue", "multi", "family", "mixed", "income",
+    "negotiated", "parcel", "parcels", "relief", "requirements", "certain", "concerning", "ordinance",
+    "amended", "restated", "avenue", "street", "road", "boulevard", "drive", "north", "south", "east", "west"
+  ))
+}
+
+norm_dev_core <- function(x) {
+  s <- tolower(coalesce(as.character(x), ""))
+  s <- gsub("\\b(?:l\\.?l\\.?c\\.?|l\\.?l\\.?p\\.?|l\\.?p\\.?|inc\\.?|incorporated|corp\\.?|corporation|nfp|limited|partnership|company|the)\\b", " ", s, perl = TRUE)
+  s <- str_squish(gsub("[^a-z0-9]+", " ", s))
+  na_if(s, "")
+}
+
+fine_tokens <- function(x) {
+  toks <- unique(str_extract_all(tolower(coalesce(x, "")), "[a-z0-9]+")[[1]])
+  setdiff(toks, c("the", "and", "for", "with", "from", "that", "this", "city", "chicago", "redevelopment", "agreement", "ordinance", "amendment", "llc", "inc", "corp", "nfp", "of", "to", "in", "at", "by", "on", "a", "an"))
+}
+
+# Precompute title + address segments on parsed RDAs for high-precision parent resolution
+parsed_with_title <- parsed |>
+  left_join(select(matters, matter_id, matter_title = title), by = "matter_id", relationship = "one-to-one") |>
+  mutate(
+    addr_str = vapply(property_addresses, function(a) if (length(a) == 0L) NA_character_ else paste(a, collapse = "; "), character(1)),
+    ent_blob = paste(coalesce(developer_entity, ""), coalesce(matter_title, "")),
+    dev_core = norm_dev_core(developer_entity),
+    tif_norm = str_squish(gsub("[^a-z0-9]+", " ", tolower(coalesce(tif_district_name, ""))))
+  )
+
+orig_pool <- parsed_with_title |> filter(!is_rda_amendment)
+amend_segs <- address_segments(parsed_with_title$matter_id[parsed_with_title$is_rda_amendment],
+  parsed_with_title$addr_str[parsed_with_title$is_rda_amendment])
+orig_segs <- address_segments(orig_pool$matter_id, orig_pool$addr_str)
+amend_orig_addr_pairs <- if (nrow(amend_segs) > 0L && nrow(orig_segs) > 0L) {
+  overlapping_segments(amend_segs, orig_segs, same_type = FALSE) |>
+    rename(amend_mid = id, orig_mid = right_id)
+} else {
+  tibble(amend_mid = character(), orig_mid = character())
 }
 
 parsed_parent_id <- rep(NA_character_, nrow(parsed))
 parsed_parent_method <- rep(NA_character_, nrow(parsed))
 
-for (i in seq_len(nrow(parsed))) {
+# Process amendments in chronological order so later amendments citing an earlier amendment
+# (e.g., 2nd Amendment citing 1st Amendment's passage date) can trace back to the original RDA parent.
+amend_order <- order(parsed$introduction_date, parsed$record_number)
+for (i in amend_order) {
   if (!isTRUE(parsed$is_rda_amendment[i])) next
   p_rec <- parsed$parent_ordinance_number[i]
   p_dt <- parsed$parent_ordinance_date[i]
   cur_mid <- parsed$matter_id[i]
   cur_intro <- parsed$introduction_date[i]
+  my_toks <- dev_tokens(parsed_with_title$ent_blob[i])
+  my_dev_toks <- dev_tokens(parsed$developer_entity[i])
+  my_dev_core <- parsed_with_title$dev_core[i]
+  my_tif <- parsed_with_title$tif_norm[i]
+  addr_hits <- amend_orig_addr_pairs$orig_mid[amend_orig_addr_pairs$amend_mid == cur_mid]
 
+  # Tier 1: exact cited ordinance record number
   if (!is.na(p_rec)) {
     hit <- rec_map$parent_mid[match(p_rec, rec_map$match_rec)]
     if (!is.na(hit) && hit != cur_mid) {
@@ -460,40 +526,194 @@ for (i in seq_len(nrow(parsed))) {
     }
   }
 
+  # Pre-2010 parent citations resolve downstream in build_portal_tif_crosswalk against 1984-2010 Journals
+  if (!is.na(p_dt) && p_dt < as.Date("2010-12-01")) {
+    parsed_parent_method[i] <- "predates_elms_2010"
+    next
+  }
+
+  earlier_origs <- orig_pool |>
+    filter(matter_id != cur_mid, !is.na(introduction_date), introduction_date < cur_intro)
+  if (nrow(earlier_origs) == 0L) next
+
+  # Helper: exact developer core match (works even for short names like "NP Avenue O LLC")
+  dev_core_match <- function(cands_df) {
+    if (is.na(my_dev_core) || nchar(my_dev_core) < 4L) return(rep(FALSE, nrow(cands_df)))
+    (!is.na(cands_df$dev_core) & cands_df$dev_core == my_dev_core) |
+      grepl(my_dev_core, tolower(cands_df$ent_blob), fixed = TRUE)
+  }
+
+  # Tier 2a: exact adoption date (+-3d) with mandatory compatibility check (prevents cross-project collisions
+  # when a 2nd amendment cites the passage date of an earlier amendment rather than the original RDA)
   if (!is.na(p_dt)) {
-    if (p_dt < as.Date("2010-12-01")) {
-      parsed_parent_method[i] <- "predates_elms_2010"
+    cands <- earlier_origs |>
+      filter(abs(as.integer(coalesce(final_action_date, introduction_date) - p_dt)) <= 3L)
+    if (nrow(cands) >= 1L) {
+      dc_hit <- dev_core_match(cands)
+      scores <- vapply(seq_len(nrow(cands)), function(k) {
+        length(intersect(my_toks, dev_tokens(cands$ent_blob[k])))
+      }, integer(1))
+      if (sum(dc_hit) == 1L) {
+        parsed_parent_id[i] <- cands$matter_id[which(dc_hit)[1]]
+        parsed_parent_method[i] <- "adoption_date_and_entity"
+        next
+      } else if (max(scores) >= 1L && sum(scores == max(scores)) == 1L) {
+        parsed_parent_id[i] <- cands$matter_id[which.max(scores)]
+        parsed_parent_method[i] <- if (nrow(cands) == 1L) "adoption_date_unique" else "adoption_date_and_entity"
+        next
+      } else if (nrow(cands) == 1L) {
+        # Only accept lone same-day candidate if address or TIF district confirms it is the same project
+        same_addr <- cands$matter_id[1] %in% addr_hits
+        same_tif <- nzchar(my_tif) && nchar(my_tif) >= 4L && nzchar(cands$tif_norm[1]) &&
+          (cands$tif_norm[1] == my_tif || grepl(substr(my_tif, 1L, min(nchar(my_tif), 8L)), cands$tif_norm[1], fixed = TRUE))
+        if (same_addr || same_tif) {
+          parsed_parent_id[i] <- cands$matter_id[1]
+          parsed_parent_method[i] <- "adoption_date_unique"
+          next
+        }
+      }
+    }
+
+    # Tier 2a-bis: amendment cites the adoption date of an earlier resolved amendment (e.g., 2nd/3rd Amendment)
+    prior_amends <- which(
+      parsed$is_rda_amendment &
+        !is.na(parsed_parent_id) &
+        parsed$matter_id != cur_mid &
+        !is.na(parsed$introduction_date) & parsed$introduction_date < cur_intro &
+        abs(as.integer(coalesce(parsed$final_action_date, parsed$introduction_date) - p_dt)) <= 3L
+    )
+    if (length(prior_amends) > 0L) {
+      pa_df <- parsed_with_title[prior_amends, , drop = FALSE]
+      pa_dc <- dev_core_match(pa_df)
+      pa_sc <- vapply(seq_len(nrow(pa_df)), function(k) {
+        length(intersect(my_toks, dev_tokens(pa_df$ent_blob[k])))
+      }, integer(1))
+      if (sum(pa_dc) == 1L) {
+        parsed_parent_id[i] <- parsed_parent_id[prior_amends[which(pa_dc)[1]]]
+        parsed_parent_method[i] <- "via_prior_amendment_parent"
+        next
+      } else if (max(pa_sc) >= 2L && sum(pa_sc == max(pa_sc)) == 1L) {
+        parsed_parent_id[i] <- parsed_parent_id[prior_amends[which.max(pa_sc)]]
+        parsed_parent_method[i] <- "via_prior_amendment_parent"
+        next
+      }
+    }
+
+    # Tier 2b: execution-date lag (amendment cites RDA closing date 1-180d after Council passage) + >= 2 entity tokens
+    cands_exec <- earlier_origs |>
+      mutate(dd = as.integer(p_dt - coalesce(final_action_date, introduction_date))) |>
+      filter(!is.na(dd), dd >= -30L, dd <= 180L)
+    if (nrow(cands_exec) > 0L && (length(my_toks) >= 2L || !is.na(my_dev_core))) {
+      dc_exec <- dev_core_match(cands_exec)
+      scores <- vapply(seq_len(nrow(cands_exec)), function(k) {
+        length(intersect(my_toks, dev_tokens(cands_exec$ent_blob[k])))
+      }, integer(1))
+      if (sum(dc_exec) == 1L) {
+        parsed_parent_id[i] <- cands_exec$matter_id[which(dc_exec)[1]]
+        parsed_parent_method[i] <- "execution_date_window_and_entity"
+        next
+      } else if (max(scores) >= 2L && sum(scores == max(scores)) == 1L) {
+        parsed_parent_id[i] <- cands_exec$matter_id[which.max(scores)]
+        parsed_parent_method[i] <- "execution_date_window_and_entity"
+        next
+      }
+    }
+  }
+
+  # Tier 3: overlapping property address + >= 2 entity tokens OR developer-name match (tie-broken on fine phase/project words)
+  cands_addr <- earlier_origs |> filter(matter_id %in% addr_hits)
+  if (nrow(cands_addr) > 0L) {
+    dc_addr <- dev_core_match(cands_addr)
+    scores <- vapply(seq_len(nrow(cands_addr)), function(k) {
+      length(intersect(my_toks, dev_tokens(cands_addr$ent_blob[k])))
+    }, integer(1))
+    dev_scores <- vapply(seq_len(nrow(cands_addr)), function(k) {
+      length(intersect(my_dev_toks, dev_tokens(cands_addr$ent_blob[k])))
+    }, integer(1))
+    if (sum(dc_addr) == 1L) {
+      parsed_parent_id[i] <- cands_addr$matter_id[which(dc_addr)[1]]
+      parsed_parent_method[i] <- "address_and_entity_overlap"
       next
     }
-    cands <- parsed |>
-      filter(
-        matter_id != cur_mid,
-        !is.na(introduction_date),
-        introduction_date < cur_intro,
-        abs(as.integer(coalesce(final_action_date, introduction_date) - p_dt)) <= 3L
-      )
-    if (nrow(cands) == 1L) {
-      parsed_parent_id[i] <- cands$matter_id[1]
-      parsed_parent_method[i] <- "adoption_date_unique"
-    } else if (nrow(cands) > 1L) {
-      my_toks <- dev_tokens(paste(parsed$developer_entity[i], parsed$tif_district_name[i]))
-      scores <- vapply(seq_len(nrow(cands)), function(k) {
-        length(intersect(my_toks, dev_tokens(paste(cands$developer_entity[k], cands$tif_district_name[k]))))
+    valid_addr <- which(scores >= 2L | dev_scores >= 1L)
+    if (length(valid_addr) == 1L) {
+      parsed_parent_id[i] <- cands_addr$matter_id[valid_addr[1]]
+      parsed_parent_method[i] <- "address_and_entity_overlap"
+      next
+    } else if (length(valid_addr) > 1L) {
+      top_a <- valid_addr[scores[valid_addr] == max(scores[valid_addr])]
+      if (length(top_a) == 1L) {
+        parsed_parent_id[i] <- cands_addr$matter_id[top_a[1]]
+        parsed_parent_method[i] <- "address_and_entity_overlap"
+        next
+      }
+      # Break same-campus address ties using fine-grained project/phase words (e.g., "Senior", "Phase", "1")
+      my_fine <- fine_tokens(parsed_with_title$ent_blob[i])
+      fine_sc <- vapply(top_a, function(k) length(intersect(my_fine, fine_tokens(cands_addr$ent_blob[k]))), integer(1))
+      if (max(fine_sc) >= 2L && sum(fine_sc == max(fine_sc)) == 1L) {
+        parsed_parent_id[i] <- cands_addr$matter_id[top_a[which.max(fine_sc)]]
+        parsed_parent_method[i] <- "address_and_entity_overlap"
+        next
+      }
+    }
+  }
+
+  # Tier 4: high-confidence entity token match (>= 2 distinctive non-stop tokens, unambiguous top match, compatible TIF)
+  if (length(my_toks) >= 2L) {
+    tif_ok <- if (nzchar(my_tif) && nchar(my_tif) >= 4L) {
+      !nzchar(earlier_origs$tif_norm) | earlier_origs$tif_norm == my_tif |
+        mapply(function(x) grepl(substr(my_tif, 1L, min(nchar(my_tif), 8L)), x, fixed = TRUE), earlier_origs$tif_norm)
+    } else {
+      rep(TRUE, nrow(earlier_origs))
+    }
+    cands_ent <- earlier_origs[tif_ok, , drop = FALSE]
+    if (nrow(cands_ent) > 0L) {
+      scores <- vapply(seq_len(nrow(cands_ent)), function(k) {
+        length(intersect(my_toks, dev_tokens(cands_ent$ent_blob[k])))
       }, integer(1))
-      if (max(scores) >= 1L && sum(scores == max(scores)) == 1L) {
-        parsed_parent_id[i] <- cands$matter_id[which.max(scores)]
-        parsed_parent_method[i] <- "adoption_date_and_entity"
+      best_sc <- max(scores)
+      if (best_sc >= 2L && sum(scores == best_sc) == 1L) {
+        best_idx <- which.max(scores)
+        dev_ov <- length(intersect(my_dev_toks, dev_tokens(cands_ent$ent_blob[best_idx])))
+        if (dev_ov >= 1L || best_sc >= 3L) {
+          parsed_parent_id[i] <- cands_ent$matter_id[best_idx]
+          parsed_parent_method[i] <- "entity_tokens_unique"
+        }
       }
     }
   }
 }
+
+# Attach parent-ordinance cap & deadline baselines for clean quantitative comparison
+parent_baselines <- parsed |>
+  select(
+    parent_matter_id = matter_id,
+    parent_stated_tif_cap = stated_tif_cap,
+    parent_scheduled_completion_date = scheduled_completion_date
+  )
 
 parsed <- parsed |>
   mutate(
     parent_matter_id = parsed_parent_id,
     parent_match_method = parsed_parent_method
   ) |>
+  left_join(parent_baselines, by = "parent_matter_id", relationship = "many-to-one") |>
+  mutate(
+    # Compute cap_change_vs_parent strictly from explicit amendment cap-modification clauses (new_tif_cap),
+    # never from generic recital/sub-note stated_tif_cap amounts.
+    cap_change_vs_parent = if_else(
+      is_rda_amendment & !is.na(new_tif_cap) & !is.na(coalesce(old_tif_cap, parent_stated_tif_cap)),
+      new_tif_cap - coalesce(old_tif_cap, parent_stated_tif_cap),
+      NA_real_
+    ),
+    ext_days_vs_parent = if_else(
+      is_rda_amendment & !is.na(new_completion_date) & !is.na(coalesce(old_completion_date, parent_scheduled_completion_date)),
+      as.integer(new_completion_date - coalesce(old_completion_date, parent_scheduled_completion_date)),
+      NA_integer_
+    )
+  ) |>
   relocate(parent_matter_id, parent_match_method, .after = parent_journal_pages) |>
+  relocate(parent_stated_tif_cap, cap_change_vs_parent, parent_scheduled_completion_date, ext_days_vs_parent, .after = new_completion_date) |>
   arrange(introduction_date, record_number)
 
 stopifnot(!anyDuplicated(parsed$matter_id))

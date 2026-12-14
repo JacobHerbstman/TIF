@@ -21,6 +21,10 @@ month_end_date <- function(yr, mo) {
 normalize_sec301_ocr <- function(s) {
   if (is.na(s) || !nzchar(s)) return("")
   out <- s
+  # Strip inline Council Journal running headers broken mid-sentence across page turns
+  # (e.g. "no later than 40670 JOURNAL-CITY COUNCIL-CHICAGO 1/11/2005 the fourth (4*) anniversary")
+  out <- gsub("(?i)\\b[0-9]{3,6}\\s+J\\s*O\\s*U\\s*R\\s*N\\s*A\\s*L[-— .]+CITY\\s*COUNCIL[-— .]+CHICAGO\\s+[0-9/]{6,10}\\b", " ", out, perl = TRUE)
+  out <- gsub("(?i)\\b[0-9/]{6,10}\\s+R\\s*E\\s*P\\s*O\\s*R\\s*T\\s*S\\s+O\\s*F\\s+C\\s*O\\s*M\\s*M\\s*I\\s*T\\s*T\\s*E\\s*E\\s*S\\s+[0-9]{3,6}\\b", " ", out, perl = TRUE)
   # Collapse bold-layer doubled words/tokens produced by layered PDF fonts
   # (e.g. "With With respect respect ... October 31, 31, 2021" in O2020-1543)
   out <- gsub("\\b([A-Za-z]{2,}|[0-9]{1,2})(?:,\\s*|\\s+)\\1\\b", "\\1", out, perl = TRUE)
@@ -42,6 +46,7 @@ normalize_sec301_ocr <- function(s) {
   out <- gsub("(?i)\\bthirtysix\\b", "thirty-six", out, perl = TRUE)
   out <- gsub("(?i)\\btwentyfour\\b", "twenty-four", out, perl = TRUE)
   out <- gsub("(?i)\\bsbc\\s*\\(\\s*6\\s*\\)", "six (6)", out, perl = TRUE)
+  out <- gsub("(?i)\\(([1-6])[^0-9A-Za-z)]+\\)(\\s+anniversary)", "(\\1th)\\2", out, perl = TRUE)
   # Collapse OCR-spaced 4-digit years ("2 007" -> "2007", "1 999" -> "1999")
   out <- gsub("\\b(19|20)\\s+([0-9]{2})\\b", "\\1\\2", out, perl = TRUE)
   out <- gsub("\\b([12])\\s+(0[0-9]{2}|9[89][0-9])\\b", "\\1\\2", out, perl = TRUE)
@@ -342,7 +347,7 @@ extract_rda_schedule_and_terms <- function(clean_txt, ref_date = as.Date(NA)) {
 
     # --- 1. Scheduled Commencement Date & Relative Commencement Months ---
     comm_pats <- c(
-      paste0("(?i)(?:commence|begin|start)\\s+(?:the\\s+)?(?:redevelopment\\s+|rehabilitation\\s+)?(?:const[a-z]{2,8}tion|rehab[a-z]{2,10}tion|renov[a-z]{2,6}tion|pro[jil1]ect|work|demolition)[^;]{0,220}?(?:on\\s+or\\s+before|no\\s+later(?:\\s+than)?|not\\s+later\\s+than|by|on\\s+or\\s+about|on)\\s+(?:the\\s+date\\s+of\\s+)?(", date_day_re, ")"),
+      paste0("(?i)(?:commence|begin|start)\\s+(?:the\\s+)?(?:redevelopment\\s+|rehabilitation\\s+)?(?:const[a-z]{2,8}tion|rehab[a-z]{2,10}tion|renov[a-z]{1,6}tion|pro[jil1]ect|work|demolition)[^;]{0,220}?(?:on\\s+or\\s+before|no\\s+later(?:\\s+than)?|not\\s+later\\s+than|by|on\\s+or\\s+about|on)\\s+(?:the\\s+date\\s+of\\s+)?(", date_day_re, ")"),
       paste0("(?i)commencement\\s+of\\s+(?:redevelopment\\s+)?const[a-z]{2,8}tion[^;]{0,120}?(?:on\\s+or\\s+before|no\\s+later(?:\\s+than)?|not\\s+later\\s+than|by)\\s+(", date_day_re, ")")
     )
     for (pat in comm_pats) {
@@ -369,10 +374,10 @@ extract_rda_schedule_and_terms <- function(clean_txt, ref_date = as.Date(NA)) {
     comp_verb_re <- paste0(
       "(?:(?:substantially\\s+)?comp[li1]et(?:e|ed|ing)\\s+",
       "(?:all\\s+portions\\s+of\\s+|the\\s+construction\\s+portion\\s+of\\s+|the\\s+rehabilitation\\s+of\\s+|the\\s+renovation\\s+of\\s+|",
-      "rehab[a-z]{2,10}tion(?:\\s*/\\s*const[a-z]{2,8}tion|\\s+and\\s+(?:const[a-z]{2,8}tion|renov[a-z]{2,6}tion))?(?:\\s+of\\s+(?:and\\s+conduct\\s+business\\s+operations\\s+in,?\\s+|the\\s+)?)?|",
-      "renov[a-z]{2,6}tion(?:\\s+and\\s+equipping)?(?:\\s+of\\s+(?:the\\s+)?)?|",
+      "rehab[a-z]{2,10}tion(?:\\s*/\\s*const[a-z]{2,8}tion|\\s+and\\s+(?:const[a-z]{2,8}tion|renov[a-z]{1,6}tion))?(?:\\s+of\\s+(?:and\\s+conduct\\s+business\\s+operations\\s+in,?\\s+|the\\s+)?)?|",
+      "renov[a-z]{1,6}tion(?:\\s+and\\s+equipping)?(?:\\s+of\\s+(?:the\\s+)?)?|",
       "redevelopment\\s+|const[a-z]{2,8}tion(?:\\s+of\\s+(?:the\\s+)?)?|the\\s+)?",
-      "(?:(?:redevelopment\\s+|rehabilitation\\s+)?const[a-z]{2,8}tion|rehab[a-z]{2,10}tion(?:\\s+and\\s+renov[a-z]{2,6}tion)?|renov[a-z]{2,6}tion(?:\\s+and\\s+equipping)?|pro[jil1]ect|faci[li1u]ity|improvements|building|homes|work|space|phase\\s+[a-z0-9]+|thereof)|",
+      "(?:(?:redevelopment\\s+|rehabilitation\\s+)?const[a-z]{2,8}tion|rehab[a-z]{2,10}tion(?:\\s+and\\s+renov[a-z]{1,6}tion)?|renov[a-z]{1,6}tion(?:\\s+and\\s+equipping)?|pro[jil1]ect|faci[li1u]ity|improvements|building|homes|work|space|phase\\s+[a-z0-9]+|thereof)|",
       "pro[jil1]ect\\s+(?:is\\s+to|shall|will)\\s+be\\s+(?:substantially\\s+)?comp[li1]eted|",
       "(?:commence\\s+(?:the\\s+conducting\\s+of\\s+)?)?conduct(?:ing)?\\s+(?:[a-z]+\\s+){0,2}business\\s+operations(?:\\s+(?:therein|thereon|in\\s+the\\s+faci[li1u]ity|within\\s+the\\s+(?:pro[jil1]ect\\s+site|main\\s+faci[li1u]ity)))?|",
       "comp[li1]etion\\s+of\\s+(?:(?:redevelopment\\s+)?const[a-z]{2,8}tion\\s+of\\s+)?the\\s+(?:pro[jil1]ect|faci[li1u]ity)|",
@@ -386,7 +391,7 @@ extract_rda_schedule_and_terms <- function(clean_txt, ref_date = as.Date(NA)) {
     # and numbered sub-clauses "(i)/(ii)/(iii)/(iv)".
     sec301_clauses <- str_split(
       sec301,
-      "(?:;|(?:(?<![0-9A-Z])|(?<=(?:19|20)[0-9]{2}))\\.(?=\\s+[A-Z(])|,?\\s+(?:and\\s+)?(?=\\((?:i{1,3}|iv|v|1|2|a|b)\\)\\s+))"
+      "(?:;|(?:(?<![0-9A-Z])|(?<=(?:19|20)[0-9]{2}))\\.(?=\\s+[A-Z(])|,?\\s+(?:and\\s+)?(?=\\((?:i{1,3}|iv|v|a|b)\\)\\s+|\\([12]\\)\\s+(?!year|month|day|anniversary)))"
     )[[1]]
     found_dts <- as.Date(character())
     found_precs <- character()

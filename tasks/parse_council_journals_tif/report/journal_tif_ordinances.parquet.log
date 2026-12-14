@@ -1,7 +1,7 @@
 File: journal_tif_ordinances.parquet
 Rows: 2918
 Columns: 53
-SHA-256 (saved bytes): 4a5ee0988876a8606c18a3f2e9ac157a46f7c93fb840051a52c7edb1dcb92dee
+SHA-256 (saved bytes): 3ea6e7128ef79edf90409183fbf755bdb8da21ec8e7fea33fbb10cdf42ad3f8a
 Key: journal_item_id
 Types: Stored Parquet schema.
 Distinct counts: exact (exact up to 100,000 rows).
@@ -35,20 +35,20 @@ Row counts, non-missing counts, and declared-key checks: exact.
      is_tif_district_plan_extension       BOOLEAN        2918        2         -           -                    -                   -
               parent_ordinance_date          DATE          29       25         -           -                    -                   -
                parent_journal_pages       VARCHAR          19       18         -           -                    -                   -
-                  tif_district_name       VARCHAR        1938      747         -           -                    -                   -
+                  tif_district_name       VARCHAR        1985      794         -           -                    -                   -
                    developer_entity       VARCHAR         551      323         -           -                    -                   -
-                 property_addresses     VARCHAR[]        2918      868         -           -                    -                   -
+                 property_addresses     VARCHAR[]        2918      869         -           -                    -                   -
                                pins     VARCHAR[]        2918      391         -           -                    -                   -
-                       change_types     VARCHAR[]        2918       19         -           -                    -                   -
+                       change_types     VARCHAR[]        2918       20         -           -                    -                   -
         scheduled_commencement_date          DATE         115       99         -           -                    -                   -
       scheduled_commencement_months       INTEGER          37        8         1          36    6.054054054054054   8.239289161443837
           scheduled_completion_date          DATE         174      119         -           -                    -                   -
 scheduled_completion_date_precision       VARCHAR         174        2         -           -                    -                   -
-        scheduled_completion_months       INTEGER          41       11         6          48    20.70731707317073   11.11810213669362
-        scheduled_completion_anchor       VARCHAR          41        4         -           -                    -                   -
+        scheduled_completion_months       INTEGER          44       11         6          48   21.204545454545453  11.579009768993373
+        scheduled_completion_anchor       VARCHAR          44        4         -           -                    -                   -
              is_multiphase_schedule       BOOLEAN        2918        2         -           -                    -                   -
            phase1_already_completed       BOOLEAN        2918        2         -           -                    -                   -
-       scheduled_completion_snippet       VARCHAR         213      208         -           -                    -                   -
+       scheduled_completion_snippet       VARCHAR         215      210         -           -                    -                   -
                total_project_budget        DOUBLE          47       47   79950.0 900701000.0    62354196.91489362  156380694.88632601
                   jobs_covenant_fte       INTEGER          11       10        28         800   416.72727272727275  281.86737693783965
           affordable_units_covenant       INTEGER           3        3         8          35                 21.0  13.527749258468683
@@ -56,8 +56,8 @@ scheduled_completion_date_precision       VARCHAR         174        2         -
                         old_tif_cap        DOUBLE           3        3 1330000.0  85463204.0           39619506.0   42572272.27205581
                         new_tif_cap        DOUBLE           3        3 1730000.0  87462916.0   43121371.666666664   42942529.74078407
                 old_completion_date          DATE           0        0         -           -                    -                   -
-                new_completion_date          DATE           1        1         -           -                    -                   -
+                new_completion_date          DATE           9        9         -           -                    -                   -
                             snippet       VARCHAR        2918     2906         -           -                    -                   -
-              matched_intro_item_id       VARCHAR        1091      615         -           -                    -                   -
-                 matched_intro_date          DATE        1091      221         -           -                    -                   -
-              days_intro_to_passage       INTEGER        1091       98         0         363    61.63703024747937   76.67759420580968
+              matched_intro_item_id       VARCHAR        1099      618         -           -                    -                   -
+                 matched_intro_date          DATE        1099      221         -           -                    -                   -
+              days_intro_to_passage       INTEGER        1099       98         0         363    61.62784349408553   76.68871616870307

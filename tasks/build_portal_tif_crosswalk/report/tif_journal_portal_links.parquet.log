@@ -1,30 +1,30 @@
 File: tif_journal_portal_links.parquet
-Rows: 218
+Rows: 222
 Columns: 20
-SHA-256 (saved bytes): 93ce2b8f2fdce43c96ad4bab35995727a8ddd583e55c406c92521739c9f4582c
+SHA-256 (saved bytes): 4c74a9788d37d5059582d10e6bc94c92ff3cacca3108b7b582f77c478e3f023e
 Key: portal_record_id, journal_item_id
 Types: Stored Parquet schema.
 Distinct counts: exact (exact up to 100,000 rows).
 Row counts, non-missing counts, and declared-key checks: exact.
 
                        column inferred_type non_missing distinct     min        max                 mean                  sd
-             portal_record_id       VARCHAR         218      197       -          -                    -                   -
-              journal_item_id       VARCHAR         218      209       -          -                    -                   -
-                portal_source       VARCHAR         218        1       -          -                    -                   -
-             spending_channel       VARCHAR         218        2       -          -                    -                   -
-              journal_channel       VARCHAR         218        3       -          -                    -                   -
-                 link_methods       VARCHAR         218        7       -          -                    -                   -
-          primary_link_method       VARCHAR         218        4       -          -                    -                   -
-         entity_token_overlap       INTEGER         218        6       0          5    1.426605504587156  0.9868389418301331
-            portal_event_date          DATE         218      127       -          -                    -                   -
-         journal_meeting_date          DATE         218      130       -          -                    -                   -
-         journal_printed_page       INTEGER         212      203     566     107750    53915.67452830189   30274.72290882878
-       days_portal_to_journal       INTEGER         218       29     -44       2233     88.4770642201835  361.08298690835534
-           journal_intro_date          DATE         161       93       -          -                    -                   -
-journal_days_intro_to_passage       INTEGER         161       39       0        356    52.65217391304348   73.55603823527723
-        journal_is_substitute       BOOLEAN         218        2       -          -                    -                   -
-     journal_is_rda_amendment       BOOLEAN         218        2       -          -                    -                   -
-           journal_yeas_count       INTEGER         195       12      36         50    46.37948717948718  2.5705689016106086
-           journal_nays_count       INTEGER         204        2       0          1 0.004901960784313725 0.07001400420140048
-   journal_has_rule14_recusal       BOOLEAN         218        2       -          -                    -                   -
-       journal_stated_tif_cap        DOUBLE         176      131 60000.0 87462916.0    7121427.983977274   13726048.82321013
+             portal_record_id       VARCHAR         222      201       -          -                    -                   -
+              journal_item_id       VARCHAR         222      212       -          -                    -                   -
+                portal_source       VARCHAR         222        1       -          -                    -                   -
+             spending_channel       VARCHAR         222        2       -          -                    -                   -
+              journal_channel       VARCHAR         222        3       -          -                    -                   -
+                 link_methods       VARCHAR         222        9       -          -                    -                   -
+          primary_link_method       VARCHAR         222        5       -          -                    -                   -
+         entity_token_overlap       INTEGER         222        6       0          5   1.3918918918918919  0.9997859621740071
+            portal_event_date          DATE         222      129       -          -                    -                   -
+         journal_meeting_date          DATE         222      132       -          -                    -                   -
+         journal_printed_page       INTEGER         216      206     566     107750    53894.99074074074  30278.540561429756
+       days_portal_to_journal       INTEGER         222       28     -44       2233    85.49549549549549  357.73063942980525
+           journal_intro_date          DATE         163       92       -          -                    -                   -
+journal_days_intro_to_passage       INTEGER         163       38       0        356    48.90184049079755   66.29025352675205
+        journal_is_substitute       BOOLEAN         222        2       -          -                    -                   -
+     journal_is_rda_amendment       BOOLEAN         222        2       -          -                    -                   -
+           journal_yeas_count       INTEGER         198       12      36         50     46.4040404040404  2.5327066315718363
+           journal_nays_count       INTEGER         208        2       0          1 0.004807692307692308 0.06933752452815364
+   journal_has_rule14_recusal       BOOLEAN         222        2       -          -                    -                   -
+       journal_stated_tif_cap        DOUBLE         177      132 60000.0 87462916.0    7149837.430395482  13682665.149018792

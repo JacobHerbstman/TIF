@@ -1,7 +1,7 @@
 File: desc_pre2010_journals_summary.csv
 Rows: 4
 Columns: 18
-SHA-256 (saved bytes): 726c5a6c89f1e9e8816c3eec8a54ef9ccf96b524b3525f9735079e864dd5f043
+SHA-256 (saved bytes): 9664f3268fd9b8ee42e6d1126c499c88b31eb2831ef8e0cb90f21b779c8f258f
 Key: spending_channel
 Types: DuckDB inference from the complete saved CSV.
 Distinct counts: exact (exact up to 100,000 rows).
@@ -20,9 +20,9 @@ Row counts, non-missing counts, and declared-key checks: exact.
                n_with_yeas        BIGINT           4        4                   38                1144               383.0   519.6832368536305
          n_contested_votes        BIGINT           4        4                    0                  17                5.75   7.804912982645397
          n_rule14_recusals        BIGINT           4        4                    4                 111               54.75  57.696764785095766
-           n_matched_intro        BIGINT           4        4                   33                 797              271.25   360.4704102511975
+           n_matched_intro        BIGINT           4        4                   33                 805              273.25    364.360970284506
  med_days_intro_to_passage        BIGINT           4        1                   28                  28                28.0                 0.0
-mean_days_intro_to_passage        DOUBLE           4        4    47.27272727272727    64.4504391468005  56.732099744416836    8.64707613148691
+mean_days_intro_to_passage        DOUBLE           4        4    47.27272727272727   64.40993788819875    56.7219744297664   8.635041057901406
  p75_days_intro_to_passage        DOUBLE           4        3                 35.0                70.0              46.875  16.504418600281966
               n_stated_cap        BIGINT           4        4                    1                 230               82.25  101.06887090824091
      n_scheduled_comp_date        BIGINT           4        2                    0                 172                43.0                86.0

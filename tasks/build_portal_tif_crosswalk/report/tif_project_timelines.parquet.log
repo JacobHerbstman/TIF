@@ -1,7 +1,7 @@
 File: tif_project_timelines.parquet
 Rows: 749
 Columns: 67
-SHA-256 (saved bytes): 52246878898c75082f216e85caf7420a7801d1d55307fa69e530896d29b6fef6
+SHA-256 (saved bytes): 4619353aa569daf7e04fc8bdf0a37a52480723dc30eba02c343fe1bca29b6a6d
 Key: portal_record_id
 Types: Stored Parquet schema.
 Distinct counts: exact (exact up to 100,000 rows).
@@ -22,40 +22,40 @@ Row counts, non-missing counts, and declared-key checks: exact.
                 proposal_review_source       VARCHAR         186        2                    -                   -                     -                    -
               proposal_review_decision       VARCHAR         186        7                    -                   -                     -                    -
                               cdc_date          DATE         747      370                    -                   -                     -                    -
-                    council_intro_date          DATE         542      224                    -                   -                     -                    -
-                   council_passed_date          DATE         599      262                    -                   -                     -                    -
-                 days_intro_to_passage       INTEGER         540       53                    0                 356     38.85740740740741    42.05597516488395
-                         is_substitute       BOOLEAN         597        2                    -                   -                     -                    -
-         scheduled_completion_legis_id       VARCHAR         284      270                    -                   -                     -                    -
-           scheduled_commencement_date          DATE         116      100                    -                   -                     -                    -
-         scheduled_commencement_months       INTEGER          79        6                    1                  18    4.7215189873417724    2.454387535805401
-             scheduled_completion_date          DATE         187      136                    -                   -                     -                    -
-   scheduled_completion_date_precision       VARCHAR         187        2                    -                   -                     -                    -
-           scheduled_completion_months       INTEGER         103       15                    5                  48    24.844660194174757    9.321866851606831
-           scheduled_completion_anchor       VARCHAR         103        4                    -                   -                     -                    -
-    total_relative_months_from_closing       INTEGER          99       19                    6                  48     26.32323232323232    9.948672645366255
-     implied_scheduled_completion_date          DATE         280      214                    -                   -                     -                    -
+                    council_intro_date          DATE         546      223                    -                   -                     -                    -
+                   council_passed_date          DATE         604      264                    -                   -                     -                    -
+                 days_intro_to_passage       INTEGER         544       53                    0                 356               38.3125     40.1099518979056
+                         is_substitute       BOOLEAN         602        2                    -                   -                     -                    -
+         scheduled_completion_legis_id       VARCHAR         290      273                    -                   -                     -                    -
+           scheduled_commencement_date          DATE         121      102                    -                   -                     -                    -
+         scheduled_commencement_months       INTEGER          80        6                    1                  18                   4.7    2.446387157949918
+             scheduled_completion_date          DATE         188      137                    -                   -                     -                    -
+   scheduled_completion_date_precision       VARCHAR         188        2                    -                   -                     -                    -
+           scheduled_completion_months       INTEGER         108       15                    5                  48                 24.75    9.558599396873293
+           scheduled_completion_anchor       VARCHAR         108        4                    -                   -                     -                    -
+    total_relative_months_from_closing       INTEGER         104       19                    6                  48    26.153846153846153   10.169218002000846
+     implied_scheduled_completion_date          DATE         286      218                    -                   -                     -                    -
            scheduled_completion_source       VARCHAR         749        8                    -                   -                     -                    -
                 is_multiphase_schedule       BOOLEAN         749        2                    -                   -                     -                    -
               phase1_already_completed       BOOLEAN         749        2                    -                   -                     -                    -
 is_retroactive_pre_approval_completion       BOOLEAN         749        2                    -                   -                     -                    -
-          scheduled_completion_snippet       VARCHAR         284      255                    -                   -                     -                    -
-                      n_rda_amendments       INTEGER         749        5                    0                   6   0.08678237650200267   0.3788512497295176
+          scheduled_completion_snippet       VARCHAR         290      259                    -                   -                     -                    -
+                      n_rda_amendments       INTEGER         749        5                    0                   6   0.08544726301735647   0.3773878966721967
                 has_deadline_extension       BOOLEAN         749        2                    -                   -                     -                    -
-               revised_completion_date          DATE          15       11                    -                   -                     -                    -
+               revised_completion_date          DATE          20       16                    -                   -                     -                    -
                               coc_date          DATE         262      242                    -                   -                     -                    -
                           coc_date_raw       VARCHAR         263      242                    -                   -                     -                    -
              coc_date_implausible_flag       VARCHAR           2        2                    -                   -                     -                    -
                 actual_completion_date          DATE         262      242                    -                   -                     -                    -
               actual_completion_source       VARCHAR         749        2                    -                   -                     -                    -
-        delay_days_actual_vs_scheduled       INTEGER         163      155                -2442                3658    441.00613496932516     728.737496955044
-      delay_months_actual_vs_scheduled        DOUBLE         163      140                -80.2               120.2    14.490797546012278   23.942659922715535
-                     completed_on_time       BOOLEAN         163        2                    -                   -                     -                    -
+        delay_days_actual_vs_scheduled       INTEGER         168      160                -2442                3658     449.4345238095238    722.9735142271973
+      delay_months_actual_vs_scheduled        DOUBLE         168      144                -80.2               120.2    14.767857142857151    23.75323317779353
+                     completed_on_time       BOOLEAN         168        2                    -                   -                     -                    -
            clean_single_phase_timeline       BOOLEAN         749        2                    -                   -                     -                    -
-       payout_years_observed_2017_2025       INTEGER         339        9                    1                   9     6.595870206489676   2.8635818894422576
-                payout_total_2017_2025        DOUBLE         339      195                  0.0         34140391.04    2518153.4608259588    4697635.419577191
-           payout_first_completed_year       INTEGER         237        9                 2017                2025     2020.240506329114     3.17250578610723
-       payout_closeout_transition_year       INTEGER         134        8                 2018                2025    2021.7835820895523    2.582072200112414
+       payout_years_observed_2017_2025       INTEGER         454        9                    1                   9     6.372246696035242   2.9826911668564313
+                payout_total_2017_2025        DOUBLE         454      263                  0.0          57469001.0     2683907.420330397    5576327.780819819
+           payout_first_completed_year       INTEGER         316        9                 2017                2025    2020.5886075949368    3.240869463654789
+       payout_closeout_transition_year       INTEGER         182        8                 2018                2025    2022.0054945054944    2.539189527343438
                            address_raw       VARCHAR         744      661                    -                   -                     -                    -
                               latitude        DOUBLE         744      656        41.6661129912       42.0194953262    41.870070526491766   0.0768392883453983
                              longitude        DOUBLE         744      656       -87.7979100552      -87.5324187725    -87.66859087474667 0.048763182084341355
@@ -67,11 +67,11 @@ is_retroactive_pre_approval_completion       BOOLEAN         749        2       
                  alderman_delay_shrunk        DOUBLE         489       53 -0.03034997703588732 0.04685723869486758 0.0008035635146222552 0.014828605825127931
        alderman_downzoning_rate_shrunk        DOUBLE         644       73  0.06346331114702697   3.840871732775222    0.8728749621964883   0.6785528410599823
                        approved_amount        DOUBLE         749      409                  1.0         959000000.0    10277859.509572763   53045965.208559744
-                        stated_tif_cap        DOUBLE         295      191              25000.0         551200000.0     10603079.25379661    38395156.73515241
-                    rda_project_budget        DOUBLE         743      604                  0.0        3600000000.0     33154954.30212652   164206135.74532452
+                        stated_tif_cap        DOUBLE         298      192              25000.0         551200000.0    10545420.402248321    38206518.43041777
+                    rda_project_budget        DOUBLE         743      604                  0.0        3600000000.0    33154012.175612386    164206161.8358618
                      jobs_covenant_fte       INTEGER          19       15                   20                 800     264.3157894736842   247.81939046894144
              affordable_units_covenant       INTEGER         162       96                    0                 407     72.70987654320987   59.386164616101865
                      residential_units       INTEGER          40        5                    0                 381                16.775    67.12349411002425
              linked_elms_record_number       VARCHAR         424      408                    -                   -                     -                    -
-                linked_journal_item_id       VARCHAR         197      193                    -                   -                     -                    -
+                linked_journal_item_id       VARCHAR         201      195                    -                   -                     -                    -
                 n_linked_rezonings_3yr       INTEGER         749        6                    0                   5    0.2857142857142857   0.5859965035863538

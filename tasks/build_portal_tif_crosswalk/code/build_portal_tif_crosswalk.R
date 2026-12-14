@@ -54,8 +54,16 @@ compose_address <- function(num, num_hi, dir, street, stype) {
 
 norm_tif_name <- function(x) {
   s <- tolower(coalesce(as.character(x), ""))
+  s <- gsub("\\bwestem\\b", "western", s)
+  s <- gsub("bronzev[a-z]{1,3}le", "bronzeville", s)
   s <- gsub("\\bt\\.?i\\.?f\\.?\\b|redevelopment\\s+project\\s+area|tax\\s+increment\\s+financing|tax\\s+increment|amended\\s+and|community|district", " ", s)
   s <- gsub("[^a-z0-9]+", " ", s)
+  na_if(str_squish(s), "")
+}
+
+norm_tif_relaxed <- function(x) {
+  s <- norm_tif_name(x)
+  s <- gsub("\\b(?:conservation|corridor|industrial|commercial|street|avenue|st|ave|and|area|redevelopment|project|the)\\b", " ", coalesce(s, ""))
   na_if(str_squish(s), "")
 }
 
@@ -137,6 +145,25 @@ norm_entity <- function(x) {
   s <- tolower(coalesce(as.character(x), ""))
   s <- gsub("[^a-z0-9]+", " ", s)
   na_if(str_squish(s), "")
+}
+
+extract_iga_agency <- function(x) {
+  xl <- tolower(coalesce(x, ""))
+  case_when(
+    grepl("board\\s+of\\s+education|chicago\\s+public\\s+schools|\\bcps\\b|\\bcbe\\b|elementary|\\bhigh\\s+school\\b|\\bhs\\b|\\bes\\b|\\bacademy\\b", xl) ~ "cps",
+    grepl("chicago\\s+park\\s+district|\\bcpd\\b|fieldhouse|playlot|splash\\s+pad|playground|park\\s+(?:no\\.?|#)\\s*[0-9]", xl) ~ "park_district",
+    grepl("chicago\\s+transit\\s+authority|\\bcta\\b|red\\s+line|blue\\s+line|green\\s+line|brown\\s+line|pink\\s+line", xl) ~ "cta",
+    grepl("public\\s+building\\s+commission|\\bpbc\\b|fire\\s+engine", xl) ~ "pbc",
+    grepl("chicago\\s+housing\\s+authority|\\bcha\\b", xl) ~ "cha",
+    grepl("chicago\\s+public\\s+library|\\bcpl\\b", xl) ~ "cpl",
+    grepl("city\\s+colleges|truman\\s+college|malcolm\\s+x|olive[- ]harvey|kennedy[- ]king|wright\\s+college|daley\\s+college", xl) ~ "city_colleges",
+    grepl("department\\s+of\\s+transportation|\\bcdot\\b", xl) ~ "cdot",
+    TRUE ~ NA_character_
+  )
+}
+
+agencies_compatible <- function(a, b) {
+  is.na(a) | is.na(b) | a == b
 }
 
 # Effective dates use exact Chicago City Council inauguration dates (when aldermen elected
@@ -455,11 +482,15 @@ annual_proj <- annual_raw |>
     spending_channel = case_when(
       grepl("small business improvement|sbif", pt_l) ~ "sbif",
       grepl("tif works|tifworks", pt_l) ~ "tifworks",
-      piga_l == "iga" | grepl("board of education|park district|transit authority|public building|housing authority|public library|city colleges|dot|cdot", pt_l) ~ "public_iga",
+      grepl("retail\\s+thrive|neighborhood\\s+improvement|\\bnif\\b|industrial\\s+growth\\s+zone|vacant\\s+bldg|vacant\\s+lots", pt_l) ~ "tif_admin_or_plan",
+      piga_l == "iga" | grepl("board of education|park district|transit authority|public building|housing authority|public library|city colleges|dot|cdot|\\bcbe\\b|\\bcpd\\b|\\bcta\\b|\\biipd\\b", pt_l) ~ "public_iga",
       grepl("redevelopment agreement", pt_l) | piga_l == "project" ~ "private_rda",
       TRUE ~ "tif_admin_or_plan"
     ),
-    is_district_level = (piga_l == "program"),
+    is_transit_corridor = grepl("(?i)rpm\\s+phase|red[- ]?purple\\s+modernization|red\\s+line\\s+extension", coalesce(project_name, "")),
+    is_district_level = (piga_l == "program") |
+      grepl("program|small business improvement|\\bsbif\\b|tif\\s*works|\\bnif\\b|retail\\s+thrive|industrial\\s+growth\\s+zone|vacant\\s+bldg|vacant\\s+lots", pt_l) |
+      is_transit_corridor,
     tif_district_norm = norm_tif_name(tif_district),
     annual_report_name = na_if(trimws(annual_report_name), ""),
     annual_report_status = na_if(trimws(status), ""),
@@ -482,16 +513,70 @@ annual_proj <- annual_raw |>
     residential_units = NA_integer_
   )
 
-# Link site-level annual_report_project rows to located funded_rda_iga / economic_development projects
+# Link site-level annual_report_project rows to located funded_rda_iga / economic_development projects.
+# Many located projects lack a single exact tif_number (multi-TIF comma lists, naming drift like
+# "Kinzie Industrial Conservation Area" vs "Kinzie Industrial Corridor", or blank tif_district),
+# so we build a comprehensive multi-TIF reference set per located project from:
+#   (a) exact tif_number, (b) spatial intersection/within-150m of tif_polys, and (c) comma-split relaxed TIF names.
 loc_targets <- bind_rows(rda_iga, econ_dev) |>
   filter(is.finite(latitude), is.finite(longitude)) |>
   mutate(
     name_norm = norm_entity(project_name),
     dev_norm_tmp = norm_entity(developer_entity),
-    match_blob = paste(coalesce(project_name, ""), coalesce(developer_entity, ""))
+    match_blob = paste(coalesce(project_name, ""), coalesce(developer_entity, "")),
+    loc_agency = if_else(spending_channel == "public_iga", extract_iga_agency(match_blob), NA_character_)
   )
 
-ar_stop <- c(
+loc_targets_sf <- sf::st_as_sf(loc_targets, coords = c("longitude", "latitude"), crs = 4326, remove = FALSE) |>
+  sf::st_transform(3435)
+loc_xy <- sf::st_coordinates(loc_targets_sf)
+loc_spatial_tifs <- sf::st_is_within_distance(loc_targets_sf, tif_polys, dist = 500)
+# Precompute 2015-map and 2023-map wards for located targets so same-campus / same-ward clusters
+# (e.g., Amundsen HS with 1 typo address 770m north in same Ward 40, or Pullman Park Retail cluster in Ward 9)
+# resolve cleanly without risking cross-ward misassignment.
+loc_w15 <- sf::st_join(loc_targets_sf, filter(ward_maps, map_year == 2015L) |> select(w15 = ward), join = sf::st_within, left = TRUE) |>
+  sf::st_drop_geometry() |> group_by(portal_record_id) |> slice_head(n = 1L) |> ungroup() |>
+  right_join(tibble(portal_record_id = loc_targets$portal_record_id), by = "portal_record_id") |> pull(w15)
+loc_w23 <- sf::st_join(loc_targets_sf, filter(ward_maps, map_year == 2023L) |> select(w23 = ward), join = sf::st_within, left = TRUE) |>
+  sf::st_drop_geometry() |> group_by(portal_record_id) |> slice_head(n = 1L) |> ungroup() |>
+  right_join(tibble(portal_record_id = loc_targets$portal_record_id), by = "portal_record_id") |> pull(w23)
+
+tif_status_relaxed_uniq <- tif_status |>
+  mutate(tif_relaxed = norm_tif_relaxed(tif_district_canonical)) |>
+  filter(!is.na(tif_relaxed), nchar(tif_relaxed) >= 4L) |>
+  group_by(tif_relaxed) |>
+  filter(n() == 1L) |>
+  ungroup()
+relaxed_tif_lookup <- setNames(tif_status_relaxed_uniq$tif_number, tif_status_relaxed_uniq$tif_relaxed)
+
+loc_tif_refs <- lapply(seq_len(nrow(loc_targets)), function(j) {
+  refs <- character()
+  if (!is.na(loc_targets$tif_number[j])) refs <- c(refs, loc_targets$tif_number[j])
+  sp_idx <- loc_spatial_tifs[[j]]
+  if (length(sp_idx) > 0L) refs <- c(refs, tif_polys$tif_ref[sp_idx])
+  td_raw <- loc_targets$tif_district[j]
+  if (!is.na(td_raw) && nzchar(td_raw)) {
+    parts <- trimws(str_split(td_raw, ",")[[1]])
+    for (p in parts) {
+      pn <- norm_tif_name(p)
+      pr <- norm_tif_relaxed(p)
+      if (!is.na(pn)) {
+        m1 <- tif_status$tif_number[tif_status$tif_district_norm == pn]
+        if (length(m1) == 1L) refs <- c(refs, m1)
+      }
+      if (!is.na(pr) && pr %in% names(relaxed_tif_lookup)) {
+        refs <- c(refs, unname(relaxed_tif_lookup[pr]))
+      }
+    }
+  }
+  unique(refs[!is.na(refs)])
+})
+
+singularize_ar <- function(toks) {
+  if_else(nchar(toks) >= 5L & grepl("[^sui]s$", toks), sub("s$", "", toks), toks)
+}
+
+ar_stop <- unique(singularize_ar(c(
   "chicago", "redevelopment", "development", "agreement", "project", "phase", "partners",
   "partnership", "limited", "company", "corp", "corporation", "incorporated", "associates",
   "ventures", "properties", "holdings", "group", "center", "housing", "community", "apartments",
@@ -502,15 +587,38 @@ ar_stop <- c(
   "intergovernmental", "iga", "cps", "cbe", "cpd", "cta", "pbc", "cha", "cdot", "tif", "rda",
   "improvements", "improvement", "renovation", "rehab", "rehabilitation", "construction",
   "expansion", "roof", "masonry", "chimney", "stack", "alarm", "fire", "plumbing", "mechanical",
-  "boiler", "hvac", "window", "windows", "campus", "branch", "annex", "site", "various"
-)
+  "boiler", "hvac", "window", "windows", "campus", "branch", "annex", "site", "various",
+  "llc", "llp", "inc", "ltd", "nfp", "the", "and", "for", "with", "new", "property", "acquisition",
+  "ada", "bas", "tech", "amendment"
+)))
+
 ar_toks <- function(x) {
-  toks <- unique(str_extract_all(tolower(gsub("[-/]", " ", coalesce(x, ""))), "[a-z0-9]{3,}")[[1]])
+  s <- tolower(coalesce(x, ""))
+  s <- gsub("['’]s\\b", "", s)
+  s <- gsub("\\btheatre\\b", "theater", s)
+  s <- gsub("\\bhumbolt\\b", "humboldt", s)
+  s <- gsub("[-/]", " ", s)
+  toks <- unique(str_extract_all(s, "\\bhq\\b|[a-z0-9]{3,}")[[1]])
   toks <- toks[!grepl("^[0-9]{4}$", toks)]
+  toks <- unique(singularize_ar(toks))
   setdiff(toks, ar_stop)
 }
 
+ar_qualifiers <- function(x) {
+  s <- tolower(coalesce(x, ""))
+  unique(str_extract_all(s, "(?:\\b[49]%|\\b(?:ii|iii|iv|1a|1b|1c|2a|2b|hq)\\b)")[[1]])
+}
+
+# Check whether a set of candidate located rows are all at the same physical site (<= 250m max spread)
+candidates_same_site <- function(cand_indices, max_dist_m = 250) {
+  if (length(cand_indices) <= 1L) return(TRUE)
+  dx <- outer(loc_xy[cand_indices, 1], loc_xy[cand_indices, 1], "-")
+  dy <- outer(loc_xy[cand_indices, 2], loc_xy[cand_indices, 2], "-")
+  max(sqrt(dx^2 + dy^2)) * 0.3048 <= max_dist_m
+}
+
 loc_tok_list <- lapply(loc_targets$match_blob, ar_toks)
+loc_qual_list <- lapply(loc_targets$match_blob, ar_qualifiers)
 ar_site_idx <- which(!annual_proj$is_district_level)
 ar_linked_id <- rep(NA_character_, nrow(annual_proj))
 
@@ -518,35 +626,87 @@ for (idx in ar_site_idx) {
   a_tref <- annual_proj$tif_number[idx]
   a_tnorm <- annual_proj$tif_district_norm[idx]
   a_ch <- annual_proj$spending_channel[idx]
+  a_blob <- paste(coalesce(annual_proj$project_name[idx], ""), coalesce(annual_proj$annual_report_name[idx], ""))
+  a_ag <- if (a_ch == "public_iga") extract_iga_agency(paste(a_blob, annual_proj$project_type[idx])) else NA_character_
   a_n1 <- norm_entity(annual_proj$project_name[idx])
   a_n2 <- norm_entity(annual_proj$annual_report_name[idx])
 
-  cands <- which(
-    loc_targets$spending_channel == a_ch & (
-      (!is.na(a_tref) & loc_targets$tif_number %in% a_tref) |
-        (!is.na(a_tnorm) & loc_targets$tif_district_norm %in% a_tnorm)
-    )
-  )
-  if (length(cands) == 0L) next
+  in_tif <- vapply(seq_len(nrow(loc_targets)), function(j) {
+    (!is.na(a_tref) && a_tref %in% loc_tif_refs[[j]]) ||
+      (!is.na(a_tnorm) && !is.na(loc_targets$tif_district_norm[j]) && loc_targets$tif_district_norm[j] == a_tnorm)
+  }, logical(1))
 
-  # Tier 1: exact normalized name equality
-  ex_hit <- cands[
-    (!is.na(a_n1) & (loc_targets$name_norm[cands] %in% a_n1 | loc_targets$dev_norm_tmp[cands] %in% a_n1)) |
-      (!is.na(a_n2) & (loc_targets$name_norm[cands] %in% a_n2 | loc_targets$dev_norm_tmp[cands] %in% a_n2))
-  ]
-  if (length(ex_hit) >= 1L) {
-    ar_linked_id[idx] <- loc_targets$portal_record_id[ex_hit[1]]
+  cands <- which(
+    loc_targets$spending_channel == a_ch &
+      agencies_compatible(a_ag, loc_targets$loc_agency) &
+      in_tif
+  )
+
+  # Tier 1: exact normalized name equality (within TIF first, then cross-TIF exact name fallback)
+  if (length(cands) > 0L) {
+    ex_hit <- cands[
+      (!is.na(a_n1) & (loc_targets$name_norm[cands] %in% a_n1 | loc_targets$dev_norm_tmp[cands] %in% a_n1)) |
+        (!is.na(a_n2) & (loc_targets$name_norm[cands] %in% a_n2 | loc_targets$dev_norm_tmp[cands] %in% a_n2))
+    ]
+    if (length(ex_hit) >= 1L) {
+      ar_linked_id[idx] <- loc_targets$portal_record_id[ex_hit[1]]
+      next
+    }
+  } else {
+    ex_global <- which(
+      loc_targets$spending_channel == a_ch &
+        agencies_compatible(a_ag, loc_targets$loc_agency) & (
+          (!is.na(a_n1) & nchar(a_n1) >= 8L & (loc_targets$name_norm %in% a_n1 | loc_targets$dev_norm_tmp %in% a_n1)) |
+            (!is.na(a_n2) & nchar(a_n2) >= 8L & (loc_targets$name_norm %in% a_n2 | loc_targets$dev_norm_tmp %in% a_n2))
+        )
+    )
+    if (length(ex_global) >= 1L && candidates_same_site(ex_global)) {
+      ar_linked_id[idx] <- loc_targets$portal_record_id[ex_global[1]]
+      next
+    }
     next
   }
 
-  # Tier 2: distinctive project/entity token overlap within the same TIF district & channel
-  at <- ar_toks(paste(annual_proj$project_name[idx], annual_proj$annual_report_name[idx]))
+  # Tier 2: distinctive project/entity token overlap within the same TIF district, channel & agency
+  at <- ar_toks(a_blob)
   if (length(at) == 0L) next
   ov <- vapply(cands, function(j) length(intersect(at, loc_tok_list[[j]])), integer(1))
   best_ov <- max(ov)
-  if (best_ov >= 2L || (best_ov == 1L && sum(ov == 1L) == 1L)) {
-    best_c <- cands[which.max(ov)]
-    ar_linked_id[idx] <- loc_targets$portal_record_id[best_c]
+  if (best_ov == 0L) next
+
+  top_cands <- cands[ov == best_ov]
+  if (length(top_cands) == 1L) {
+    ar_linked_id[idx] <- loc_targets$portal_record_id[top_cands[1]]
+    next
+  }
+
+  # Tie-breaker 1: phase / tax-credit / qualifier overlap (e.g. 4%, 9%, II, III, HQ)
+  aq <- ar_qualifiers(a_blob)
+  if (length(aq) > 0L) {
+    q_ov <- vapply(top_cands, function(j) length(intersect(aq, loc_qual_list[[j]])), integer(1))
+    if (max(q_ov) > 0L) {
+      top_cands <- top_cands[q_ov == max(q_ov)]
+    }
+  }
+
+  # Accept if unambiguous OR if all tied candidates are at the exact same physical site (<= 250m)
+  # OR sit in the exact same ward within 1,000m (picking the modal coordinate, e.g., Amundsen HS, Pullman Park)
+  if (length(top_cands) == 1L || candidates_same_site(top_cands)) {
+    ar_linked_id[idx] <- loc_targets$portal_record_id[top_cands[1]]
+  } else {
+    yr_w <- if (!is.na(annual_proj$report_year[idx]) && annual_proj$report_year[idx] >= 2023L) loc_w23[top_cands] else loc_w15[top_cands]
+    if (all(!is.na(yr_w)) && length(unique(yr_w)) == 1L && candidates_same_site(top_cands, max_dist_m = 1000)) {
+      coord_keys <- paste0(round(loc_targets$latitude[top_cands], 4), ",", round(loc_targets$longitude[top_cands], 4))
+      modal_key <- names(sort(table(coord_keys), decreasing = TRUE))[1]
+      pick_j <- top_cands[which(coord_keys == modal_key)[1]]
+      ar_linked_id[idx] <- loc_targets$portal_record_id[pick_j]
+    } else if (best_ov >= 2L) {
+      # Prefer the candidate with the smallest total token set (highest Jaccard precision) only if uniquely highest
+      jacc <- vapply(top_cands, function(j) best_ov / max(1L, length(union(at, loc_tok_list[[j]]))), numeric(1))
+      if (sum(jacc == max(jacc)) == 1L && max(jacc) >= 0.5) {
+        ar_linked_id[idx] <- loc_targets$portal_record_id[top_cands[which.max(jacc)]]
+      }
+    }
   }
 }
 
@@ -564,7 +724,7 @@ annual_proj <- annual_proj |>
     developer_entity = coalesce(developer_entity, loc_dev)
   ) |>
   select(
-    portal_record_id, portal_source, spending_channel, is_district_level,
+    portal_record_id, portal_source, spending_channel, is_district_level, is_transit_corridor,
     tif_number, tif_district, tif_district_norm, project_name, developer_entity,
     event_date, ordinance_date, cdc_date, coc_date, coc_date_raw, coc_date_implausible_flag, report_year,
     address_raw, latitude, longitude, portal_reported_ward,
@@ -729,6 +889,7 @@ portal_all <- portal_all |>
       TRUE ~ NA_integer_
     ),
     ward_source = case_when(
+      is_transit_corridor %in% TRUE ~ "multi_ward_transit_corridor",
       portal_source == "annual_report_project" & !is.na(historical_ward) ~ "linked_located_project",
       !is.na(historical_ward) & (historical_ward_nearest_150m %in% TRUE) ~ "spatial_nearest_ward_within_150m",
       !is.na(historical_ward) ~ "spatial_historical_ward_map",
@@ -738,7 +899,7 @@ portal_all <- portal_all |>
       TRUE ~ "unlocated"
     )
   ) |>
-  select(-single_ward_tif_ward, -historical_ward_nearest_150m)
+  select(-single_ward_tif_ward, -historical_ward_nearest_150m, -is_transit_corridor)
 
 alderman_match <- portal_all |>
   filter(!is.na(ward), !is.na(event_date)) |>
@@ -819,25 +980,6 @@ distinctive_tokens <- function(x) {
   toks <- unique(str_extract_all(tolower(gsub("[-/]", " ", coalesce(x, ""))), "[a-z0-9]{4,}")[[1]])
   toks <- toks[!grepl("^[0-9]{4}$", toks)]
   setdiff(toks, link_stop_tokens)
-}
-
-extract_iga_agency <- function(x) {
-  xl <- tolower(coalesce(x, ""))
-  case_when(
-    grepl("board\\s+of\\s+education|chicago\\s+public\\s+schools|\\bcps\\b|\\bcbe\\b|elementary|\\bhigh\\s+school\\b|\\bhs\\b|\\bes\\b|\\bacademy\\b", xl) ~ "cps",
-    grepl("chicago\\s+park\\s+district|\\bcpd\\b|fieldhouse|playlot|splash\\s+pad|playground|park\\s+(?:no\\.?|#)\\s*[0-9]", xl) ~ "park_district",
-    grepl("chicago\\s+transit\\s+authority|\\bcta\\b|red\\s+line|blue\\s+line|green\\s+line|brown\\s+line|pink\\s+line", xl) ~ "cta",
-    grepl("public\\s+building\\s+commission|\\bpbc\\b|fire\\s+engine", xl) ~ "pbc",
-    grepl("chicago\\s+housing\\s+authority|\\bcha\\b", xl) ~ "cha",
-    grepl("chicago\\s+public\\s+library|\\bcpl\\b", xl) ~ "cpl",
-    grepl("city\\s+colleges|truman\\s+college|malcolm\\s+x|olive[- ]harvey|kennedy[- ]king|wright\\s+college|daley\\s+college", xl) ~ "city_colleges",
-    grepl("department\\s+of\\s+transportation|\\bcdot\\b", xl) ~ "cdot",
-    TRUE ~ NA_character_
-  )
-}
-
-agencies_compatible <- function(a, b) {
-  is.na(a) | is.na(b) | a == b
 }
 
 portal_linkable <- portal_linkable |>
@@ -1145,8 +1287,12 @@ j_exact_addr <- overlapping_segments(p_pre_segs, j_segs, same_type = FALSE) |>
 j_near_addr <- nearby_segments(p_pre_segs, j_segs, pad = 12L) |>
   anti_join(j_exact_addr, by = c("id", "right_id")) |>
   mutate(addr_match_type = "adjacent_address_overlap")
+j_same_day_addr <- nearby_segments(p_pre_segs, j_segs, pad = 24L) |>
+  anti_join(j_exact_addr, by = c("id", "right_id")) |>
+  anti_join(j_near_addr, by = c("id", "right_id")) |>
+  mutate(addr_match_type = "exact_day_adjacent_address")
 
-j_addr_links <- bind_rows(j_exact_addr, j_near_addr) |>
+j_addr_links <- bind_rows(j_exact_addr, j_near_addr, j_same_day_addr) |>
   rename(portal_record_id = id, journal_item_id = right_id) |>
   inner_join(
     select(portal_pre2010, portal_record_id, portal_source, spending_channel, portal_agency,
@@ -1174,14 +1320,18 @@ j_addr_links <- bind_rows(j_exact_addr, j_near_addr) |>
     (spending_channel == j_channel | (j_channel == "tif_admin_or_plan" & abs(days_portal_to_journal) <= 7L)),
     agencies_compatible(portal_agency, j_agency),
     if_else(
-      addr_match_type == "adjacent_address_overlap",
-      tif_ok & abs(days_portal_to_journal) <= 60L,
+      addr_match_type == "exact_day_adjacent_address",
+      tif_ok & abs(days_portal_to_journal) <= 2L,
       if_else(
-        spending_channel == "public_iga",
-        abs(days_portal_to_journal) <= 60L,
-        abs(days_portal_to_journal) <= 60L |
-          (days_portal_to_journal >= -90L & days_portal_to_journal <= 450L & addr_tok_ov >= 1L) |
-          (j_amend %in% TRUE & days_portal_to_journal >= 30L)
+        addr_match_type == "adjacent_address_overlap",
+        tif_ok & abs(days_portal_to_journal) <= 60L,
+        if_else(
+          spending_channel == "public_iga",
+          abs(days_portal_to_journal) <= 60L,
+          abs(days_portal_to_journal) <= 60L |
+            (days_portal_to_journal >= -90L & days_portal_to_journal <= 450L & addr_tok_ov >= 1L) |
+            (j_amend %in% TRUE & days_portal_to_journal >= 30L)
+        )
       )
     )
   ) |>

@@ -47,7 +47,7 @@ date_re <- "(?:January|February|March|April|May|June|July|August|September|Octob
 dollar_re <- "\\$\\s*([0-9]{1,3}(?:,[0-9]{3})+(?:\\.[0-9]{1,2})?|[0-9]+(?:\\.[0-9]{1,2})?)(?:\\s*(million|thousand))?"
 pin_re <- "\\b[0-3][0-9]-[0-3][0-9]-[1-5][0-9]{2}-[0-9]{3}(?:-[0-9]{4})?\\b"
 addr_re <- paste0(
-  "\\b([0-9]{1,5}(?:\\s*-\\s*[0-9]{1,5})?\\s+",
+  "\\b([0-9]{1,5}(?:\\s*(?:-|AND|,)\\s*[0-9]{1,5}){0,3}\\s+",
   "(?:North|South|East|West|[NSEW]\\.?\\s+)\\s*",
   "[A-Z0-9][A-Za-z0-9'. -]{1,30}?\\s+",
   "(?:Avenue|Ave\\.?|Street|St\\.?|Road|Rd\\.?|Boulevard|Blvd\\.?|Drive|Dr\\.?|",
@@ -579,15 +579,25 @@ classify_one_item <- function(i) {
     }
   }
 
+  # Normalize garbled OCR ordinal superscripts ("W. 79™ ST." / "79'^ Street" / "W. 63^^° ST.")
+  fix_ocr_ordinals <- function(s) {
+    s <- gsub("([0-9]*1)[^A-Za-z0-9\\s.,;/()-]{1,4}(?=\\s+(?:St|Ave|Pl|Rd|Blvd|Dr|Street|Avenue|Hwy|Highway))", "\\1st", s, ignore.case = TRUE, perl = TRUE)
+    s <- gsub("([0-9]*2)[^A-Za-z0-9\\s.,;/()-]{1,4}(?=\\s+(?:St|Ave|Pl|Rd|Blvd|Dr|Street|Avenue|Hwy|Highway))", "\\1nd", s, ignore.case = TRUE, perl = TRUE)
+    s <- gsub("([0-9]*3)[^A-Za-z0-9\\s.,;/()-]{1,4}(?=\\s+(?:St|Ave|Pl|Rd|Blvd|Dr|Street|Avenue|Hwy|Highway))", "\\1rd", s, ignore.case = TRUE, perl = TRUE)
+    gsub("([0-9]+)[^A-Za-z0-9\\s.,;/()-]{1,4}(?=\\s+(?:St|Ave|Pl|Rd|Blvd|Dr|Street|Avenue|Hwy|Highway))", "\\1th", s, ignore.case = TRUE, perl = TRUE)
+  }
+  clean_ord_txt <- fix_ocr_ordinals(clean_txt)
+  title_ord_txt <- fix_ocr_ordinals(title_txt)
+
   # TIF district name
   tif_dist <- NA_character_
-  m_d1 <- str_match(clean_txt, "(?i)(?:for|within|in)\\s+the\\s+([A-Z][A-Za-z0-9/&'. -]{2,65}?)\\s+(?:Tax\\s+Increment\\s+Financing\\s+)?Redevelopment\\s+Project\\s+Area")
+  m_d1 <- str_match(clean_ord_txt, "(?i)(?:for|within|in)\\s+the\\s+([A-Z0-9][A-Za-z0-9/&'. -]{2,65}?)\\s+(?:Tax\\s+Increment\\s+Financing\\s+)?Redevelopment\\s+Project\\s+Area")
   if (!is.na(m_d1[1, 2])) {
     cand <- str_squish(gsub("(?i)^(Expanded\\s+|Amended\\s+)", "", m_d1[1, 2], perl = TRUE))
     if (nchar(cand) >= 3L && !grepl("(?i)^(city|area|project|district|certain|proposed)$", cand)) tif_dist <- cand
   }
   if (is.na(tif_dist)) {
-    m_d2 <- str_match(title_txt, "(?i)([A-Z][A-Za-z0-9/&'. -]{2,55}?)\\s+(?:REDEVELOPMENT\\s+PROJECT\\s+AREA|TAX\\s+INCREMENT\\s+FINANCING|T\\.?I\\.?F\\.?)")
+    m_d2 <- str_match(title_ord_txt, "(?i)([A-Z0-9][A-Za-z0-9/&'. -]{2,55}?)\\s+(?:REDEVELOPMENT\\s+PROJECT\\s+AREA|TAX\\s+INCREMENT\\s+FINANCING|T\\.?I\\.?F\\.?)")
     if (!is.na(m_d2[1, 2])) {
       cand <- str_squish(gsub("(?i)^.*\\b(?:FOR|IN|WITHIN|OF)\\s+(?:THE\\s+)?", "", m_d2[1, 2], perl = TRUE))
       if (nchar(cand) >= 3L && !grepl("(?i)^(city|area|project|district|certain|proposed)$", cand)) tif_dist <- cand
@@ -606,17 +616,25 @@ classify_one_item <- function(i) {
     if (!is.na(m_dev2[1, 2])) dev_ent <- str_squish(gsub("(?i)^WHEREAS,\\s*", "", m_dev2[1, 2], perl = TRUE))
   }
 
-  # Addresses & PINs: collapse OCR-spaced street numbers ("3 4 3 SOUTH DEARBORN") and
-  # normalize garbled OCR ordinal superscripts ("W. 79™ ST." / "W. 63^^° ST." -> "W. 79th ST." / "W. 63rd ST.")
-  fix_ocr_ordinals <- function(s) {
-    s <- gsub("([0-9]*1)[^A-Za-z0-9\\s.,;/()-]{1,4}(?=\\s+(?:St|Ave|Pl|Rd|Blvd|Dr|Street|Avenue))", "\\1st", s, perl = TRUE)
-    s <- gsub("([0-9]*2)[^A-Za-z0-9\\s.,;/()-]{1,4}(?=\\s+(?:St|Ave|Pl|Rd|Blvd|Dr|Street|Avenue))", "\\1nd", s, perl = TRUE)
-    s <- gsub("([0-9]*3)[^A-Za-z0-9\\s.,;/()-]{1,4}(?=\\s+(?:St|Ave|Pl|Rd|Blvd|Dr|Street|Avenue))", "\\1rd", s, perl = TRUE)
-    gsub("([0-9]+)[^A-Za-z0-9\\s.,;/()-]{1,4}(?=\\s+(?:St|Ave|Pl|Rd|Blvd|Dr|Street|Avenue))", "\\1th", s, perl = TRUE)
+  # Addresses & PINs: collapse OCR-spaced street numbers ("3 4 3 SOUTH DEARBORN") and expand compound
+  # multi-number lists ("2815 AND 2751 - 2757 W. 79th ST." -> "2815 W. 79th ST.", "2751-2757 W. 79th ST.")
+  expand_compound_addrs <- function(addrs) {
+    out <- character()
+    for (a in addrs) {
+      m <- str_match(a, "^([0-9]{1,5}(?:\\s*(?:-|AND|,)\\s*[0-9]{1,5})+)\\s+((?:North|South|East|West|[NSEW]\\.?)\\s+.*)$")
+      if (!is.na(m[1, 1]) && grepl("(?i)\\bAND\\b|,", m[1, 2])) {
+        parts <- trimws(str_split(m[1, 2], "(?i)\\s*(?:\\bAND\\b|,)\\s*")[[1]])
+        parts <- parts[nzchar(parts)]
+        out <- c(out, paste(parts, m[1, 3]))
+      } else {
+        out <- c(out, a)
+      }
+    }
+    unique(out)
   }
   title_addr_clean <- fix_ocr_ordinals(collapse_ocr_spaced_street_nums(title_txt))
   body_addr_clean <- fix_ocr_ordinals(collapse_ocr_spaced_street_nums(substr(clean_txt, 1L, min(24000L, nchar(clean_txt)))))
-  addr_raw <- unique(c(str_extract_all(title_addr_clean, addr_re)[[1]], str_extract_all(body_addr_clean, addr_re)[[1]]))
+  addr_raw <- expand_compound_addrs(unique(c(str_extract_all(title_addr_clean, addr_re)[[1]], str_extract_all(body_addr_clean, addr_re)[[1]])))
   addr_norm <- unique(na.omit(normalize_address(addr_raw)))
   addr_norm <- head(addr_norm[!grepl("^121 N LA ?SALLE ST", addr_norm)], 25L)
   pins_found <- head(unique(str_extract_all(clean_txt, pin_re)[[1]]), 60L)
@@ -728,19 +746,21 @@ classify_one_item <- function(i) {
     stated_cap <- new_cap
   }
 
-  # Change types & completion dates for pre-2010 RDA amendments (guard against TIF district expiration dates)
+  # Change types & completion dates for pre-2010 RDA amendments (guard against TIF district expiration dates
+  # and boilerplate compliance-penalty reduction clauses)
   old_comp_dt <- as.Date(NA)
   new_comp_dt <- as.Date(NA)
   ctypes <- character()
   if (is_rda_amend) {
+    amend_norm <- normalize_sec301_ocr(amend_full_txt)
     dt_pair <- str_match(
-      amend_full_txt,
-      paste0("(?i)(?:project\\s+)?(?:completion|commencement|closing|construction)\\s+(?:date|deadline)[^.;]{0,120}?from\\s+[\"'“]?(", date_re, ")[\"'”]?\\s+to\\s+[\"'“]?(", date_re, ")[\"'”]?")
+      amend_norm,
+      paste0("(?i)(?:project\\s+)?(?:completion|commencement|closing|construction)\\s+(?:date|deadline)[^.;]{0,140}?from\\s+[\"'“]?(", date_re, ")[\"'”]?\\s+to\\s+[\"'“]?(", date_re, ")[\"'”]?")
     )
     if (is.na(dt_pair[1, 1])) {
       dt_pair <- str_match(
-        amend_full_txt,
-        paste0("(?i)(?:completion|commencement|closing|construction|section\\s+3\\.01)[^.;]{0,140}?(?:delet(?:e|ing)|replac(?:e|ing))[^.;]{0,60}?[\"'“]?(", date_re, ")[\"'”]?[^.;]{0,60}?(?:insert(?:ing)?|with|substitut(?:e|ing))[^.;]{0,60}?[\"'“]?(", date_re, ")[\"'”]?")
+        amend_norm,
+        paste0("(?i)(?:completion|commencement|closing|construction|section\\s+3\\.01)[^.;]{0,180}?(?:delet(?:e|ing)|replac(?:e|ing))[^.;]{0,80}?[\"'“]?(", date_re, ")[\"'”]?[^.;]{0,80}?(?:insert(?:ing)?|with|substitut(?:e|ing))[^.;]{0,80}?[\"'“]?(", date_re, ")[\"'”]?")
       )
     }
     if (!is.na(dt_pair[1, 1])) {
@@ -748,19 +768,24 @@ classify_one_item <- function(i) {
       new_comp_dt <- parse_us_date(dt_pair[1, 3])
     } else {
       dt_ext <- str_match(
-        amend_full_txt,
-        paste0("(?i)(?:(?:project\\s+)?(?:completion|commencement|construction)\\s+(?:date|deadline)[^.;]{0,80}?(?:extended|modified|changed)\\s+(?:to|through|until)|completed\\s+(?:by\\s+the\\s+developer(?:\\s+parties)?\\s+)?(?:no\\s+later\\s+than|on\\s+or\\s+before)|commencement\\s+of\\s+construction[^.;]{0,80}?(?:no\\s+later\\s+than|on\\s+or\\s+before))\\s+[\"'“]?(", date_re, ")[\"'”]?")
+        amend_norm,
+        paste0("(?i)(?:(?:project\\s+)?(?:completion|commencement|construction)\\s+(?:date|deadline)[^.;]{0,90}?(?:extended|modified|changed)\\s+(?:to|through|until)|completed\\s+(?:by\\s+the\\s+developer(?:\\s+parties)?\\s+)?(?:no\\s+later\\s+than|on\\s+or\\s+before|prior\\s+to)|commencement\\s+of\\s+construction[^.;]{0,80}?(?:no\\s+later\\s+than|on\\s+or\\s+before))\\s+[\"'“]?(", date_re, ")[\"'”]?")
       )
       if (!is.na(dt_ext[1, 1])) {
         cand_dt <- parse_us_date(dt_ext[1, 2])
         # Guard against capturing recited historical deadlines from years before the amendment
         if (!is.na(cand_dt) && cand_dt >= (row$meeting_date - 365L)) new_comp_dt <- cand_dt
       }
+      if (is.na(new_comp_dt) && !is.na(sched$scheduled_completion_date) &&
+        sched$scheduled_completion_date >= (row$meeting_date - 365L)) {
+        new_comp_dt <- sched$scheduled_completion_date
+      }
     }
     sc <- paste(title_txt, ord_recitals, substr(amend_full_txt, 1L, min(18000L, nchar(amend_full_txt))))
+    sc_no_penalty <- gsub("(?i)(?:city\\s+funds|tif\\s+funds)[^.;]{0,40}?reduced\\s+by\\s+\\$(?:1\\b|250,000)[^.;]{0,120}", " ", sc, perl = TRUE)
     if (!is.na(new_comp_dt) || grepl("(?i)(?:exten|postpon|delay)[^.;]{0,90}?(?:completion|commencement|construction|schedule|deadline|closing)", sc, perl = TRUE)) ctypes <- c(ctypes, "deadline_extension")
     if ((!is.na(old_cap) && !is.na(new_cap) && new_cap > old_cap) || grepl("(?i)(?:increas|additional|supplemental)[^.;]{0,90}?(?:tif|city\\s+funds|maximum|principal\\s+amount)", sc, perl = TRUE)) ctypes <- c(ctypes, "subsidy_cap_increase")
-    if ((!is.na(old_cap) && !is.na(new_cap) && new_cap < old_cap) || grepl("(?i)(?:decreas|reduc)[^.;]{0,90}?(?:tif|city\\s+funds|maximum|principal\\s+amount)", sc, perl = TRUE)) ctypes <- c(ctypes, "subsidy_cap_decrease")
+    if ((!is.na(old_cap) && !is.na(new_cap) && new_cap < old_cap) || grepl("(?i)(?:decreas|reduc)[^.;]{0,90}?(?:tif|city\\s+funds|maximum|principal\\s+amount)", sc_no_penalty, perl = TRUE)) ctypes <- c(ctypes, "subsidy_cap_decrease")
     if (grepl("(?i)(?:modif|chang|revis|amend)[^.;]{0,90}?(?:project\\s+scope|affordable|residential\\s+units?|square\\s+feet|budget|jobs?\\s+requirement)", sc, perl = TRUE)) ctypes <- c(ctypes, "scope_or_unit_change")
     if (grepl("(?i)(?:assign|transfer|assumption|substitut)[^.;]{0,60}?(?:redevelopment\\s+agreement|rda|developer|city\\s+note|ownership)", sc, perl = TRUE)) ctypes <- c(ctypes, "transfer_or_assignment")
     if (grepl("(?i)(?:default|terminat|reconveyance|rescind)", sc, perl = TRUE)) ctypes <- c(ctypes, "default_or_termination")
