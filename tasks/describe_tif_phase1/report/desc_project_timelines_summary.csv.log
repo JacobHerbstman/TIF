@@ -1,25 +1,31 @@
 File: desc_project_timelines_summary.csv
 Rows: 5
-Columns: 15
-SHA-256 (saved bytes): 598da9ac9b60426f1d950dc4e9a73575a30155d09408850fd13494d6ff3e68b8
+Columns: 21
+SHA-256 (saved bytes): eb8fbca0a750248d2b52bfd0e624a937fa1adc3e9424abbcd3ee5b8a9f213588
 Key: era, spending_channel
 Types: DuckDB inference from the complete saved CSV.
 Distinct counts: exact (exact up to 100,000 rows).
 Row counts, non-missing counts, and declared-key checks: exact.
 
-                       column inferred_type non_missing distinct                 min                 max                mean                   sd
-                          era       VARCHAR           5        3                   -                   -                   -                    -
-             spending_channel       VARCHAR           5        2                   -                   -                   -                    -
-                   n_projects        BIGINT           5        5                   5                 301               148.8   125.85785633006785
-       n_with_proposal_review        BIGINT           5        3                   0                 125                37.2    55.73777892955549
-        n_with_scheduled_comp        BIGINT           5        4                   0                  92                34.4   46.875366665232605
-   n_with_explicit_sched_date        BIGINT           5        3                   0                  72                22.8    32.97271599368181
-           n_with_actual_comp        BIGINT           5        5                   0                 119                62.4    57.89905007856347
-            n_with_portal_coc        BIGINT           5        4                   0                 114                52.6    54.00740689942445
-    n_with_ar_transition_comp        BIGINT           5        5                   0                  26                 9.8   10.401922899156675
- n_with_both_sched_and_actual        BIGINT           5        3                   0                  57                22.4   30.680612770934026
-      share_completed_on_time        DOUBLE           2        2 0.12280701754385964 0.16363636363636364 0.14322169059011164 0.028870707493422038
-             med_delay_months        DOUBLE           2        2                13.2                21.0                17.1    5.515432893255072
-            mean_delay_months        DOUBLE           2        2  14.291228070175437   37.39272727272727  25.841977671451353   16.335226741700023
-             p75_delay_months        DOUBLE           2        2                27.6  50.150000000000006              38.875   15.945257915756647
-n_with_deadline_ext_amendment        BIGINT           5        3                   0                  11                 3.8    5.310367218940701
+                              column inferred_type non_missing distinct                 min                 max                mean                   sd
+                                 era       VARCHAR           5        3                   -                   -                   -                    -
+                    spending_channel       VARCHAR           5        2                   -                   -                   -                    -
+                          n_projects        BIGINT           5        5                   5                 301               148.8   125.85785633006785
+              n_with_proposal_review        BIGINT           5        3                   0                 125                37.2    55.73777892955549
+               n_with_scheduled_comp        BIGINT           5        4                   0                 103                38.4    52.39561050317097
+          n_with_explicit_sched_date        BIGINT           5        3                   0                  84                24.8    37.35237609577201
+             n_with_valid_portal_coc        BIGINT           5        4                   0                 114                52.2    53.56491388959754
+      n_with_implausible_coc_flagged        BIGINT           5        2                   0                   2                 0.4    0.894427190999916
+    n_with_payout_closeout_2017_2025        BIGINT           5        5                   0                  53                26.6    23.99583297158071
+           n_with_both_sched_and_coc        BIGINT           5        3                   0                  62                21.8    30.31831129861952
+n_multiphase_or_prior_done_with_both        BIGINT           5        3                   0                  11                 3.4    4.979959839195493
+                share_ontime_all_coc        DOUBLE           2        2 0.20967741935483872 0.23404255319148937 0.22185998627316406 0.017228751360413484
+                med_delay_mo_all_coc        DOUBLE           2        2                10.3                14.7                12.5   3.1112698372208083
+               mean_delay_mo_all_coc        DOUBLE           2        2   9.683870967741935   21.05531914893617  15.369595058339053    8.040828120833876
+                p75_delay_mo_all_coc        DOUBLE           2        2              16.975                34.1             25.5375   12.109203627819626
+                n_clean_single_phase        BIGINT           5        3                   0                  56                18.4     26.1686835740738
+     share_ontime_clean_single_phase        DOUBLE           2        2 0.17857142857142858 0.19444444444444445  0.1865079365079365  0.01122391716169123
+     med_delay_mo_clean_single_phase        DOUBLE           2        2                10.3  14.399999999999999               12.35    2.899137802864843
+    mean_delay_mo_clean_single_phase        DOUBLE           2        2  12.916071428571428  23.636111111111113   18.27609126984127    7.580212754112695
+     p75_delay_mo_clean_single_phase        DOUBLE           2        2                17.0  36.525000000000006  26.762500000000003   13.806259902667344
+       n_with_deadline_ext_amendment        BIGINT           5        3                   0                  11                 3.8    5.310367218940701

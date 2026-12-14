@@ -18,10 +18,17 @@ source("../../shared/code/street_key.R")
 sf::sf_use_s2(FALSE)
 
 # --- Helpers ---
-parse_portal_date <- function(x) {
+parse_portal_date <- function(x, min_date = as.Date("1984-01-01"), max_date = as.Date("2027-12-31")) {
   x <- trimws(as.character(x))
   x[x == "" | is.na(x)] <- NA_character_
-  as.Date(substr(x, 1L, 10L))
+  d <- suppressWarnings(as.Date(substr(x, 1L, 10L)))
+  bad <- !is.na(d) & (d < min_date | d > max_date)
+  if (any(bad)) {
+    cat(sprintf("  [Date Plausibility] Nullified %d out-of-range Portal date(s): %s\n",
+      sum(bad), paste(unique(x[bad]), collapse = ", ")))
+    d[bad] <- as.Date(NA)
+  }
+  d
 }
 
 parse_wkt_point <- function(wkt) {
@@ -92,14 +99,20 @@ norm_entity <- function(x) {
   na_if(str_squish(s), "")
 }
 
+# Effective dates use exact Chicago City Council inauguration dates (when aldermen elected
+# under each redistricting map actually took office), NOT referendum/adoption dates:
+#   - 1986 Ketchum map: full 50-ward map effective Apr 16, 1987 inauguration (7 special-election wards seated Apr-May 1986)
+#   - 1992 referendum map (Mar 17, 1992): first used in 1995 election -> May 1, 1995 inauguration
+#   - 1998 Barnett v. Daley remand map (Aug 1998): first used in 1999 election -> May 3, 1999 inauguration
+#   - 2003 map -> May 5, 2003; 2015 map -> May 18, 2015; 2023 map -> May 15, 2023
 boundary_era_from_date <- function(dt) {
   dt <- as.Date(dt)
   case_when(
     is.na(dt) ~ NA_integer_,
     dt < as.Date("1981-01-01") ~ NA_integer_,
-    dt < as.Date("1986-04-09") ~ 1981L,
-    dt < as.Date("1992-03-17") ~ 1986L,
-    dt < as.Date("1998-05-01") ~ 1992L,
+    dt < as.Date("1987-04-16") ~ 1981L,
+    dt < as.Date("1995-05-01") ~ 1986L,
+    dt < as.Date("1999-05-03") ~ 1992L,
     dt < as.Date("2003-05-05") ~ 1998L,
     dt < as.Date("2015-05-18") ~ 2003L,
     dt < as.Date("2023-05-15") ~ 2015L,
@@ -203,7 +216,7 @@ tif_status <- read_csv("../input/tif_status_eligibility.csv", show_col_types = F
     tif_district_norm = norm_tif_name(tif_district_name),
     tif_status = status,
     designation_date = parse_portal_date(designation_date),
-    expiration_date = parse_portal_date(end_expiration_date)
+    expiration_date = parse_portal_date(end_expiration_date, max_date = as.Date("2060-12-31"))
   ) |>
   filter(!is.na(tif_number)) |>
   distinct(tif_district_norm, .keep_all = TRUE)
@@ -225,7 +238,14 @@ rda_iga <- rda_iga_raw |>
     tif_district_norm = norm_tif_name(tif_district),
     developer_entity = na_if(trimws(developer), ""),
     cdc_date = parse_portal_date(cdc_date),
-    coc_date = parse_portal_date(coc_date),
+    coc_date_raw = na_if(trimws(coc_date), ""),
+    coc_date_parsed = parse_portal_date(coc_date),
+    coc_date_implausible_flag = case_when(
+      !is.na(coc_date_raw) & is.na(coc_date_parsed) ~ "year_out_of_range",
+      !is.na(coc_date_parsed) & !is.na(cdc_date) & coc_date_parsed < (cdc_date - 365L) ~ "precedes_approval_by_over_1yr",
+      TRUE ~ NA_character_
+    ),
+    coc_date = if_else(is.na(coc_date_implausible_flag), coc_date_parsed, as.Date(NA)),
     ordinance_date = as.Date(NA),
     event_date = cdc_date,
     report_year = as.integer(format(cdc_date, "%Y")),
@@ -245,7 +265,7 @@ rda_iga <- rda_iga_raw |>
   select(
     portal_record_id, portal_source, spending_channel, is_district_level,
     tif_number, tif_district, tif_district_norm, project_name, developer_entity,
-    event_date, ordinance_date, cdc_date, coc_date, report_year,
+    event_date, ordinance_date, cdc_date, coc_date, coc_date_raw, coc_date_implausible_flag, report_year,
     address_raw, latitude, longitude, portal_reported_ward,
     approved_amount, total_project_cost, current_year_payments, cumulative_public_funds,
     affordable_units, residential_units
@@ -266,7 +286,15 @@ econ_dev <- econ_raw |>
     developer_entity = na_if(trimws(applicant_name), ""),
     ordinance_date = parse_portal_date(ordinance_approval_date),
     cdc_date = parse_portal_date(rda_approval_date),
-    coc_date = parse_portal_date(completion_date),
+    coc_date_raw = na_if(trimws(completion_date), ""),
+    coc_date_parsed = parse_portal_date(completion_date),
+    ref_appr_dt = coalesce(ordinance_date, cdc_date),
+    coc_date_implausible_flag = case_when(
+      !is.na(coc_date_raw) & is.na(coc_date_parsed) ~ "year_out_of_range",
+      !is.na(coc_date_parsed) & !is.na(ref_appr_dt) & coc_date_parsed < (ref_appr_dt - 365L) ~ "precedes_approval_by_over_1yr",
+      TRUE ~ NA_character_
+    ),
+    coc_date = if_else(is.na(coc_date_implausible_flag), coc_date_parsed, as.Date(NA)),
     event_date = coalesce(ordinance_date, cdc_date, coc_date),
     report_year = as.integer(format(event_date, "%Y")),
     address_raw = compose_address(address_number, address_number_high, street_direction, street_name, street_type),
@@ -283,7 +311,7 @@ econ_dev <- econ_raw |>
   select(
     portal_record_id, portal_source, spending_channel, is_district_level,
     tif_number, tif_district, tif_district_norm, project_name, developer_entity,
-    event_date, ordinance_date, cdc_date, coc_date, report_year,
+    event_date, ordinance_date, cdc_date, coc_date, coc_date_raw, coc_date_implausible_flag, report_year,
     address_raw, latitude, longitude, portal_reported_ward,
     approved_amount, total_project_cost, current_year_payments, cumulative_public_funds,
     affordable_units, residential_units
@@ -304,7 +332,9 @@ sbif <- sbif_raw |>
     developer_entity = na_if(trimws(applicant_name), ""),
     ordinance_date = as.Date(NA),
     cdc_date = parse_portal_date(approval_date),
+    coc_date_raw = na_if(trimws(completion_date), ""),
     coc_date = parse_portal_date(completion_date),
+    coc_date_implausible_flag = if_else(!is.na(coc_date_raw) & is.na(coc_date), "year_out_of_range", NA_character_),
     event_date = coalesce(cdc_date, coc_date),
     report_year = as.integer(format(event_date, "%Y")),
     address_raw = compose_address(address_number, address_number_high, street_direction, street_name, street_type),
@@ -321,7 +351,7 @@ sbif <- sbif_raw |>
   select(
     portal_record_id, portal_source, spending_channel, is_district_level,
     tif_number, tif_district, tif_district_norm, project_name, developer_entity,
-    event_date, ordinance_date, cdc_date, coc_date, report_year,
+    event_date, ordinance_date, cdc_date, coc_date, coc_date_raw, coc_date_implausible_flag, report_year,
     address_raw, latitude, longitude, portal_reported_ward,
     approved_amount, total_project_cost, current_year_payments, cumulative_public_funds,
     affordable_units, residential_units
@@ -342,7 +372,9 @@ tifworks <- tifworks_raw |>
     developer_entity = na_if(trimws(applicant_name), ""),
     ordinance_date = as.Date(NA),
     cdc_date = parse_portal_date(approval_date),
+    coc_date_raw = na_if(trimws(completion_date), ""),
     coc_date = parse_portal_date(completion_date),
+    coc_date_implausible_flag = if_else(!is.na(coc_date_raw) & is.na(coc_date), "year_out_of_range", NA_character_),
     event_date = coalesce(cdc_date, coc_date),
     report_year = as.integer(format(event_date, "%Y")),
     address_raw = compose_address(address_number, address_number_high, street_direction, street_name, street_type),
@@ -359,7 +391,7 @@ tifworks <- tifworks_raw |>
   select(
     portal_record_id, portal_source, spending_channel, is_district_level,
     tif_number, tif_district, tif_district_norm, project_name, developer_entity,
-    event_date, ordinance_date, cdc_date, coc_date, report_year,
+    event_date, ordinance_date, cdc_date, coc_date, coc_date_raw, coc_date_implausible_flag, report_year,
     address_raw, latitude, longitude, portal_reported_ward,
     approved_amount, total_project_cost, current_year_payments, cumulative_public_funds,
     affordable_units, residential_units
@@ -395,6 +427,8 @@ annual_proj <- annual_raw |>
     ordinance_date = as.Date(NA),
     cdc_date = as.Date(NA),
     coc_date = as.Date(NA),
+    coc_date_raw = NA_character_,
+    coc_date_implausible_flag = NA_character_,
     event_date = as.Date(paste0(report_year, "-07-01")),
     address_raw = NA_character_,
     latitude = NA_real_,
@@ -492,7 +526,7 @@ annual_proj <- annual_proj |>
   select(
     portal_record_id, portal_source, spending_channel, is_district_level,
     tif_number, tif_district, tif_district_norm, project_name, developer_entity,
-    event_date, ordinance_date, cdc_date, coc_date, report_year,
+    event_date, ordinance_date, cdc_date, coc_date, coc_date_raw, coc_date_implausible_flag, report_year,
     address_raw, latitude, longitude, portal_reported_ward,
     approved_amount, total_project_cost, current_year_payments, cumulative_public_funds,
     affordable_units, residential_units,
@@ -525,6 +559,8 @@ itemized_exp <- itemized_raw |>
     ordinance_date = as.Date(NA),
     cdc_date = as.Date(NA),
     coc_date = as.Date(NA),
+    coc_date_raw = NA_character_,
+    coc_date_implausible_flag = NA_character_,
     event_date = as.Date(paste0(report_year, "-07-01")),
     address_raw = NA_character_,
     latitude = NA_real_,
@@ -540,7 +576,7 @@ itemized_exp <- itemized_raw |>
   select(
     portal_record_id, portal_source, spending_channel, is_district_level,
     tif_number, tif_district, tif_district_norm, project_name, developer_entity,
-    event_date, ordinance_date, cdc_date, coc_date, report_year,
+    event_date, ordinance_date, cdc_date, coc_date, coc_date_raw, coc_date_implausible_flag, report_year,
     address_raw, latitude, longitude, portal_reported_ward,
     approved_amount, total_project_cost, current_year_payments, cumulative_public_funds,
     affordable_units, residential_units
@@ -573,11 +609,36 @@ spatial_wards <- bind_rows(lapply(all_ward_eras, function(yr) {
   if (nrow(pts_yr) == 0L) return(NULL)
   w_yr <- filter(ward_maps, map_year == yr) |> select(historical_ward = ward)
   joined <- sf::st_join(pts_yr, w_yr, join = sf::st_within, left = TRUE)
-  sf::st_drop_geometry(joined) |>
+  res <- sf::st_drop_geometry(joined) |>
     group_by(portal_record_id) |>
     slice_head(n = 1L) |>
     ungroup() |>
-    select(portal_record_id, historical_ward)
+    select(portal_record_id, historical_ward) |>
+    mutate(historical_ward_nearest_150m = FALSE)
+
+  # Fallback for city-border street-centerline points (e.g., Cicero Ave / 95th & Western / Howard St)
+  # sitting within 150 meters (~492 ft in EPSG:3435) of a digitized ward polygon edge.
+  miss_ids <- res$portal_record_id[is.na(res$historical_ward)]
+  if (length(miss_ids) > 0L) {
+    miss_pts <- filter(pts_yr, portal_record_id %in% miss_ids)
+    near_idx <- sf::st_nearest_feature(miss_pts, w_yr)
+    near_dist_m <- as.numeric(sf::st_distance(miss_pts, w_yr[near_idx, ], by_element = TRUE)) * 0.3048
+    ok <- is.finite(near_dist_m) & near_dist_m <= 150
+    if (any(ok)) {
+      fix_tbl <- tibble(
+        portal_record_id = miss_pts$portal_record_id[ok],
+        fix_ward = w_yr$historical_ward[near_idx[ok]]
+      )
+      res <- res |>
+        left_join(fix_tbl, by = "portal_record_id", relationship = "one-to-one") |>
+        mutate(
+          historical_ward_nearest_150m = is.na(historical_ward) & !is.na(fix_ward),
+          historical_ward = coalesce(historical_ward, fix_ward)
+        ) |>
+        select(-fix_ward)
+    }
+  }
+  res
 }))
 stopifnot(!anyDuplicated(spatial_wards$portal_record_id))
 
@@ -603,6 +664,7 @@ portal_all <- portal_all |>
     ),
     ward_source = case_when(
       portal_source == "annual_report_project" & !is.na(historical_ward) ~ "linked_located_project",
+      !is.na(historical_ward) & (historical_ward_nearest_150m %in% TRUE) ~ "spatial_nearest_ward_within_150m",
       !is.na(historical_ward) ~ "spatial_historical_ward_map",
       !is_district_level & !is.na(portal_reported_ward) ~ "portal_reported_ward_fallback",
       !is.na(single_ward_tif_ward) ~ "single_ward_tif_district",
@@ -610,7 +672,7 @@ portal_all <- portal_all |>
       TRUE ~ "unlocated"
     )
   ) |>
-  select(-single_ward_tif_ward)
+  select(-single_ward_tif_ward, -historical_ward_nearest_150m)
 
 alderman_match <- portal_all |>
   filter(!is.na(ward), !is.na(event_date)) |>
@@ -1422,19 +1484,21 @@ prop_addr_links <- overlapping_segments(proj_segs, prop_segs, same_type = FALSE)
     .groups = "drop"
   )
 
-# Annual Report Active -> Completed transition years & total 2017-2025 payments per linked project
+# Annual Report (2017-2025) payout closeout tracking -- kept strictly separate from construction COC dates!
+# In 72uz-ikdv, transitioning from "Active Project" to "Completed Project" generally reflects final
+# Pay-As-You-Go payout closeout (often 10-20 years after construction), NOT construction completion.
 ar_proj_summary <- portal_tif_crosswalk |>
   filter(portal_source == "annual_report_project", !is.na(linked_portal_project_id)) |>
   group_by(portal_record_id = linked_portal_project_id) |>
   summarise(
-    annual_report_years_observed = n_distinct(report_year),
-    annual_report_total_payments_2017_2025 = sum(current_year_payments, na.rm = TRUE),
-    annual_report_min_active_year = if (any(annual_report_status == "Active Project", na.rm = TRUE)) {
+    payout_years_observed_2017_2025 = n_distinct(report_year),
+    payout_total_2017_2025 = sum(current_year_payments, na.rm = TRUE),
+    payout_min_active_year = if (any(annual_report_status == "Active Project", na.rm = TRUE)) {
       min(report_year[annual_report_status == "Active Project"], na.rm = TRUE)
     } else {
       NA_integer_
     },
-    annual_report_first_completed_year = if (any(annual_report_status == "Completed Project", na.rm = TRUE)) {
+    payout_first_completed_year = if (any(annual_report_status == "Completed Project", na.rm = TRUE)) {
       min(report_year[annual_report_status == "Completed Project"], na.rm = TRUE)
     } else {
       NA_integer_
@@ -1442,11 +1506,10 @@ ar_proj_summary <- portal_tif_crosswalk |>
     .groups = "drop"
   ) |>
   mutate(
-    # Strict transition year: observed Active in an earlier year and Completed in a later year
-    annual_report_transition_completed_year = if_else(
-      !is.na(annual_report_min_active_year) & !is.na(annual_report_first_completed_year) &
-        annual_report_first_completed_year > annual_report_min_active_year,
-      annual_report_first_completed_year,
+    payout_closeout_transition_year = if_else(
+      !is.na(payout_min_active_year) & !is.na(payout_first_completed_year) &
+        payout_first_completed_year > payout_min_active_year,
+      payout_first_completed_year,
       NA_integer_
     )
   )
@@ -1459,9 +1522,13 @@ elms_proj_terms <- tif_elms_portal_links |>
   ) |>
   left_join(
     select(elms_parsed, matter_id,
-      e_comm_dt = scheduled_commencement_date, e_comp_dt = scheduled_completion_date,
-      e_comp_mos = scheduled_completion_months, e_cap = stated_tif_cap,
-      e_budget = total_project_budget, e_jobs = jobs_covenant_fte, e_aff = affordable_units_covenant,
+      e_comm_dt = scheduled_commencement_date, e_comm_mos = scheduled_commencement_months,
+      e_comp_dt = scheduled_completion_date, e_comp_prec = scheduled_completion_date_precision,
+      e_comp_mos = scheduled_completion_months, e_comp_anc = scheduled_completion_anchor,
+      e_multiphase = is_multiphase_schedule, e_p1_done = phase1_already_completed,
+      e_comp_snip = scheduled_completion_snippet,
+      e_cap = stated_tif_cap, e_budget = total_project_budget,
+      e_jobs = jobs_covenant_fte, e_aff = affordable_units_covenant,
       e_old_comp = old_completion_date, e_new_comp = new_completion_date,
       e_change_types = change_types),
     by = "matter_id", relationship = "many-to-one"
@@ -1469,12 +1536,19 @@ elms_proj_terms <- tif_elms_portal_links |>
   arrange(portal_record_id, is_amendment_link, elms_introduction_date) |>
   group_by(portal_record_id) |>
   summarise(
+    elms_orig_rec = first(record_number[!is_amendment_link]),
     elms_orig_intro_date = first(elms_introduction_date[!is_amendment_link]),
     elms_orig_passed_date = first(elms_passed_date[!is_amendment_link]),
     elms_orig_is_sub = first(elms_is_substitute[!is_amendment_link]),
     elms_sched_comm_dt = first(na.omit(e_comm_dt[!is_amendment_link])),
+    elms_sched_comm_mos = first(na.omit(e_comm_mos[!is_amendment_link])),
     elms_sched_comp_dt = first(na.omit(e_comp_dt[!is_amendment_link])),
+    elms_sched_comp_prec = first(na.omit(e_comp_prec[!is_amendment_link])),
     elms_sched_comp_mos = first(na.omit(e_comp_mos[!is_amendment_link])),
+    elms_sched_comp_anc = first(na.omit(e_comp_anc[!is_amendment_link])),
+    elms_multiphase = any(e_multiphase[!is_amendment_link] %in% TRUE),
+    elms_p1_done = any(e_p1_done[!is_amendment_link] %in% TRUE),
+    elms_sched_snip = first(na.omit(e_comp_snip[!is_amendment_link])),
     elms_stated_cap = first(na.omit(e_cap[!is_amendment_link])),
     elms_budget = first(na.omit(e_budget)),
     elms_jobs_fte = first(na.omit(e_jobs)),
@@ -1489,9 +1563,12 @@ elms_proj_terms <- tif_elms_portal_links |>
 journal_proj_terms <- tif_journal_portal_links |>
   left_join(
     select(journals_raw, journal_item_id, overlaps_elms_window,
-      j_comm_dt = scheduled_commencement_date, j_comp_dt = scheduled_completion_date,
-      j_comp_mos = scheduled_completion_months, j_budget = total_project_budget,
-      j_jobs = jobs_covenant_fte, j_aff = affordable_units_covenant,
+      j_comm_dt = scheduled_commencement_date, j_comm_mos = scheduled_commencement_months,
+      j_comp_dt = scheduled_completion_date, j_comp_prec = scheduled_completion_date_precision,
+      j_comp_mos = scheduled_completion_months, j_comp_anc = scheduled_completion_anchor,
+      j_multiphase = is_multiphase_schedule, j_p1_done = phase1_already_completed,
+      j_comp_snip = scheduled_completion_snippet,
+      j_budget = total_project_budget, j_jobs = jobs_covenant_fte, j_aff = affordable_units_covenant,
       j_new_comp = new_completion_date, j_change_types = change_types),
     by = "journal_item_id", relationship = "many-to-one"
   ) |>
@@ -1499,12 +1576,19 @@ journal_proj_terms <- tif_journal_portal_links |>
   arrange(portal_record_id, journal_is_rda_amendment, journal_meeting_date) |>
   group_by(portal_record_id) |>
   summarise(
+    j_orig_id = first(journal_item_id[!(journal_is_rda_amendment %in% TRUE)]),
     j_orig_intro_date = first(journal_intro_date[!(journal_is_rda_amendment %in% TRUE)]),
     j_orig_passed_date = first(journal_meeting_date[!(journal_is_rda_amendment %in% TRUE)]),
     j_orig_is_sub = first(journal_is_substitute[!(journal_is_rda_amendment %in% TRUE)]),
     j_sched_comm_dt = first(na.omit(j_comm_dt[!(journal_is_rda_amendment %in% TRUE)])),
+    j_sched_comm_mos = first(na.omit(j_comm_mos[!(journal_is_rda_amendment %in% TRUE)])),
     j_sched_comp_dt = first(na.omit(j_comp_dt[!(journal_is_rda_amendment %in% TRUE)])),
+    j_sched_comp_prec = first(na.omit(j_comp_prec[!(journal_is_rda_amendment %in% TRUE)])),
     j_sched_comp_mos = first(na.omit(j_comp_mos[!(journal_is_rda_amendment %in% TRUE)])),
+    j_sched_comp_anc = first(na.omit(j_comp_anc[!(journal_is_rda_amendment %in% TRUE)])),
+    j_multiphase = any(j_multiphase[!(journal_is_rda_amendment %in% TRUE)] %in% TRUE),
+    j_p1_done = any(j_p1_done[!(journal_is_rda_amendment %in% TRUE)] %in% TRUE),
+    j_sched_snip = first(na.omit(j_comp_snip[!(journal_is_rda_amendment %in% TRUE)])),
     j_stated_cap = first(na.omit(journal_stated_tif_cap[!(journal_is_rda_amendment %in% TRUE)])),
     j_budget = first(na.omit(j_budget)),
     j_jobs_fte = first(na.omit(j_jobs)),
@@ -1519,7 +1603,7 @@ tif_project_timelines <- proj_base |>
   select(
     portal_record_id, portal_source, spending_channel, era,
     tif_number, tif_district, tif_district_norm, project_name, developer_entity,
-    event_date, cdc_date, ordinance_date, coc_date,
+    event_date, cdc_date, ordinance_date, coc_date, coc_date_raw, coc_date_implausible_flag,
     address_raw, latitude, longitude, ward, map_year, ward_source, alderman,
     approved_amount, total_project_cost, affordable_units, residential_units,
     linked_elms_record_number, linked_journal_item_id, n_linked_rezonings_3yr
@@ -1534,16 +1618,37 @@ tif_project_timelines <- proj_base |>
     council_passed_date = coalesce(elms_orig_passed_date, j_orig_passed_date, ordinance_date),
     days_intro_to_passage = as.integer(council_passed_date - council_intro_date),
     is_substitute = coalesce(elms_orig_is_sub, j_orig_is_sub),
+    use_elms_sched = !is.na(elms_sched_comp_dt) | !is.na(elms_sched_comp_mos),
+    scheduled_completion_legis_id = case_when(
+      use_elms_sched ~ elms_orig_rec,
+      !is.na(j_sched_comp_dt) | !is.na(j_sched_comp_mos) ~ j_orig_id,
+      TRUE ~ NA_character_
+    ),
     scheduled_commencement_date = coalesce(elms_sched_comm_dt, j_sched_comm_dt),
-    scheduled_completion_date = coalesce(elms_sched_comp_dt, j_sched_comp_dt),
-    scheduled_completion_months = coalesce(elms_sched_comp_mos, j_sched_comp_mos),
+    scheduled_commencement_months = coalesce(elms_sched_comm_mos, j_sched_comm_mos),
+    scheduled_completion_date = if_else(use_elms_sched, elms_sched_comp_dt, j_sched_comp_dt),
+    scheduled_completion_date_precision = if_else(use_elms_sched, elms_sched_comp_prec, j_sched_comp_prec),
+    scheduled_completion_months = if_else(use_elms_sched, elms_sched_comp_mos, j_sched_comp_mos),
+    scheduled_completion_anchor = if_else(use_elms_sched, elms_sched_comp_anc, j_sched_comp_anc),
+    is_multiphase_schedule = if_else(use_elms_sched, coalesce(elms_multiphase, FALSE), coalesce(j_multiphase, FALSE)),
+    phase1_already_completed = if_else(use_elms_sched, coalesce(elms_p1_done, FALSE), coalesce(j_p1_done, FALSE)),
+    scheduled_completion_snippet = if_else(use_elms_sched, elms_sched_snip, j_sched_snip),
+    # For relative horizons anchored to "commencement of construction", include allowed commencement window
+    # (e.g., 6 months after Closing to start + 24 months to complete = 30 months total from Closing).
+    total_relative_months_from_closing = case_when(
+      is.na(scheduled_completion_months) ~ NA_integer_,
+      scheduled_completion_anchor == "commencement_of_construction" & !is.na(scheduled_commencement_months) ~
+        as.integer(scheduled_commencement_months + scheduled_completion_months),
+      TRUE ~ as.integer(scheduled_completion_months)
+    ),
     implied_scheduled_completion_date = case_when(
       !is.na(scheduled_completion_date) ~ scheduled_completion_date,
-      !is.na(scheduled_completion_months) & !is.na(coalesce(council_passed_date, event_date)) ~
-        coalesce(council_passed_date, event_date) + as.integer(round(scheduled_completion_months * 30.4375)),
+      !is.na(total_relative_months_from_closing) & !is.na(coalesce(council_passed_date, event_date)) ~
+        coalesce(council_passed_date, event_date) + as.integer(round(total_relative_months_from_closing * 30.4375)),
       TRUE ~ as.Date(NA)
     ),
     scheduled_completion_source = case_when(
+      !is.na(scheduled_completion_date) & scheduled_completion_date_precision == "month_end" ~ "explicit_rda_month_end",
       !is.na(scheduled_completion_date) ~ "explicit_rda_calendar_date",
       !is.na(implied_scheduled_completion_date) ~ "relative_months_from_approval",
       TRUE ~ "none"
@@ -1555,46 +1660,49 @@ tif_project_timelines <- proj_base |>
     rda_project_budget = coalesce(elms_budget, j_budget, total_project_cost),
     jobs_covenant_fte = coalesce(elms_jobs_fte, j_jobs_fte),
     affordable_units_covenant = coalesce(elms_aff_units, j_aff_units, affordable_units),
-    actual_completion_date = case_when(
-      !is.na(coc_date) ~ coc_date,
-      !is.na(annual_report_transition_completed_year) ~
-        as.Date(if_else(!is.na(annual_report_transition_completed_year), paste0(annual_report_transition_completed_year, "-07-01"), NA_character_)),
-      TRUE ~ as.Date(NA)
-    ),
-    actual_completion_source = case_when(
-      !is.na(coc_date) ~ "portal_coc_date",
-      !is.na(annual_report_transition_completed_year) ~ "annual_report_active_to_completed_transition",
-      TRUE ~ "none"
-    ),
+    # STRICT construction completion ONLY: Portal Certificate of Completion (coc_date),
+    # never mixed with Annual Report payout-closeout transition years!
+    actual_completion_date = coc_date,
+    actual_completion_source = if_else(!is.na(coc_date), "portal_coc_date", "none"),
     delay_days_actual_vs_scheduled = as.integer(actual_completion_date - implied_scheduled_completion_date),
     delay_months_actual_vs_scheduled = round(delay_days_actual_vs_scheduled / 30.4375, 1),
-    completed_on_time = if_else(!is.na(delay_days_actual_vs_scheduled), delay_days_actual_vs_scheduled <= 30L, NA)
+    completed_on_time = if_else(!is.na(delay_days_actual_vs_scheduled), delay_days_actual_vs_scheduled <= 30L, NA),
+    clean_single_phase_timeline = !is.na(delay_days_actual_vs_scheduled) &
+      !(is_multiphase_schedule %in% TRUE) & !(phase1_already_completed %in% TRUE)
   ) |>
   select(
     portal_record_id, portal_source, spending_channel, era,
     tif_number, tif_district, tif_district_norm, project_name, developer_entity,
     proposal_review_date, proposal_review_source, proposal_review_decision,
     cdc_date, council_intro_date, council_passed_date, days_intro_to_passage, is_substitute,
-    scheduled_commencement_date, scheduled_completion_date, scheduled_completion_months,
+    scheduled_completion_legis_id,
+    scheduled_commencement_date, scheduled_commencement_months,
+    scheduled_completion_date, scheduled_completion_date_precision,
+    scheduled_completion_months, scheduled_completion_anchor, total_relative_months_from_closing,
     implied_scheduled_completion_date, scheduled_completion_source,
+    is_multiphase_schedule, phase1_already_completed, scheduled_completion_snippet,
     n_rda_amendments, has_deadline_extension, revised_completion_date,
-    coc_date, annual_report_first_completed_year, annual_report_transition_completed_year,
+    coc_date, coc_date_raw, coc_date_implausible_flag,
     actual_completion_date, actual_completion_source,
     delay_days_actual_vs_scheduled, delay_months_actual_vs_scheduled, completed_on_time,
+    clean_single_phase_timeline,
+    payout_years_observed_2017_2025, payout_total_2017_2025,
+    payout_first_completed_year, payout_closeout_transition_year,
     address_raw, latitude, longitude, ward, map_year, ward_source, alderman,
     alderman_stall_shrunk, alderman_delay_shrunk, alderman_downzoning_rate_shrunk,
-    approved_amount, stated_tif_cap, rda_project_budget, annual_report_total_payments_2017_2025,
+    approved_amount, stated_tif_cap, rda_project_budget,
     jobs_covenant_fte, affordable_units_covenant, residential_units,
     linked_elms_record_number, linked_journal_item_id, n_linked_rezonings_3yr
   ) |>
   arrange(coalesce(council_passed_date, cdc_date), portal_record_id)
 
 cat(sprintf(
-  "Built tif_project_timelines: %d projects (%d with scheduled completion, %d with actual completion, %d with BOTH proposed & actual!).\n",
+  "Built tif_project_timelines: %d projects (%d scheduled, %d valid Portal COC, %d BOTH, %d clean single-phase).\n",
   nrow(tif_project_timelines),
   sum(!is.na(tif_project_timelines$implied_scheduled_completion_date)),
   sum(!is.na(tif_project_timelines$actual_completion_date)),
-  sum(!is.na(tif_project_timelines$delay_days_actual_vs_scheduled))
+  sum(!is.na(tif_project_timelines$delay_days_actual_vs_scheduled)),
+  sum(tif_project_timelines$clean_single_phase_timeline, na.rm = TRUE)
 ))
 
 SaveData(tif_project_timelines, "portal_record_id", "../output/tif_project_timelines.parquet")

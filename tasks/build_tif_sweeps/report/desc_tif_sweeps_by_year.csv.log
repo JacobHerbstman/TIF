@@ -1,24 +1,28 @@
 File: desc_tif_sweeps_by_year.csv
 Rows: 25
-Columns: 14
-SHA-256 (saved bytes): ab17ef458b1b23a5fc2204fc9befece49f49f5213faa74561bd4d871faeacac9
+Columns: 18
+SHA-256 (saved bytes): a84383867d2278bb12f1ea1ebc3b4bd0f27267fc0474ac890f6d9d9ad4ca3983
 Key: report_year
 Types: DuckDB inference from the complete saved CSV.
 Distinct counts: exact (exact up to 100,000 rows).
 Row counts, non-missing counts, and declared-key checks: exact.
 
-                   column inferred_type non_missing distinct       min        max               mean                 sd
-              report_year        BIGINT          25       25      2001       2025             2013.0  7.359800721939872
-              mayoral_era       VARCHAR          25        4         -          -                  -                  -
-           source_dataset       VARCHAR          25        3         -          -                  -                  -
-    n_districts_reporting        BIGINT          23       21       108        166  141.3913043478261  16.79214949269391
-        n_districts_swept        BIGINT          23       14         0        110  24.26086956521739 29.055147238099966
-      pct_districts_swept        DOUBLE          23       15       0.0       67.9 17.321739130434786 19.774546461222204
-      total_surplus_swept        BIGINT          25       17         0  647396543       148422389.52  191490624.2715076
-     total_ending_balance        BIGINT          23       23 396482456 3221005472 1644003528.6086957  805417578.3155749
-total_available_pre_sweep        BIGINT          23       23 396482456 3837287185 1796742896.1304348  983280825.5352243
-  citywide_sweep_rate_pct        DOUBLE          23       15       0.0      16.89  5.778260869565217  6.296025912628545
-     median_nonzero_sweep        BIGINT          14       14     76395    7660000 2581909.3571428573 2675705.6492351727
-       top_swept_district       VARCHAR          14       10         -          -                  -                  -
-         top_swept_amount        BIGINT          23       15         0  155071461 39110216.347826086 50267032.131436355
-              data_status       VARCHAR          25        2         -          -                  -                  -
+                           column inferred_type non_missing distinct       min        max               mean                 sd
+                      report_year        BIGINT          25       25      2001       2025             2013.0  7.359800721939872
+           mayor_declaring_budget       VARCHAR          25        5         -          -                  -                  -
+            mayor_in_office_july1       VARCHAR          25        4         -          -                  -                  -
+                   source_dataset       VARCHAR          25        3         -          -                  -                  -
+                sweep_data_status       VARCHAR          25        4         -          -                  -                  -
+            n_districts_reporting        BIGINT          23       21       108        166  141.3913043478261  16.79214949269391
+          n_districts_swept_total        BIGINT          16       14         0        110             34.875 29.039915059563565
+  n_districts_swept_discretionary        BIGINT          16       13         0        102               31.0 27.422618401604176
+             n_districts_closeout        BIGINT          16        8         0         13              3.875  3.774917217635375
+        total_surplus_distributed        BIGINT          16       15         0  647396543     219562840.8125   206482400.001793
+      discretionary_active_sweeps        BIGINT          16       15         0  413893506        180456724.5  147346942.0338509
+expiration_closeout_distributions        BIGINT          16       13         0  262127880      39106116.3125  77635625.33348504
+             total_ending_balance        BIGINT          23       23 396482456 3221005472 1644003528.6086957  805417578.3155749
+        total_available_pre_sweep        BIGINT          23       23 396482456 3837287185 1796742896.1304348  983280825.5352243
+     discretionary_sweep_rate_pct        DOUBLE          16       15       0.0      13.62           7.126875 4.9325986643282995
+     median_nonzero_discretionary        BIGINT          14       14     76395    7591000 2190879.4285714286 2218110.5777822817
+       top_discretionary_district       VARCHAR          14        9         -          -                  -                  -
+         top_discretionary_amount        BIGINT          14       14     76395  155071461 64178355.428571425  50456862.16594767

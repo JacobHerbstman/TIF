@@ -1,7 +1,7 @@
 File: portal_tif_crosswalk.parquet
 Rows: 10446
-Columns: 51
-SHA-256 (saved bytes): 8e614240983f2615086989153b2ac0c2c6f3c7442c99e730198ae119d24e843e
+Columns: 53
+SHA-256 (saved bytes): b3895604683342ab44e4debc0bdf25b33c96d3371ec3535d58bd228b21660036
 Key: portal_record_id
 Types: Stored Parquet schema.
 Distinct counts: exact (exact up to 100,000 rows).
@@ -20,7 +20,9 @@ Row counts, non-missing counts, and declared-key checks: exact.
                    event_date          DATE       10446     1876             -              -                    -                    -
                ordinance_date          DATE          40       33             -              -                    -                    -
                      cdc_date          DATE        2719     1519             -              -                    -                    -
-                     coc_date          DATE        2981     1816             -              -                    -                    -
+                     coc_date          DATE        2979     1815             -              -                    -                    -
+                 coc_date_raw       VARCHAR        2981     1816             -              -                    -                    -
+    coc_date_implausible_flag       VARCHAR           2        2             -              -                    -                    -
                   report_year       INTEGER       10446       41          1986           2026   2018.8060501627417    5.274059803408066
                   address_raw       VARCHAR        6006     2686             -              -                    -                    -
                      latitude        DOUBLE        5999     2362 41.6661129912  42.0194953262    41.87660532169293  0.07940298813106997
@@ -38,11 +40,11 @@ Row counts, non-missing counts, and declared-key checks: exact.
                  address_norm       VARCHAR        6006     2682             -              -                    -                    -
                    street_key       VARCHAR        5712     2380             -              -                    -                    -
                           era       VARCHAR       10446        3             -              -                    -                    -
-                     map_year       INTEGER       10446        6          1986           2023   2014.8055715106261    6.793022324165474
-              historical_ward       INTEGER        5985       48             1             50    26.60501253132832   13.991786704748833
-                         ward       INTEGER        7197       48             1             50   26.402528831457552    14.32111519622298
-                  ward_source       VARCHAR       10446        6             -              -                    -                    -
-                     alderman       VARCHAR        7187      129             -              -                    -                    -
+                     map_year       INTEGER       10446        7          1981           2023    2014.789010147425    6.850485430486164
+              historical_ward       INTEGER        5999       49             1             50    26.59276546091015   13.988086950294909
+                         ward       INTEGER        7198       49             1             50    26.39774937482634   14.325297582677802
+                  ward_source       VARCHAR       10446        7             -              -                    -                    -
+                     alderman       VARCHAR        7188      131             -              -                    -                    -
         n_linked_elms_matters       INTEGER       10446        4             0              3  0.04355734252345395  0.22035729921116118
         linked_elms_matter_id       VARCHAR         424      388             -              -                    -                    -
     linked_elms_record_number       VARCHAR         424      388             -              -                    -                    -

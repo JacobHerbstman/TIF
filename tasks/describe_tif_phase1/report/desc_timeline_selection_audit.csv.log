@@ -1,0 +1,26 @@
+File: desc_timeline_selection_audit.csv
+Rows: 4
+Columns: 16
+SHA-256 (saved bytes): 57568296746a9bd2e9a56e5d536f7391a8c853b7df814b47fe728a6d334fadb4
+Key: coverage_group
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                      column inferred_type non_missing distinct                  min                  max                 mean                   sd
+              coverage_group       VARCHAR           4        4                    -                    -                    -                    -
+                  n_projects        BIGINT           4        4                   83                  112                102.0   13.089435944047906
+       share_of_private_rdas        DOUBLE           4        4   0.2034313725490196  0.27450980392156865                 0.25  0.03208195084325468
+           med_approval_year        BIGINT           4        4                 2005                 2012              2008.25    3.304037933599835
+           p25_approval_year        BIGINT           4        3                 1998                 2006              2001.75    4.349329450233296
+           p75_approval_year        DOUBLE           4        4               2015.0               2020.5             2018.125   2.3228933107944187
+               share_pre2010        DOUBLE           4        4  0.43119266055045874   0.6867469879518072   0.5674313406969951  0.12173721383872235
+              share_post2010        DOUBLE           4        4   0.3132530120481928   0.5688073394495413   0.4325686593030049  0.12173721383872235
+              share_post2021        DOUBLE           4        4  0.11926605504587157                 0.25  0.19701415046211662   0.0555893228446892
+     med_approved_tif_amount        BIGINT           4        4              3428782              4299179           3781990.25    402361.8078234025
+    mean_approved_tif_amount        DOUBLE           4        4    6619332.474220183   12302036.710892841    8969498.382874642    2556903.401556776
+  share_has_affordable_units        DOUBLE           4        4                 0.25                  0.5  0.37576682878302203  0.10444310156283633
+ share_linked_to_legislation        DOUBLE           4        3   0.5446428571428571                  1.0   0.7996222527472527   0.2356322320777144
+share_linked_to_rezoning_3yr        DOUBLE           4        4   0.2289156626506024   0.3669724770642202   0.3026464854781562  0.06905879018263054
+         n_distinct_aldermen        BIGINT           4        3                   39                   54                49.75     7.18215380880508
+  mean_alderman_stall_shrunk        DOUBLE           4        4 0.004384842865528741 0.012206208595274218 0.008517923683496959 0.004187562767660116

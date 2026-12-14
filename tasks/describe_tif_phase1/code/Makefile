@@ -9,7 +9,8 @@ OUTPUTS = \
 	desc_amendments_summary.csv \
 	desc_tif_rezoning_overlap.csv \
 	desc_pre2010_journals_summary.csv \
-	desc_project_timelines_summary.csv
+	desc_project_timelines_summary.csv \
+	desc_timeline_selection_audit.csv
 
 all: $(addprefix ../output/,$(OUTPUTS))
 include ../../shared/code/generic.make

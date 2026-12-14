@@ -15,6 +15,7 @@ $(addprefix ../%/,$(OUTPUTS)): build_tif_sweeps.R \
 	../input/tif_balances_2001_2014.csv \
 	../input/tif_special_tax_allocation_fund.csv \
 	../input/tif_status_eligibility.csv \
+	../input/tif_boundaries_inactive.geojson \
 	../input/tif_district_ward_overlap.parquet \
 	../input/chicago_alderman_terms.csv \
 	../input/alderman_zoning_measures.csv | $(OOPR)
@@ -30,6 +31,9 @@ $(addprefix ../%/,$(OUTPUTS)): build_tif_sweeps.R \
 	ln -sf $< $@
 
 ../input/tif_status_eligibility.csv: ../../download_portal_tif/output/tif_status_eligibility.csv | ../input
+	ln -sf $< $@
+
+../input/tif_boundaries_inactive.geojson: ../../download_portal_tif_supplemental/output/tif_boundaries_inactive.geojson | ../input
 	ln -sf $< $@
 
 ../input/tif_district_ward_overlap.parquet: ../../build_portal_tif_crosswalk/output/tif_district_ward_overlap.parquet | ../input

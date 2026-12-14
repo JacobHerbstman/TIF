@@ -1,7 +1,7 @@
 File: desc_amendments_summary.csv
 Rows: 6
 Columns: 13
-SHA-256 (saved bytes): 4370550b734f80cbf34253767f9a3debb6895d850d3ac8ed35fb249a59749d8f
+SHA-256 (saved bytes): 1ec63250239124d5672d91df67347aa4cf93a7277f331d284587548329976c27
 Key: amendment_sequence
 Types: DuckDB inference from the complete saved CSV.
 Distinct counts: exact (exact up to 100,000 rows).
@@ -12,12 +12,12 @@ Row counts, non-missing counts, and declared-key checks: exact.
                 n_ordinances        BIGINT           6        5   1  32 10.333333333333334 12.372011423639515
                     n_passed        BIGINT           6        5   1  31               10.0 11.899579824514813
       n_in_flight_substitute        BIGINT           6        5   0   4 1.6666666666666667  1.632993161855452
-        n_deadline_extension        BIGINT           6        5   0  17  4.833333333333333  6.369196704975177
+        n_deadline_extension        BIGINT           6        5   0  16                5.0 6.0332412515993425
       n_subsidy_cap_increase        BIGINT           6        4   0   7 2.8333333333333335 3.3115957885386114
       n_subsidy_cap_decrease        BIGINT           6        4   0   4 1.3333333333333333 1.7511900715418263
       n_scope_or_unit_change        BIGINT           6        5   0  14  4.166666666666667  5.192943930629973
     n_transfer_or_assignment        BIGINT           6        3   0  10                2.0 3.9496835316262997
     n_default_or_termination        BIGINT           6        5   0  17  4.666666666666667 6.3456021516217564
         n_parsed_old_new_cap        BIGINT           6        3   0   3 0.8333333333333334 1.1690451944500122
-n_parsed_new_completion_date        BIGINT           6        5   0   9 2.6666666666666665  3.444802848737017
-         n_defers_to_exhibit        BIGINT           6        4   1  16  5.833333333333333  6.337717780610515
+n_parsed_new_completion_date        BIGINT           6        5   0   8 2.8333333333333335  3.188521078284832
+         n_defers_to_exhibit        BIGINT           6        4   1  16                5.5  6.220932405998316

@@ -95,12 +95,25 @@ audit_rows <- tribble(
   "Pre2010_Journals", "journal_tif_items_total_1984_2010_excl_dec2010", sum(!(journals$overlaps_elms_window %in% TRUE)), NA_integer_, NA_real_,
   "Timelines", "projects_with_scheduled_completion", sum(!is.na(proj_timelines$implied_scheduled_completion_date)),
     nrow(proj_timelines), mean(!is.na(proj_timelines$implied_scheduled_completion_date)),
-  "Timelines", "projects_with_actual_completion", sum(!is.na(proj_timelines$actual_completion_date)),
+  "Timelines", "projects_with_valid_portal_coc", sum(!is.na(proj_timelines$actual_completion_date)),
     nrow(proj_timelines), mean(!is.na(proj_timelines$actual_completion_date)),
-  "Timelines", "projects_with_both_scheduled_and_actual", sum(!is.na(proj_timelines$delay_days_actual_vs_scheduled)),
+  "Timelines", "projects_with_implausible_coc_flagged", sum(!is.na(proj_timelines$coc_date_implausible_flag)),
+    nrow(proj_timelines), mean(!is.na(proj_timelines$coc_date_implausible_flag)),
+  "Timelines", "projects_with_both_sched_and_coc", sum(!is.na(proj_timelines$delay_days_actual_vs_scheduled)),
     nrow(proj_timelines), mean(!is.na(proj_timelines$delay_days_actual_vs_scheduled)),
-  "Sweeps", "sweeps_district_years_observed_2001_2025", nrow(sweeps_dy), NA_integer_, NA_real_,
-  "Sweeps", "sweeps_district_years_nonzero", sum(sweeps_dy$is_swept, na.rm = TRUE), nrow(sweeps_dy), mean(sweeps_dy$is_swept, na.rm = TRUE),
+  "Timelines", "projects_clean_single_phase_timeline", sum(proj_timelines$clean_single_phase_timeline, na.rm = TRUE),
+    nrow(proj_timelines), mean(proj_timelines$clean_single_phase_timeline, na.rm = TRUE),
+  "Timelines", "projects_with_payout_closeout_2017_2025", sum(!is.na(proj_timelines$payout_closeout_transition_year)),
+    nrow(proj_timelines), mean(!is.na(proj_timelines$payout_closeout_transition_year)),
+  "Sweeps", "sweeps_district_years_total_panel_2001_2025", nrow(sweeps_dy), NA_integer_, NA_real_,
+  "Sweeps", "sweeps_district_years_recorded_2008_2025", sum(!is.na(sweeps_dy$surplus_distributed)),
+    nrow(sweeps_dy), mean(!is.na(sweeps_dy$surplus_distributed)),
+  "Sweeps", "sweeps_district_years_discretionary_nonzero", sum(sweeps_dy$is_discretionary_swept %in% TRUE),
+    sum(!is.na(sweeps_dy$surplus_distributed)),
+    mean(sweeps_dy$is_discretionary_swept[!is.na(sweeps_dy$surplus_distributed)] %in% TRUE),
+  "Sweeps", "sweeps_district_years_closeout_nonzero", sum(sweeps_dy$is_expiration_or_termination_closeout %in% TRUE),
+    sum(!is.na(sweeps_dy$surplus_distributed)),
+    mean(sweeps_dy$is_expiration_or_termination_closeout[!is.na(sweeps_dy$surplus_distributed)] %in% TRUE),
   "Annual_Payments", "annual_report_site_rows_located",
     sum(portal$portal_source == "annual_report_project" & !portal$is_district_level & !is.na(portal$ward)),
     sum(portal$portal_source == "annual_report_project" & !portal$is_district_level),
@@ -359,26 +372,68 @@ pre2010_summary <- journals |>
 
 SaveData(pre2010_summary, "spending_channel", "../output/desc_pre2010_journals_summary.csv")
 
-# --- 8. Proposed vs. Actual Project Timelines Summary (1984-2026; funded_rda_iga master to avoid iekz-rtng overlap) ---
+# --- 8. Proposed vs. Actual Project Timelines Summary (1984-2026; strict Portal COC only, never payout closeout) ---
 timelines_summary <- proj_timelines |>
   filter(portal_source == "funded_rda_iga") |>
   summarise(
     n_projects = n(),
     n_with_proposal_review = sum(!is.na(proposal_review_date)),
     n_with_scheduled_comp = sum(!is.na(implied_scheduled_completion_date)),
-    n_with_explicit_sched_date = sum(scheduled_completion_source == "explicit_rda_calendar_date"),
-    n_with_actual_comp = sum(!is.na(actual_completion_date)),
-    n_with_portal_coc = sum(actual_completion_source == "portal_coc_date"),
-    n_with_ar_transition_comp = sum(actual_completion_source == "annual_report_active_to_completed_transition"),
-    n_with_both_sched_and_actual = sum(!is.na(delay_days_actual_vs_scheduled)),
-    share_completed_on_time = mean(completed_on_time, na.rm = TRUE),
-    med_delay_months = median(delay_months_actual_vs_scheduled, na.rm = TRUE),
-    mean_delay_months = mean(delay_months_actual_vs_scheduled, na.rm = TRUE),
-    p75_delay_months = as.numeric(quantile(delay_months_actual_vs_scheduled, 0.75, na.rm = TRUE)),
+    n_with_explicit_sched_date = sum(scheduled_completion_source %in% c("explicit_rda_calendar_date", "explicit_rda_month_end")),
+    n_with_valid_portal_coc = sum(!is.na(actual_completion_date)),
+    n_with_implausible_coc_flagged = sum(!is.na(coc_date_implausible_flag)),
+    n_with_payout_closeout_2017_2025 = sum(!is.na(payout_closeout_transition_year)),
+    n_with_both_sched_and_coc = sum(!is.na(delay_days_actual_vs_scheduled)),
+    n_multiphase_or_prior_done_with_both = sum(!is.na(delay_days_actual_vs_scheduled) & !(clean_single_phase_timeline %in% TRUE)),
+    share_ontime_all_coc = mean(completed_on_time, na.rm = TRUE),
+    med_delay_mo_all_coc = median(delay_months_actual_vs_scheduled, na.rm = TRUE),
+    mean_delay_mo_all_coc = mean(delay_months_actual_vs_scheduled, na.rm = TRUE),
+    p75_delay_mo_all_coc = as.numeric(quantile(delay_months_actual_vs_scheduled, 0.75, na.rm = TRUE)),
+    n_clean_single_phase = sum(clean_single_phase_timeline %in% TRUE),
+    share_ontime_clean_single_phase = mean(completed_on_time[clean_single_phase_timeline %in% TRUE], na.rm = TRUE),
+    med_delay_mo_clean_single_phase = median(delay_months_actual_vs_scheduled[clean_single_phase_timeline %in% TRUE], na.rm = TRUE),
+    mean_delay_mo_clean_single_phase = mean(delay_months_actual_vs_scheduled[clean_single_phase_timeline %in% TRUE], na.rm = TRUE),
+    p75_delay_mo_clean_single_phase = as.numeric(quantile(delay_months_actual_vs_scheduled[clean_single_phase_timeline %in% TRUE], 0.75, na.rm = TRUE)),
     n_with_deadline_ext_amendment = sum(has_deadline_extension, na.rm = TRUE),
     .by = c(era, spending_channel)
   ) |>
   arrange(era, spending_channel)
 
 SaveData(timelines_summary, c("era", "spending_channel"), "../output/desc_project_timelines_summary.csv")
+
+# --- 9. Timeline Sample-Selection Diagnostic (funded_rda_iga private RDAs across 4 coverage cells) ---
+timeline_selection <- proj_timelines |>
+  filter(portal_source == "funded_rda_iga", spending_channel == "private_rda") |>
+  mutate(
+    has_sched = !is.na(implied_scheduled_completion_date),
+    has_coc = !is.na(actual_completion_date),
+    approval_year = as.integer(format(coalesce(council_passed_date, cdc_date), "%Y")),
+    coverage_group = case_when(
+      has_sched & has_coc ~ "1_both_sched_and_coc",
+      has_sched & !has_coc ~ "2_sched_only_no_coc",
+      !has_sched & has_coc ~ "3_coc_only_no_sched",
+      TRUE ~ "4_neither_sched_nor_coc"
+    )
+  ) |>
+  summarise(
+    n_projects = n(),
+    share_of_private_rdas = n() / nrow(filter(proj_timelines, portal_source == "funded_rda_iga", spending_channel == "private_rda")),
+    med_approval_year = median(approval_year, na.rm = TRUE),
+    p25_approval_year = as.numeric(quantile(approval_year, 0.25, na.rm = TRUE)),
+    p75_approval_year = as.numeric(quantile(approval_year, 0.75, na.rm = TRUE)),
+    share_pre2010 = mean(era %in% c("pre_1990", "1990_2010_pre_elms")),
+    share_post2010 = mean(era == "2010_present_elms"),
+    share_post2021 = mean(approval_year >= 2021L, na.rm = TRUE),
+    med_approved_tif_amount = median(approved_amount, na.rm = TRUE),
+    mean_approved_tif_amount = mean(approved_amount, na.rm = TRUE),
+    share_has_affordable_units = mean(!is.na(affordable_units_covenant) & affordable_units_covenant > 0L),
+    share_linked_to_legislation = mean(!is.na(linked_elms_record_number) | !is.na(linked_journal_item_id)),
+    share_linked_to_rezoning_3yr = mean(n_linked_rezonings_3yr > 0L, na.rm = TRUE),
+    n_distinct_aldermen = n_distinct(alderman[!is.na(alderman)]),
+    mean_alderman_stall_shrunk = mean(alderman_stall_shrunk, na.rm = TRUE),
+    .by = coverage_group
+  ) |>
+  arrange(coverage_group)
+
+SaveData(timeline_selection, "coverage_group", "../output/desc_timeline_selection_audit.csv")
 cat("Phase 1 descriptive summary tables complete.\n")
