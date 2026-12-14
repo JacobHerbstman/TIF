@@ -12,6 +12,7 @@
 source("../../setup_environment/code/packages.R")
 source("../../shared/code/save_data.R")
 source("../../shared/code/normalize_chicago_address.R")
+source("../../shared/code/extract_rda_timelines.R")
 
 matters <- arrow::read_parquet("../input/elms_tif_matters.parquet")
 pdf_text <- arrow::read_parquet("../output/elms_rda_pdf_text.parquet")
@@ -126,12 +127,13 @@ for (i in seq_len(n_rda)) {
   rec <- row_m$record_number
   orig_rec <- row_m$original_record_number
   title_txt <- coalesce(row_m$title, "")
-  clean_txt <- str_squish(coalesce(row_m$text_first_25p, ""))
+  clean_txt <- str_squish(coalesce(row_m$text_full, ""))
+  clean_txt_addr <- collapse_ocr_spaced_street_nums(clean_txt)
 
   # Split pre-Exhibit ordinance text vs attached Exhibit A opening
-  ex_pos <- regexpr("(?i)\\bEXHIBIT\\s+A\\b", clean_txt, perl = TRUE)[1]
-  ord_recitals <- if (!is.na(ex_pos) && ex_pos > 800L) substr(clean_txt, 1L, ex_pos - 1L) else substr(clean_txt, 1L, min(14000L, nchar(clean_txt)))
-  ord_plus_ex <- substr(clean_txt, 1L, min(28000L, nchar(clean_txt)))
+  ex_pos <- regexpr("(?i)\\bEXHIBIT\\s+A\\b|<<<SEPARATE_EXHIBIT_PDF>>>", clean_txt, perl = TRUE)[1]
+  ord_recitals <- if (!is.na(ex_pos) && ex_pos > 600L) substr(clean_txt, 1L, ex_pos - 1L) else substr(clean_txt, 1L, min(14000L, nchar(clean_txt)))
+  ord_plus_ex <- substr(clean_txt, 1L, min(35000L, nchar(clean_txt)))
   ord_caption <- extract_ord_caption(ord_recitals)
 
   seq_label <- extract_amendment_sequence(title_txt, ord_caption, ord_recitals)
@@ -167,11 +169,15 @@ for (i in seq_len(n_rda)) {
 
   addr_raw <- unique(c(
     str_extract_all(title_txt, addr_re)[[1]],
-    str_extract_all(ord_plus_ex, addr_re)[[1]]
+    str_extract_all(substr(clean_txt_addr, 1L, min(60000L, nchar(clean_txt_addr))), addr_re)[[1]]
   ))
   addr_norm <- unique(na.omit(normalize_address(addr_raw)))
   addr_norm <- addr_norm[!grepl("^121 N LA ?SALLE ST", addr_norm)]
   addr_norm <- head(addr_norm, 25L)
+
+  # --- Extract full-agreement schedule (Section 3.01), Section 4.03 cap, budget, jobs & affordable covenants ---
+  ref_dt <- coalesce(row_m$passed_date, row_m$final_action_date, row_m$introduction_date)
+  sched <- extract_rda_schedule_and_terms(clean_txt, ref_date = ref_dt)
 
   # --- Dollar caps: check Finance Committee report, ordinance recitals, and cached first 25 pages ---
   old_cap <- NA_real_
@@ -256,6 +262,12 @@ for (i in seq_len(n_rda)) {
       }
     }
   }
+  if (is.na(stated_cap) && !is.na(sched$sec403_city_funds_cap)) {
+    stated_cap <- sched$sec403_city_funds_cap
+  }
+  if (is.na(stated_cap) && !is.na(new_cap)) {
+    stated_cap <- new_cap
+  }
 
   # --- Completion dates (amendments; guard against TIF district termination/expiration dates) ---
   old_comp_dt <- as.Date(NA)
@@ -291,14 +303,21 @@ for (i in seq_len(n_rda)) {
           paste0("(?i)(?:completed\\s+(?:by\\s+the\\s+developer(?:\\s+parties)?\\s+)?(?:no\\s+later\\s+than|on\\s+or\\s+before)|completion\\s+(?:date|deadline)[\"'”]?\\s+shall\\s+mean)\\s+(", date_re, ")")
         )
       }
-      if (!is.na(dt_ext[1, 1])) new_comp_dt <- parse_us_date(dt_ext[1, 2])
+      if (!is.na(dt_ext[1, 1])) {
+        cand_ext <- parse_us_date(dt_ext[1, 2])
+        if (!is.na(cand_ext) && (is.na(ref_dt) || cand_ext >= (ref_dt - 365L))) new_comp_dt <- cand_ext
+      }
+      if (is.na(new_comp_dt) && !is.na(sched$scheduled_completion_date) &&
+        (is.na(ref_dt) || sched$scheduled_completion_date >= (ref_dt - 365L))) {
+        new_comp_dt <- sched$scheduled_completion_date
+      }
     }
   }
 
-  # --- Change types (amendments ONLY; strictly scoped to title + caption + pre-Exhibit ordinance text) ---
+  # --- Change types (amendments ONLY; strictly scoped to title + caption + ordinance + opening of Exhibit A) ---
   ctypes <- character()
   if (is_amend) {
-    scope_txt <- paste(title_txt, ord_caption, ord_recitals)
+    scope_txt <- paste(title_txt, ord_caption, ord_recitals, substr(clean_txt, 1L, min(30000L, nchar(clean_txt))))
     if (!is.na(new_comp_dt) || grepl("(?i)(?:exten(?:d|ded|ding|sion)|postpon|delay|revised\\s+completion|new\\s+completion)[^.;]{0,100}?(?:completion|commencement|construction|schedule|deadline|closing|certificate|occupancy|time)|(?:completion|commencement|construction|closing)\\s+date[^.;]{0,60}?(?:exten|modif|chang)", scope_txt, perl = TRUE)) {
       ctypes <- c(ctypes, "deadline_extension")
     }
@@ -343,6 +362,9 @@ for (i in seq_len(n_rda)) {
     pdf_file = row_m$pdf_file,
     pdf_pages = row_m$pdf_pages,
     text_method = row_m$text_method,
+    exhibit_file = row_m$exhibit_file,
+    exhibit_pages = row_m$exhibit_pages,
+    exhibit_text_method = row_m$exhibit_text_method,
     extracted_chars = row_m$extracted_chars,
     is_rda_amendment = is_amend,
     amendment_sequence = seq_label,
@@ -354,6 +376,12 @@ for (i in seq_len(n_rda)) {
     property_addresses = list(addr_norm),
     pins = row_m$pins,
     change_types = list(ctypes),
+    scheduled_commencement_date = sched$scheduled_commencement_date,
+    scheduled_completion_date = sched$scheduled_completion_date,
+    scheduled_completion_months = sched$scheduled_completion_months,
+    total_project_budget = sched$total_project_budget,
+    jobs_covenant_fte = sched$jobs_covenant_fte,
+    affordable_units_covenant = sched$affordable_units_covenant,
     stated_tif_cap = stated_cap,
     old_tif_cap = old_cap,
     new_tif_cap = new_cap,
@@ -453,9 +481,14 @@ cat(sprintf(
   sum(parsed$parent_match_method %in% "predates_elms_2010")
 ))
 print(count(parsed, amendment_sequence, sort = TRUE))
-cat(sprintf("Stated TIF cap extracted: %d / %d; old+new cap: %d; new completion date: %d.\n",
+cat(sprintf(
+  "Stated TIF cap: %d/%d; scheduled completion date: %d/%d (originals: %d/%d); relative months: %d; old+new cap: %d; new amend comp date: %d.\n",
   sum(!is.na(parsed$stated_tif_cap)), nrow(parsed),
+  sum(!is.na(parsed$scheduled_completion_date)), nrow(parsed),
+  sum(!is.na(parsed$scheduled_completion_date) & !parsed$is_rda_amendment), sum(!parsed$is_rda_amendment),
+  sum(!is.na(parsed$scheduled_completion_months)),
   sum(!is.na(parsed$old_tif_cap) & !is.na(parsed$new_tif_cap)),
-  sum(!is.na(parsed$new_completion_date))))
+  sum(!is.na(parsed$new_completion_date))
+))
 
 SaveData(parsed, "matter_id", "../output/elms_tif_amendment_parsed.parquet")

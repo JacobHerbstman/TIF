@@ -1,18 +1,21 @@
 File: elms_rda_pdf_text.parquet
 Rows: 316
-Columns: 8
-SHA-256 (saved bytes): 415532143995d87946f9588177048643d6673d1ae674872514c0b4523c0b728f
+Columns: 11
+SHA-256 (saved bytes): 32395fc9468c1716a6e3f0ddba856528021e5b2673cb8eb1fd6acce646d9a350
 Key: matter_id
 Types: Stored Parquet schema.
 Distinct counts: exact (exact up to 100,000 rows).
 Row counts, non-missing counts, and declared-key checks: exact.
 
-         column inferred_type non_missing distinct  min    max               mean                 sd
-      matter_id       VARCHAR         316      316    -      -                  -                  -
-  record_number       VARCHAR         316      316    -      -                  -                  -
-       pdf_file       VARCHAR         316      314    -      -                  -                  -
-      pdf_pages       INTEGER         316      156    1    721 107.14240506329114 120.41286900285571
-    text_method       VARCHAR         316        3    -      -                  -                  -
- text_first_25p       VARCHAR         316      316    -      -                  -                  -
-extracted_chars       INTEGER         316      316 2750 209163 53687.237341772154  38631.07709682646
-           pins     VARCHAR[]         316       97    -      -                  -                  -
+             column inferred_type non_missing distinct  min     max               mean                 sd
+          matter_id       VARCHAR         316      316    -       -                  -                  -
+      record_number       VARCHAR         316      316    -       -                  -                  -
+           pdf_file       VARCHAR         316      314    -       -                  -                  -
+          pdf_pages       INTEGER         316      156    1     721 107.14240506329114 120.41286900285571
+        text_method       VARCHAR         316        3    -       -                  -                  -
+       exhibit_file       VARCHAR          75       75    -       -                  -                  -
+      exhibit_pages       INTEGER          75       46    1     112              47.92  27.10029420404778
+exhibit_text_method       VARCHAR         316        4    -       -                  -                  -
+          text_full       VARCHAR         316      316    -       -                  -                  -
+    extracted_chars       INTEGER         316      315 4052 2109120  273280.0759493671  278440.9566141514
+               pins     VARCHAR[]         316      141    -       -                  -                  -

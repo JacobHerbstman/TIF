@@ -1,27 +1,28 @@
 File: desc_pre2010_journals_summary.csv
 Rows: 4
-Columns: 17
-SHA-256 (saved bytes): e1aae4e9a0416a7483858f919efd91461a6c7082f7d9b6e23f70cd501794075d
+Columns: 18
+SHA-256 (saved bytes): 55ec0ee5f3450c751ac830a8b2a3cdc32f4c8ea0fb06c6b0e30b532ab44c44fc
 Key: spending_channel
 Types: DuckDB inference from the complete saved CSV.
 Distinct counts: exact (exact up to 100,000 rows).
 Row counts, non-missing counts, and declared-key checks: exact.
 
-                    column inferred_type non_missing distinct                  min                 max                mean                   sd
-          spending_channel       VARCHAR           4        4                    -                   -                   -                    -
-                n_passages        BIGINT           4        4                   44                1346               439.5    615.3863285232565
-           n_introductions        BIGINT           4        4                   35                 733               290.0   329.83733364594536
-         n_city_land_sales        BIGINT           4        3                    0                 476              119.25    237.8338005134398
-             n_substitutes        BIGINT           4        4                    2                  94                36.0    42.64582824458527
-          share_substitute        DOUBLE           4        4 0.045454545454545456 0.13953488372093023 0.08609455518258285 0.039932264833319214
-          n_rda_amendments        BIGINT           4        2                    0                  42                10.5                 21.0
-       n_passed_floor_vote        BIGINT           4        4                   44                1275               419.5    581.5957931989078
-      n_committee_rec_only        BIGINT           4        4                    0                  52                15.0   24.752104287649296
-               n_with_yeas        BIGINT           4        4                   38                1174              384.25    537.2525011575098
-         n_contested_votes        BIGINT           4        4                    0                  17                5.75    7.804912982645397
-         n_rule14_recusals        BIGINT           4        4                    4                 106               55.25    58.03088258275358
-           n_matched_intro        BIGINT           4        4                   33                 820              272.25    373.2643165372227
- med_days_intro_to_passage        BIGINT           4        1                   28                  28                28.0                  0.0
-mean_days_intro_to_passage        DOUBLE           4        4    46.15075376884422    66.5945945945946   55.93744573830981   10.726633847518805
- p75_days_intro_to_passage        BIGINT           4        3                   35                  64               49.25    16.45954636879968
-              n_stated_cap        BIGINT           4        4                    1                 152                64.0    63.34561284466878
+                    column inferred_type non_missing distinct                  min                 max                mean                  sd
+          spending_channel       VARCHAR           4        4                    -                   -                   -                   -
+                n_passages        BIGINT           4        4                   44                1330              437.25    605.877531629399
+           n_introductions        BIGINT           4        4                   35                 729               290.0   327.0484163952895
+         n_city_land_sales        BIGINT           4        4                    0                 461               118.0   228.7108800793409
+             n_substitutes        BIGINT           4        4                    2                  92                35.5   41.46082488325576
+          share_substitute        DOUBLE           4        4 0.045454545454545456 0.13712374581939799 0.08596412169066632 0.03906400972106201
+          n_rda_amendments        BIGINT           4        2                    0                  42                10.5                21.0
+       n_passed_floor_vote        BIGINT           4        4                   44                1261              417.75   573.0546076364218
+      n_committee_rec_only        BIGINT           4        4                    0                  52                15.0  24.752104287649296
+               n_with_yeas        BIGINT           4        4                   38                1161               383.0   529.1168742977932
+         n_contested_votes        BIGINT           4        4                    0                  17                5.75   7.804912982645397
+         n_rule14_recusals        BIGINT           4        4                    4                 105               54.75   57.45360447062192
+           n_matched_intro        BIGINT           4        4                   33                 810               270.0   367.8758848669843
+ med_days_intro_to_passage        BIGINT           4        1                   28                  28                28.0                 0.0
+mean_days_intro_to_passage        DOUBLE           4        4    46.40609137055838              63.675   55.22610898180907   9.690720461397078
+ p75_days_intro_to_passage        DOUBLE           4        3                 35.0                63.0              45.125  13.293952259078813
+              n_stated_cap        BIGINT           4        4                    1                 208               77.75    89.9791642548429
+     n_scheduled_comp_date        BIGINT           4        2                    0                 111               27.75                55.5

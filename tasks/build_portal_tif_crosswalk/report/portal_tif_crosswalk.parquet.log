@@ -1,7 +1,7 @@
 File: portal_tif_crosswalk.parquet
 Rows: 10446
-Columns: 49
-SHA-256 (saved bytes): acad8ffb910d970890b024c4a32329a81b70c25e0a53cdcde479130fe18fd2c9
+Columns: 51
+SHA-256 (saved bytes): 8e614240983f2615086989153b2ac0c2c6f3c7442c99e730198ae119d24e843e
 Key: portal_record_id
 Types: Stored Parquet schema.
 Distinct counts: exact (exact up to 100,000 rows).
@@ -16,15 +16,15 @@ Row counts, non-missing counts, and declared-key checks: exact.
                  tif_district       VARCHAR       10440      291             -              -                    -                    -
             tif_district_norm       VARCHAR       10440      264             -              -                    -                    -
                  project_name       VARCHAR       10446     4890             -              -                    -                    -
-             developer_entity       VARCHAR        3429     2335             -              -                    -                    -
+             developer_entity       VARCHAR        5775     2335             -              -                    -                    -
                    event_date          DATE       10446     1876             -              -                    -                    -
                ordinance_date          DATE          40       33             -              -                    -                    -
                      cdc_date          DATE        2719     1519             -              -                    -                    -
                      coc_date          DATE        2981     1816             -              -                    -                    -
                   report_year       INTEGER       10446       41          1986           2026   2018.8060501627417    5.274059803408066
-                  address_raw       VARCHAR        3477     2686             -              -                    -                    -
-                     latitude        DOUBLE        3470     2362 41.6661129912  42.0194953262    41.88362587346395  0.08126684763043655
-                    longitude        DOUBLE        3470     2480     -87.79813 -87.5324187725   -87.68641545914181 0.050630604415373134
+                  address_raw       VARCHAR        6006     2686             -              -                    -                    -
+                     latitude        DOUBLE        5999     2362 41.6661129912  42.0194953262    41.87660532169293  0.07940298813106997
+                    longitude        DOUBLE        5999     2480     -87.79813 -87.5324187725   -87.67911472052509 0.051122625944251855
          portal_reported_ward       INTEGER        3478       47             1             50   27.664174813110982   13.597650706655587
               approved_amount        DOUBLE        3482     2280           1.0    959000000.0    2348799.667326243   24971682.052854717
            total_project_cost        DOUBLE        3473     2967           0.0   3600000000.0    7804901.965983295    77913733.12996712
@@ -32,19 +32,21 @@ Row counts, non-missing counts, and declared-key checks: exact.
       cumulative_public_funds        DOUBLE        8480     3767           0.0    304174903.0   2084907.3023884508    7530109.791895411
              affordable_units       INTEGER         195       97             0            407    60.98974358974359    60.32719973846316
             residential_units       INTEGER          40        5             0            381               16.775    67.12349411002425
-               developer_norm       VARCHAR        3429     2322             -              -                    -                    -
-                 address_norm       VARCHAR        3477     2682             -              -                    -                    -
-                   street_key       VARCHAR        3190     2380             -              -                    -                    -
+     linked_portal_project_id       VARCHAR        2529      351             -              -                    -                    -
+         annual_report_status       VARCHAR        5782        2             -              -                    -                    -
+               developer_norm       VARCHAR        5775     2322             -              -                    -                    -
+                 address_norm       VARCHAR        6006     2682             -              -                    -                    -
+                   street_key       VARCHAR        5712     2380             -              -                    -                    -
                           era       VARCHAR       10446        3             -              -                    -                    -
-                     map_year       INTEGER       10446        3          2003           2023   2014.9019720467165    6.554025722520173
-              historical_ward       INTEGER        3466       49             1             50   27.457010963646855    13.99185595563666
-                         ward       INTEGER        3479       49             1             50    27.45501580914056    13.97233681537445
-                  ward_source       VARCHAR       10446        4             -              -                    -                    -
-                     alderman       VARCHAR        3425      123             -              -                    -                    -
-        n_linked_elms_matters       INTEGER       10446        4             0              3  0.04317442083094007  0.21912580048681948
-        linked_elms_matter_id       VARCHAR         421      385             -              -                    -                    -
-    linked_elms_record_number       VARCHAR         421      385             -              -                    -                    -
-             elms_link_method       VARCHAR         421        4             -              -                    -                    -
+                     map_year       INTEGER       10446        6          1986           2023   2014.8055715106261    6.793022324165474
+              historical_ward       INTEGER        5985       48             1             50    26.60501253132832   13.991786704748833
+                         ward       INTEGER        7197       48             1             50   26.402528831457552    14.32111519622298
+                  ward_source       VARCHAR       10446        6             -              -                    -                    -
+                     alderman       VARCHAR        7187      129             -              -                    -                    -
+        n_linked_elms_matters       INTEGER       10446        4             0              3  0.04355734252345395  0.22035729921116118
+        linked_elms_matter_id       VARCHAR         424      388             -              -                    -                    -
+    linked_elms_record_number       VARCHAR         424      388             -              -                    -                    -
+             elms_link_method       VARCHAR         424        4             -              -                    -                    -
        n_linked_journal_items       INTEGER       10446        4             0              6 0.020103388856978748  0.15951646908707573
        linked_journal_item_id       VARCHAR         190      186             -              -                    -                    -
           journal_link_method       VARCHAR         190        2             -              -                    -                    -

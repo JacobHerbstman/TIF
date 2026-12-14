@@ -14,6 +14,8 @@ journal_portal <- arrow::read_parquet("../input/tif_journal_portal_links.parquet
 cross_era_parents <- arrow::read_parquet("../input/tif_elms_to_journal_parent_links.parquet")
 tif_rez <- arrow::read_parquet("../input/tif_rezoning_links.parquet")
 dist_ward <- arrow::read_parquet("../input/tif_district_ward_overlap.parquet")
+proj_timelines <- arrow::read_parquet("../input/tif_project_timelines.parquet")
+sweeps_dy <- arrow::read_parquet("../input/tif_sweeps_district_year.parquet")
 alderman_terms <- read_csv("../input/chicago_alderman_terms.csv", show_col_types = FALSE)
 zoning_measures <- read_csv("../input/alderman_zoning_measures.csv", show_col_types = FALSE)
 rezoning_filings <- read_csv("../input/rezoning_filings.csv",
@@ -41,8 +43,11 @@ audit_rows <- tribble(
     sum(matters$spending_channel == "private_rda"),
     mean(matters$is_substitute[matters$spending_channel == "private_rda"]),
   "RDA_Parser", "rda_ordinances_parsed", nrow(parsed), NA_integer_, NA_real_,
-  "RDA_Parser", "parsed_with_embedded_text", sum(parsed$text_method == "embedded_text"), nrow(parsed), mean(parsed$text_method == "embedded_text"),
+  "RDA_Parser", "parsed_with_embedded_text", sum(startsWith(parsed$text_method, "embedded_")), nrow(parsed), mean(startsWith(parsed$text_method, "embedded_")),
   "RDA_Parser", "parsed_with_ocr", sum(startsWith(parsed$text_method, "ocr_")), nrow(parsed), mean(startsWith(parsed$text_method, "ocr_")),
+  "RDA_Parser", "rda_with_scheduled_completion_date", sum(!is.na(parsed$scheduled_completion_date)), nrow(parsed), mean(!is.na(parsed$scheduled_completion_date)),
+  "RDA_Parser", "rda_originals_with_scheduled_completion_date", sum(!parsed$is_rda_amendment & !is.na(parsed$scheduled_completion_date)),
+    sum(!parsed$is_rda_amendment), mean(!is.na(parsed$scheduled_completion_date[!parsed$is_rda_amendment])),
   "RDA_Parser", "rda_amendments_identified", sum(parsed$is_rda_amendment), nrow(parsed), mean(parsed$is_rda_amendment),
   "RDA_Parser", "rda_amendments_resolved_to_elms_parent", sum(parsed$is_rda_amendment & !is.na(parsed$parent_matter_id)),
     sum(parsed$is_rda_amendment), mean(!is.na(parsed$parent_matter_id[parsed$is_rda_amendment])),
@@ -87,7 +92,19 @@ audit_rows <- tribble(
     sum(!dist_ward$is_single_ward_tif[dist_ward$map_year == 2015L]),
     sum(dist_ward$map_year == 2015L),
     mean(!dist_ward$is_single_ward_tif[dist_ward$map_year == 2015L]),
-  "Pre2010_Journals", "journal_tif_items_total_1984_2010", nrow(journals), NA_integer_, NA_real_,
+  "Pre2010_Journals", "journal_tif_items_total_1984_2010_excl_dec2010", sum(!(journals$overlaps_elms_window %in% TRUE)), NA_integer_, NA_real_,
+  "Timelines", "projects_with_scheduled_completion", sum(!is.na(proj_timelines$implied_scheduled_completion_date)),
+    nrow(proj_timelines), mean(!is.na(proj_timelines$implied_scheduled_completion_date)),
+  "Timelines", "projects_with_actual_completion", sum(!is.na(proj_timelines$actual_completion_date)),
+    nrow(proj_timelines), mean(!is.na(proj_timelines$actual_completion_date)),
+  "Timelines", "projects_with_both_scheduled_and_actual", sum(!is.na(proj_timelines$delay_days_actual_vs_scheduled)),
+    nrow(proj_timelines), mean(!is.na(proj_timelines$delay_days_actual_vs_scheduled)),
+  "Sweeps", "sweeps_district_years_observed_2001_2025", nrow(sweeps_dy), NA_integer_, NA_real_,
+  "Sweeps", "sweeps_district_years_nonzero", sum(sweeps_dy$is_swept, na.rm = TRUE), nrow(sweeps_dy), mean(sweeps_dy$is_swept, na.rm = TRUE),
+  "Annual_Payments", "annual_report_site_rows_located",
+    sum(portal$portal_source == "annual_report_project" & !portal$is_district_level & !is.na(portal$ward)),
+    sum(portal$portal_source == "annual_report_project" & !portal$is_district_level),
+    mean(!is.na(portal$ward[portal$portal_source == "annual_report_project" & !portal$is_district_level])),
   "Pre2010_Journals", "journal_committee_passages", sum(journals$legislative_stage == "committee_passage"),
     nrow(journals), mean(journals$legislative_stage == "committee_passage"),
   "Pre2010_Journals", "journal_introductions_referrals", sum(journals$legislative_stage == "introduction_referral"),
@@ -153,7 +170,7 @@ annual_pay_by_yr <- portal |>
   )
 
 journal_by_yr <- journals |>
-  filter(legislative_stage == "committee_passage", !is.na(year)) |>
+  filter(legislative_stage == "committee_passage", !(overlaps_elms_window %in% TRUE), !is.na(year)) |>
   summarise(
     journal_passages = n(),
     journal_substitutes = sum(is_substitute, na.rm = TRUE),
@@ -171,9 +188,17 @@ spending_by_year <- full_join(journal_by_yr, elms_by_yr, by = c("year", "spendin
 
 SaveData(spending_by_year, c("year", "spending_channel"), "../output/desc_spending_mix_by_year.csv")
 
-# --- 3. Spending mix by alderman (parcel/site-level Portal projects & grants 1998-2026) ---
+# --- 3. Spending mix by alderman (parcel/site-level Portal projects & grants 1984-2026 + located annual payments) ---
 alderman_site <- portal |>
   filter(portal_source %in% c("funded_rda_iga", "sbif", "tifworks"), !is_district_level, !is.na(alderman))
+
+alderman_annual_pay <- portal |>
+  filter(portal_source == "annual_report_project", !is.na(alderman)) |>
+  summarise(
+    annual_report_located_rows = n(),
+    annual_report_actual_payments_2017_2025 = sum(current_year_payments, na.rm = TRUE),
+    .by = alderman
+  )
 
 alderman_mix <- alderman_site |>
   summarise(
@@ -193,6 +218,7 @@ alderman_mix <- alderman_site |>
     wards_served = paste(sort(unique(ward)), collapse = ";"),
     .by = alderman
   ) |>
+  left_join(alderman_annual_pay, by = "alderman", relationship = "one-to-one") |>
   mutate(
     share_dollars_private_rda = if_else(dollars_total > 0, dollars_private_rda / dollars_total, NA_real_),
     share_dollars_public_iga = if_else(dollars_total > 0, dollars_public_iga / dollars_total, NA_real_),
@@ -306,8 +332,9 @@ overlap_summary <- tif_rez |>
 
 SaveData(overlap_summary, c("tif_source", "tif_spending_channel", "window"), "../output/desc_tif_rezoning_overlap.csv")
 
-# --- 7. Pre-2010 Council Journals legislative summary (1984-2010) ---
+# --- 7. Pre-2010 Council Journals legislative summary (1984-2010, strictly excluding >= Dec 1, 2010 eLMS overlap) ---
 pre2010_summary <- journals |>
+  filter(!(overlaps_elms_window %in% TRUE)) |>
   summarise(
     n_passages = sum(legislative_stage == "committee_passage"),
     n_introductions = sum(legislative_stage == "introduction_referral"),
@@ -325,9 +352,33 @@ pre2010_summary <- journals |>
     mean_days_intro_to_passage = mean(days_intro_to_passage[legislative_stage == "committee_passage"], na.rm = TRUE),
     p75_days_intro_to_passage = as.numeric(quantile(days_intro_to_passage[legislative_stage == "committee_passage"], 0.75, na.rm = TRUE)),
     n_stated_cap = sum(legislative_stage == "committee_passage" & !is.na(stated_tif_cap)),
+    n_scheduled_comp_date = sum(legislative_stage == "committee_passage" & !is.na(scheduled_completion_date)),
     .by = spending_channel
   ) |>
   arrange(desc(n_passages))
 
 SaveData(pre2010_summary, "spending_channel", "../output/desc_pre2010_journals_summary.csv")
+
+# --- 8. Proposed vs. Actual Project Timelines Summary (1984-2026; funded_rda_iga master to avoid iekz-rtng overlap) ---
+timelines_summary <- proj_timelines |>
+  filter(portal_source == "funded_rda_iga") |>
+  summarise(
+    n_projects = n(),
+    n_with_proposal_review = sum(!is.na(proposal_review_date)),
+    n_with_scheduled_comp = sum(!is.na(implied_scheduled_completion_date)),
+    n_with_explicit_sched_date = sum(scheduled_completion_source == "explicit_rda_calendar_date"),
+    n_with_actual_comp = sum(!is.na(actual_completion_date)),
+    n_with_portal_coc = sum(actual_completion_source == "portal_coc_date"),
+    n_with_ar_transition_comp = sum(actual_completion_source == "annual_report_active_to_completed_transition"),
+    n_with_both_sched_and_actual = sum(!is.na(delay_days_actual_vs_scheduled)),
+    share_completed_on_time = mean(completed_on_time, na.rm = TRUE),
+    med_delay_months = median(delay_months_actual_vs_scheduled, na.rm = TRUE),
+    mean_delay_months = mean(delay_months_actual_vs_scheduled, na.rm = TRUE),
+    p75_delay_months = as.numeric(quantile(delay_months_actual_vs_scheduled, 0.75, na.rm = TRUE)),
+    n_with_deadline_ext_amendment = sum(has_deadline_extension, na.rm = TRUE),
+    .by = c(era, spending_channel)
+  ) |>
+  arrange(era, spending_channel)
+
+SaveData(timelines_summary, c("era", "spending_channel"), "../output/desc_project_timelines_summary.csv")
 cat("Phase 1 descriptive summary tables complete.\n")

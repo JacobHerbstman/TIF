@@ -1,0 +1,25 @@
+File: tif_investment_committee_decisions.csv
+Rows: 1698
+Columns: 15
+SHA-256 (saved bytes): c8613656d64c3923f9a8e9d2585d6a08dd1e12f94709f432047d4aaf32aec257
+Key: not declared in this report
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+             column inferred_type non_missing distinct  min          max               mean                  sd
+            project       VARCHAR        1698      897    -            -                  -                   -
+         department       VARCHAR        1698       11    -            -                  -                   -
+   improvement_type       VARCHAR        1698       11    -            -                  -                   -
+            address       VARCHAR        1183      782    -            -                  -                   -
+       location_tif       VARCHAR        1698      144    -            -                  -                   -
+location_tif_number       VARCHAR        1698      131    -            -                  -                   -
+        funding_tif       VARCHAR        1698      145    -            -                  -                   -
+ funding_tif_number       VARCHAR        1698      131    -            -                  -                   -
+    project_summary       VARCHAR        1692      773    -            -                  -                   -
+        tif_request        DOUBLE        1698      633  1.0  950000000.0 2917738.9522202592   23885398.39451096
+ total_project_cost        DOUBLE        1698      554  1.0 3600000000.0 10631253.186613662   90004853.41706927
+  percentage_of_tif        DOUBLE        1698       81 0.01          1.0 0.8162956419316839 0.32548409129715866
+   tic_meeting_date     TIMESTAMP        1698       65    -            -                  -                   -
+       tic_decision       VARCHAR        1698        5    -            -                  -                   -
+           location       VARCHAR        1413      671    -            -                  -                   -

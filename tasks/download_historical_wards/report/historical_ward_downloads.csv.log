@@ -1,0 +1,20 @@
+File: historical_ward_downloads.csv
+Rows: 4
+Columns: 10
+SHA-256 (saved bytes): 50af139ea0813772286fb2cd35fe397679752d49ed3a41c07d46e6f765d1e97d
+Key: slug
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+         column inferred_type non_missing distinct    min     max      mean                 sd
+           slug       VARCHAR           4        4      -       -         -                  -
+       map_year        BIGINT           4        4   1981    1998   1989.25 7.3654599313281475
+   service_name       VARCHAR           4        4      -       -         -                  -
+    description       VARCHAR           4        4      -       -         -                  -
+            url       VARCHAR           4        4      -       -         -                  -
+   raw_features        BIGINT           4        2     50      51     50.25 0.5000000000000006
+validated_wards        BIGINT           4        1     50      50      50.0                0.0
+          bytes        BIGINT           4        4 149796 1915724 710224.75  812362.2959564183
+         sha256       VARCHAR           4        4      -       -         -                  -
+   retrieved_on          DATE           4        1      -       -         -                  -

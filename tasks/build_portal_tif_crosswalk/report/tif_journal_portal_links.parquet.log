@@ -1,7 +1,7 @@
 File: tif_journal_portal_links.parquet
 Rows: 210
 Columns: 20
-SHA-256 (saved bytes): 7b5bd73a6cebd53da4bf816cb4ecf6819570e70857a2225b0ee7bd4ebb6de1e0
+SHA-256 (saved bytes): 30c4f5bca63b575739ef6f84f0b20fd06e3282a30f10ca8814dd3a035c1c2ad5
 Key: portal_record_id, journal_item_id
 Types: Stored Parquet schema.
 Distinct counts: exact (exact up to 100,000 rows).
@@ -27,4 +27,4 @@ journal_days_intro_to_passage       INTEGER         149       33       0        
            journal_yeas_count       INTEGER         189       12      36         50   46.354497354497354    2.55081200801998
            journal_nays_count       INTEGER         197        2       0          1 0.005076142131979695 0.07124704998790964
    journal_has_rule14_recusal       BOOLEAN         210        2       -          -                    -                   -
-       journal_stated_tif_cap        DOUBLE         117       94 60000.0 79996614.0    8065683.215213676  14349340.048473686
+       journal_stated_tif_cap        DOUBLE         159      122 60000.0 79996614.0    6961603.542012579  12872330.561251609

@@ -11,6 +11,7 @@
 source("../../setup_environment/code/packages.R")
 source("../../shared/code/save_data.R")
 source("../../shared/code/normalize_chicago_address.R")
+source("../../shared/code/extract_rda_timelines.R")
 
 # Read via DuckDB to avoid Arrow's 100 MB Thrift footer string-statistics limit on 45k full-page texts
 con <- DBI::dbConnect(duckdb::duckdb())
@@ -141,7 +142,7 @@ find_preceding_headline <- function(pre_txt) {
       if (start_pos <= n_nn) break else next
     }
     upper_share <- nchar(gsub("[^A-Z]", "", letters_only)) / nchar(letters_only)
-    if (upper_share >= 0.72 && !grepl("^(WHEREAS|SECTION\\s+[0-9]|EXHIBIT\\s+[A-Z]|CHICAGO,|OFFICE\\s+OF\\s+THE\\s+MAYOR|TO\\s+THE\\s+HONORABLE|RESPECTFULLY\\s+SUBMITTED|EDWARD\\s+M\\.|RICHARD\\s+M\\.)", ln)) {
+    if (upper_share >= 0.72 && !grepl("^(WHEREAS|SECTION\\s+[0-9]|EXHIBIT\\s+[A-Z]|CHICAGO,|OFFICE\\s+OF\\s+THE\\s+MAYOR|TO\\s+THE\\s+HONORABLE|RESPECTFULLY\\s+SUBMITTED|EDWARD\\s+M\\.|RICHARD\\s+M\\.|LEGEND|SITE\\s+P|SCALE:|TIF\\s+BOUNDARY|BOUNDARY\\s+LINE)", ln)) {
       start_pos <- p
     } else if (start_pos <= n_nn) {
       break
@@ -153,6 +154,10 @@ find_preceding_headline <- function(pre_txt) {
   kept_lines <- trimws(raw_lines[non_noise_idx[start_pos:n_nn]])
   hd <- str_squish(paste(kept_lines, collapse = " "))
   hd <- str_squish(gsub("\\[[A-Za-z0-9, -]+\\]$", "", hd))
+  if (grepl("^(?:LEGEND|SITE\\s+P|SCALE:|\\.L\\.\\.X|TIF\\s+BOUNDARY|BOUNDARY\\s+)", hd, ignore.case = TRUE)) {
+    hd <- sub("^.*?(?=(?:DESIGNATION\\s+OF|AUTHORIZATION\\s+FOR|EXECUTION\\s+OF|AMENDMENT\\s+OF|APPROVAL\\s+FOR|INTERGOVERNMENTAL\\s+AGREEMENT))", "", hd, perl = TRUE)
+    hd <- str_squish(hd)
+  }
   if (nchar(hd) < 10L) return(list(title = NA_character_, start_offset = n_ch + 1L))
   list(title = substr(hd, 1L, 450L), start_offset = line_starts[non_noise_idx[start_pos]])
 }
@@ -447,6 +452,7 @@ classify_one_item <- function(i) {
   channel <- case_when(
     has_sbif ~ "sbif",
     is_prog ~ "tif_admin_or_plan",
+    has_iga & grepl("intergovernmental", tl) ~ "public_iga",
     is_city_land_sale ~ "tif_admin_or_plan",
     has_iga & !(has_rda & !grepl("intergovernmental", tl)) ~ "public_iga",
     has_rda & !grepl("redevelopment\\s+project\\s+and\\s+plan|redevelopment\\s+plan\\s+and\\s+project|designation\\s+of\\s+[^.;]{2,60}?\\s+redevelopment\\s+project\\s+area|annual\\s+report|\\baudit\\b|municipal\\s+code", tl) ~ "private_rda",
@@ -583,22 +589,24 @@ classify_one_item <- function(i) {
     if (!is.na(m_dev2[1, 2])) dev_ent <- str_squish(gsub("(?i)^WHEREAS,\\s*", "", m_dev2[1, 2], perl = TRUE))
   }
 
-  # Addresses & PINs
-  addr_raw <- unique(c(str_extract_all(title_txt, addr_re)[[1]], str_extract_all(substr(clean_txt, 1L, min(18000L, nchar(clean_txt))), addr_re)[[1]]))
+  # Addresses & PINs (first collapse OCR-spaced digits like "3 4 3 SOUTH DEARBORN" -> "343 SOUTH DEARBORN")
+  title_addr_clean <- collapse_ocr_spaced_street_nums(title_txt)
+  body_addr_clean <- collapse_ocr_spaced_street_nums(substr(clean_txt, 1L, min(24000L, nchar(clean_txt))))
+  addr_raw <- unique(c(str_extract_all(title_addr_clean, addr_re)[[1]], str_extract_all(body_addr_clean, addr_re)[[1]]))
   addr_norm <- unique(na.omit(normalize_address(addr_raw)))
   addr_norm <- head(addr_norm[!grepl("^121 N LA ?SALLE ST", addr_norm)], 25L)
   pins_found <- head(unique(str_extract_all(clean_txt, pin_re)[[1]]), 60L)
 
-  # For pre-2010 RDA amendments, read up to 35 full contiguous PDF pages from the Journal PDF
-  # (stopping at the next committee report) so Exhibit A cap/deadline revisions aren't truncated
-  # when interior Exhibit pages don't repeat TIF keywords.
+  # For ALL pre-2010 private_rda committee passages (both original RDAs and amendments), read up to 50
+  # contiguous PDF pages from the Journal PDF (stopping at the next committee report) so Section 3.01
+  # scheduled completion dates, Section 4.03 caps, budgets, and Exhibit A revisions are captured in full.
   amend_full_txt <- clean_txt
-  if (is_rda_amend && row$legislative_stage == "committee_passage") {
+  if (channel == "private_rda" && row$legislative_stage == "committee_passage") {
     jpdf <- file.path("../input/journal_pdfs", paste0(row$journal_id, ".pdf"))
     if (file.exists(jpdf)) {
       p1 <- as.integer(row$pdf_page_start)
       raw_ex <- suppressWarnings(system2(
-        "pdftotext", c("-f", as.character(p1), "-l", as.character(p1 + 35L), jpdf, "-"),
+        "pdftotext", c("-f", as.character(p1), "-l", as.character(p1 + 50L), jpdf, "-"),
         stdout = TRUE, stderr = FALSE
       ))
       ex_str <- str_squish(strip_journal_headers(paste(raw_ex, collapse = "\n")))
@@ -609,6 +617,20 @@ classify_one_item <- function(i) {
       }
       if (nchar(ex_str) > nchar(amend_full_txt)) amend_full_txt <- ex_str
     }
+  }
+
+  sched <- if (channel == "private_rda" && row$legislative_stage == "committee_passage") {
+    extract_rda_schedule_and_terms(amend_full_txt, ref_date = row$meeting_date)
+  } else {
+    list(
+      scheduled_commencement_date = as.Date(NA),
+      scheduled_completion_date = as.Date(NA),
+      scheduled_completion_months = NA_integer_,
+      sec403_city_funds_cap = NA_real_,
+      total_project_budget = NA_real_,
+      jobs_covenant_fte = NA_integer_,
+      affordable_units_covenant = NA_integer_
+    )
   }
 
   # Stated TIF cap & old/new caps (handles spelled-out amounts before ($X) and redline delete/insert)
@@ -658,6 +680,12 @@ classify_one_item <- function(i) {
       }
     }
   }
+  if (is.na(stated_cap) && !is.na(sched$sec403_city_funds_cap)) {
+    stated_cap <- sched$sec403_city_funds_cap
+  }
+  if (is.na(stated_cap) && !is.na(new_cap)) {
+    stated_cap <- new_cap
+  }
 
   # Change types & completion dates for pre-2010 RDA amendments (guard against TIF district expiration dates)
   old_comp_dt <- as.Date(NA)
@@ -703,6 +731,7 @@ classify_one_item <- function(i) {
     journal_id = row$journal_id,
     year = row$year,
     meeting_date = row$meeting_date,
+    overlaps_elms_window = row$meeting_date >= as.Date("2010-12-01"),
     meeting_type = row$meeting_type,
     legislative_stage = row$legislative_stage,
     committee_name = row$committee_name,
@@ -730,6 +759,12 @@ classify_one_item <- function(i) {
     property_addresses = list(addr_norm),
     pins = list(pins_found),
     change_types = list(ctypes),
+    scheduled_commencement_date = sched$scheduled_commencement_date,
+    scheduled_completion_date = sched$scheduled_completion_date,
+    scheduled_completion_months = sched$scheduled_completion_months,
+    total_project_budget = sched$total_project_budget,
+    jobs_covenant_fte = sched$jobs_covenant_fte,
+    affordable_units_covenant = sched$affordable_units_covenant,
     stated_tif_cap = stated_cap,
     old_tif_cap = old_cap,
     new_tif_cap = new_cap,

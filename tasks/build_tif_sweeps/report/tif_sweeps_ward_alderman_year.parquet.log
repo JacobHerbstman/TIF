@@ -1,0 +1,29 @@
+File: tif_sweeps_ward_alderman_year.parquet
+Rows: 1127
+Columns: 19
+SHA-256 (saved bytes): 05396f2334301408a653233a730c594a95d25ba5b077676ca4c74f2fb073442e
+Key: ward, report_year
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                            column inferred_type non_missing distinct                  min                 max                   mean                   sd
+                              ward       INTEGER        1127       49                    1                  50     25.183673469387756   14.411146872016047
+                       report_year       INTEGER        1127       23                 2001                2025     2012.7826086956522    7.480569212724458
+                       mayoral_era       VARCHAR        1127        4                    -                   -                      -                    -
+                     ward_map_year       INTEGER        1127        4                 1998                2023      2008.304347826087     7.98959184705108
+                n_tifs_overlapping       INTEGER        1127       18                    1                  18     6.0727595385980475   2.9399003314739844
+                      n_tifs_swept       INTEGER        1127       13                    0                  12     1.0523513753327418    1.760003448662294
+                n_single_ward_tifs       INTEGER        1127        7                    0                   6     1.2919254658385093   1.2512716521795229
+          n_single_ward_tifs_swept       INTEGER        1127        5                    0                   4    0.19077196095829635   0.5297407358713629
+         surplus_swept_apportioned        DOUBLE        1127      448                  0.0      215846086.8326     3113752.7625257336    16003028.41106516
+     available_balance_apportioned        DOUBLE        1127     1127        -2749698.8221   883689159.5002999     36633114.417893805    78189383.33252841
+        ending_balance_apportioned        DOUBLE        1127     1127        -2749698.8221   676346392.8902999     33519361.655368056    66042825.86840088
+    surplus_swept_single_ward_only        DOUBLE        1127      157                  0.0         123190169.0       855114.544809228    7032310.909725411
+available_balance_single_ward_only        DOUBLE        1127      767           -2761019.0         366425955.0      7920548.763087844     22183815.1226321
+           sweep_share_apportioned        DOUBLE        1125      448                  0.0  0.9210218811734127    0.02950838446331211  0.08155498336037764
+      sweep_share_single_ward_only        DOUBLE         765      156                  0.0                 1.0    0.03554357829423973  0.12657051135401265
+                          alderman       VARCHAR        1125      128                    -                   -                      -                    -
+             alderman_stall_shrunk        DOUBLE         668       57 -0.05802601689509931 0.07318934555792865  -0.005930877074459228 0.030239900740643068
+             alderman_delay_shrunk        DOUBLE         668       57 -0.03034997703588732 0.04685723869486758 -0.0006866223855977865  0.01592321439489519
+   alderman_downzoning_rate_shrunk        DOUBLE        1030       80  0.06346331114702697   3.840871732775222     0.7217883193858908   0.6523085481570341

@@ -1,7 +1,7 @@
 File: desc_spending_mix_by_year.csv
 Rows: 159
 Columns: 16
-SHA-256 (saved bytes): 94db9c84c1fc61fbbb2d218db52deebf9cdfdd625ea255dfb5c36248a48e4757
+SHA-256 (saved bytes): 4ab9cd0ce3bcadc60fc9bd44c9968330650733cf5e76bf0f7d213e453f1169ee
 Key: year, spending_channel
 Types: DuckDB inference from the complete saved CSV.
 Distinct counts: exact (exact up to 100,000 rows).
@@ -10,11 +10,11 @@ Row counts, non-missing counts, and declared-key checks: exact.
                         column inferred_type non_missing distinct      min          max               mean                 sd
                           year        BIGINT         159       43     1984         2026 2008.7924528301887 11.397354496336618
               spending_channel       VARCHAR         159        5        -            -                  -                  -
-              journal_passages        BIGINT          79       39        1          138 22.253164556962027 31.473419128719737
-           journal_substitutes        BIGINT          79       12        0           20 1.8227848101265822  3.241396872317377
+              journal_passages        BIGINT          79       38        1          138 22.139240506329113  31.07836834363982
+           journal_substitutes        BIGINT          79       12        0           20 1.7974683544303798  3.200079112946104
         journal_rda_amendments        BIGINT          79        8        0            8 0.5316455696202531 1.4661605452894486
-       journal_rule14_recusals        BIGINT          79       12        0           11 2.7974683544303796   3.33735557388628
-          journal_med_lag_days        DOUBLE          64       28      0.0        194.0         33.0390625 25.973323415879474
+       journal_rule14_recusals        BIGINT          79       12        0           11 2.7721518987341773 3.2892574451893437
+          journal_med_lag_days        DOUBLE          64       28      0.0        194.0            32.9375  25.96235064075768
                elms_ordinances        BIGINT          66       29        1           72 15.606060606060606 12.788069906546959
                    elms_passed        BIGINT          66       29        0           72 14.742424242424242 12.565288702870308
               elms_substitutes        BIGINT          66        8        0            9 1.6818181818181819 2.2199036078109398

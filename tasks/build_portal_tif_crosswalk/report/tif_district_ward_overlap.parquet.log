@@ -1,19 +1,20 @@
 File: tif_district_ward_overlap.parquet
-Rows: 525
-Columns: 9
-SHA-256 (saved bytes): 3603fddcab082994b7e2914eab15381fb85eb4595d3090fb7fc3989083a44cfd
+Rows: 1302
+Columns: 10
+SHA-256 (saved bytes): 7912f8e71aa16ab81fa884d74fb38d404391959a06744f945bcac3f546da12f6
 Key: tif_ref, map_year
 Types: Stored Parquet schema.
 Distinct counts: exact (exact up to 100,000 rows).
 Row counts, non-missing counts, and declared-key checks: exact.
 
-                 column inferred_type non_missing distinct                 min                max               mean                  sd
-                tif_ref       VARCHAR         525      175                   -                  -                  -                   -
-           tif_district       VARCHAR         525      175                   -                  -                  -                   -
-        boundary_source       VARCHAR         525        2                   -                  -                  -                   -
-    n_wards_overlapping       INTEGER         525        7                   1                  8 2.1161904761904764  1.1606726637393818
-             wards_list       VARCHAR         525      208                   -                  -                  -                   -
-           primary_ward       INTEGER         525       49                   1                 50  22.69904761904762  14.391237893206863
-primary_ward_area_share        DOUBLE         525      460 0.22389936308427577 1.0000000000002927 0.8277410675339256 0.19735363124194213
-     is_single_ward_tif       BOOLEAN         525        2                   -                  -                  -                   -
-               map_year       INTEGER         525        3                2003               2023 2013.6666666666667   8.227057698320912
+                 column inferred_type non_missing distinct                 min               max               mean                  sd
+               map_year       INTEGER        1302        7                1981              2023 1999.7142857142858  14.083906742110191
+                tif_ref       VARCHAR        1302      186                   -                 -                  -                   -
+           tif_district       VARCHAR        1302      186                   -                 -                  -                   -
+        boundary_source       VARCHAR        1302        3                   -                 -                  -                   -
+    n_wards_overlapping       INTEGER        1302        7                   1                 8                2.0     1.1096668382579
+             wards_list       VARCHAR        1302      313                   -                 -                  -                   -
+       ward_shares_list       VARCHAR        1302      892                   -                 -                  -                   -
+           primary_ward       INTEGER        1302       49                   1                50  23.14516129032258  14.771369686861314
+primary_ward_area_share        DOUBLE        1302     1029 0.08692830334175702 1.000000000000549 0.8418972623948121 0.19853776099741957
+     is_single_ward_tif       BOOLEAN        1302        2                   -                 -                  -                   -

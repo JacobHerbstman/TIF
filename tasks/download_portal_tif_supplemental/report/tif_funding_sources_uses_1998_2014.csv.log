@@ -1,0 +1,16 @@
+File: tif_funding_sources_uses_1998_2014.csv
+Rows: 9815
+Columns: 6
+SHA-256 (saved bytes): 4e5aa445831bbf0cb94615c3578ff2f8d303761a0ee94d63c13305afdbf75ab4
+Key: not declared in this report
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+    column inferred_type non_missing distinct          min         max              mean                 sd
+        fy        BIGINT        9815       17         1998        2014  2008.37890983189 3.8309476647040244
+tif_number       VARCHAR        9815      173            -           -                 -                  -
+  tifnamel       VARCHAR        9815      173            -           -                 -                  -
+      type       VARCHAR        9815        6            -           -                 -                  -
+ afa_group       VARCHAR        9815       14            -           -                 -                  -
+    amount        DOUBLE        9815     9129 -168521124.0 137001556.0 114766.4780438105  5670500.315491222

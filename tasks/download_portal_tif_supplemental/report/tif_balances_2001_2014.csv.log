@@ -1,0 +1,15 @@
+File: tif_balances_2001_2014.csv
+Rows: 4139
+Columns: 5
+SHA-256 (saved bytes): 75e17ab871f72e55573a2279d5750916c8e01d61226f2a5fb05c6789ccdb4ab4
+Key: not declared in this report
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+     column inferred_type non_missing distinct        min         max              mean                 sd
+fiscal_year        BIGINT        4139       14       2001        2014 2007.840541193525 3.9033996778318314
+    tif_ref       VARCHAR        4139      173          -           -                 -                  -
+   tif_name       VARCHAR        4139      173          -           -                 -                  -
+    balance       VARCHAR        4139        2          -           -                 -                  -
+     amount        DOUBLE        4139     2013 -2761019.0 254990539.0   7860107.0113554 18670651.216092624

@@ -1,0 +1,27 @@
+File: tif_request_review.csv
+Rows: 274
+Columns: 17
+SHA-256 (saved bytes): fc6df9320d9836613c05b7369437f6b6e22fd61d0af84c28ce8b2c07080c9d99
+Key: not declared in this report
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+             column inferred_type non_missing distinct  min       max               mean                  sd
+              title       VARCHAR         274      245    -         -                  -                   -
+    requesting_dept       VARCHAR         274        8    -         -                  -                   -
+   improvement_type       VARCHAR         274        7    -         -                  -                   -
+    project_address       VARCHAR         168      159    -         -                  -                   -
+    address_details       VARCHAR         118       66    -         -                  -                   -
+         tif_dist_1       VARCHAR         274       86    -         -                  -                   -
+      tif_dist_1_id       VARCHAR         274       86    -         -                  -                   -
+         tif_dist_2       VARCHAR          47       37    -         -                  -                   -
+             ward_s       VARCHAR         274      105    -         -                  -                   -
+project_description       VARCHAR         274      211    -         -                  -                   -
+current_tif_request        BIGINT         274      140 5253 424913538  8024454.627737226   37546527.41912274
+total_project_costs        BIGINT         274      167 5253 424913538 16096241.645985402  49052600.897770636
+  percentage_of_tif        DOUBLE         274       57 0.03      3.43 0.8074087591240873 0.34440616312389366
+         trr_status       VARCHAR         274        2    -         -                  -                   -
+     submitted_date     TIMESTAMP         274       92    -         -                  -                   -
+final_decision_date     TIMESTAMP         274       55    -         -                  -                   -
+           location       VARCHAR         271      154    -         -                  -                   -

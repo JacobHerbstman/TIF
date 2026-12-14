@@ -1,0 +1,21 @@
+File: elms_rda_exhibit_manifest.csv
+Rows: 123
+Columns: 11
+SHA-256 (saved bytes): f400ec9b10e803a2add2b64881a224c9b186b23e054ec47acabd2dcfad0d3ec6
+Key: matter_id
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+         column inferred_type non_missing distinct  min     max               mean                sd
+      matter_id       VARCHAR         123      123    -       -                  -                 -
+  record_number       VARCHAR         123      123    -       -                  -                 -
+attachment_type       VARCHAR         123        3    -       -                  -                 -
+      file_name       VARCHAR         123      123    -       -                  -                 -
+          score        BIGINT         123        6   20      85 52.479674796747965 24.57319264187475
+            url       VARCHAR         123      123    -       -                  -                 -
+  source_status       VARCHAR         123        1    -       -                  -                 -
+     local_file       VARCHAR         123      123    -       -                  -                 -
+          bytes        BIGINT         123      123 3025 6713249 1693498.3089430893 1534707.105053141
+         sha256       VARCHAR         123      123    -       -                  -                 -
+   retrieved_on          DATE         123        1    -       -                  -                 -

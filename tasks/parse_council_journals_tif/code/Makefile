@@ -10,6 +10,7 @@ include ../../shared/code/generic.make
 	$(R) $<
 
 ../output/journal_tif_ordinances.parquet: parse_journal_tif_ordinances.R \
+	../../shared/code/extract_rda_timelines.R \
 	../output/journal_tif_pages.parquet \
 	../input/journal_pdfs | $(OOPR)
 	$(R) $<

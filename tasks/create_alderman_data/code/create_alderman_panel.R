@@ -1,9 +1,10 @@
 # setwd("tasks/create_alderman_data/code")
-# Chicago's aldermen by ward: hand-researched terms (../adjudication/alderman_terms.csv, from January 1, 1998),
-# cut at the end of panel_end_month, and a monthly ward panel from panel_start, each month credited to the alderman
-# who served most of it.
+# Chicago's aldermen by ward: hand-researched and Council-Journal-verified terms
+# (../adjudication/alderman_terms.csv, from May 1983 through Sep 2026), cut at the
+# end of panel_end_month, and a monthly ward panel from panel_start (1984-01-01),
+# each month credited to the alderman who served most of it.
 panel_end_month <- "2026-09"
-panel_start <- as.Date("1998-01-01")
+panel_start <- as.Date("1984-01-01")
 
 source("../../setup_environment/code/packages.R")
 source("../../shared/code/save_data.R")

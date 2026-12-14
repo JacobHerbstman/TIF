@@ -1,40 +1,49 @@
 File: elms_tif_amendment_parsed.parquet
 Rows: 316
-Columns: 30
-SHA-256 (saved bytes): ebc860c7f2a60e16ed003a79cd71d4e1c9c58f541836c4a6237358e7976abee0
+Columns: 39
+SHA-256 (saved bytes): 1b7ec405eebec5cb82e5a58932f1883ab8f8924a5b5b6ffec2ff68fd4310ce95
 Key: matter_id
 Types: Stored Parquet schema.
 Distinct counts: exact (exact up to 100,000 rows).
 Row counts, non-missing counts, and declared-key checks: exact.
 
-                 column inferred_type non_missing distinct       min         max               mean                 sd
-              matter_id       VARCHAR         316      316         -           -                  -                  -
-          record_number       VARCHAR         316      316         -           -                  -                  -
-              file_year       INTEGER         316       17      2010        2026  2018.876582278481  5.040215008282109
-      introduction_date          DATE         316      146         -           -                  -                  -
-      final_action_date          DATE         305      139         -           -                  -                  -
-            passed_flag       BOOLEAN         316        2         -           -                  -                  -
-          is_substitute       BOOLEAN         316        2         -           -                  -                  -
-               pdf_file       VARCHAR         316      314         -           -                  -                  -
-              pdf_pages       INTEGER         316      156         1         721 107.14240506329114 120.41286900285571
-            text_method       VARCHAR         316        3         -           -                  -                  -
-        extracted_chars       INTEGER         316      316      2750      209163 53687.237341772154  38631.07709682646
-       is_rda_amendment       BOOLEAN         316        2         -           -                  -                  -
-     amendment_sequence       VARCHAR         316        7         -           -                  -                  -
-parent_ordinance_number       VARCHAR           2        1         -           -                  -                  -
-  parent_ordinance_date          DATE          50       40         -           -                  -                  -
-   parent_journal_pages       VARCHAR          35       33         -           -                  -                  -
-       parent_matter_id       VARCHAR          24       21         -           -                  -                  -
-    parent_match_method       VARCHAR          43        4         -           -                  -                  -
-      tif_district_name       VARCHAR         183       94         -           -                  -                  -
-       developer_entity       VARCHAR         265      248         -           -                  -                  -
-     property_addresses     VARCHAR[]         316      241         -           -                  -                  -
-                   pins     VARCHAR[]         316       97         -           -                  -                  -
-           change_types     VARCHAR[]         316       12         -           -                  -                  -
-         stated_tif_cap        DOUBLE         150       98  202500.0 551200000.0  9788495.255466668  45104985.78953175
-            old_tif_cap        DOUBLE           4        4 3600000.0  31500000.0         12612500.0 12773434.346329886
-            new_tif_cap        DOUBLE           4        4 5500000.0  26100000.0         11450000.0  9823271.688529573
-    old_completion_date          DATE           2        2         -           -                  -                  -
-    new_completion_date          DATE           8        8         -           -                  -                  -
-defers_terms_to_exhibit       BOOLEAN         316        2         -           -                  -                  -
-        recital_snippet       VARCHAR         316      290         -           -                  -                  -
+                     column inferred_type non_missing distinct       min         max               mean                 sd
+                  matter_id       VARCHAR         316      316         -           -                  -                  -
+              record_number       VARCHAR         316      316         -           -                  -                  -
+                  file_year       INTEGER         316       17      2010        2026  2018.876582278481  5.040215008282109
+          introduction_date          DATE         316      146         -           -                  -                  -
+          final_action_date          DATE         305      139         -           -                  -                  -
+                passed_flag       BOOLEAN         316        2         -           -                  -                  -
+              is_substitute       BOOLEAN         316        2         -           -                  -                  -
+                   pdf_file       VARCHAR         316      314         -           -                  -                  -
+                  pdf_pages       INTEGER         316      156         1         721 107.14240506329114 120.41286900285571
+                text_method       VARCHAR         316        3         -           -                  -                  -
+               exhibit_file       VARCHAR          75       75         -           -                  -                  -
+              exhibit_pages       INTEGER          75       46         1         112              47.92  27.10029420404778
+        exhibit_text_method       VARCHAR         316        4         -           -                  -                  -
+            extracted_chars       INTEGER         316      315      4052     2109120  273280.0759493671  278440.9566141514
+           is_rda_amendment       BOOLEAN         316        2         -           -                  -                  -
+         amendment_sequence       VARCHAR         316        7         -           -                  -                  -
+    parent_ordinance_number       VARCHAR           2        1         -           -                  -                  -
+      parent_ordinance_date          DATE          49       39         -           -                  -                  -
+       parent_journal_pages       VARCHAR          35       33         -           -                  -                  -
+           parent_matter_id       VARCHAR          24       21         -           -                  -                  -
+        parent_match_method       VARCHAR          43        4         -           -                  -                  -
+          tif_district_name       VARCHAR         195       96         -           -                  -                  -
+           developer_entity       VARCHAR         265      248         -           -                  -                  -
+         property_addresses     VARCHAR[]         316      248         -           -                  -                  -
+                       pins     VARCHAR[]         316      141         -           -                  -                  -
+               change_types     VARCHAR[]         316       26         -           -                  -                  -
+scheduled_commencement_date          DATE          42       36         -           -                  -                  -
+  scheduled_completion_date          DATE          69       55         -           -                  -                  -
+scheduled_completion_months       INTEGER          84       14         6         118  26.38095238095238 12.700350779620846
+       total_project_budget        DOUBLE         100       92  250000.0 263151638.0      33477770.1666 40817295.160071254
+          jobs_covenant_fte       INTEGER          10       10        20         278              107.7   81.3170065580107
+  affordable_units_covenant       INTEGER          12       10         2          90              39.75 31.328537672979134
+             stated_tif_cap        DOUBLE         207      129    5000.0 551200000.0 14764171.069178745  46766928.76133257
+                old_tif_cap        DOUBLE           5        4 3600000.0  31500000.0         10810000.0 11773508.398094427
+                new_tif_cap        DOUBLE           5        4 5500000.0  26100000.0         10260000.0   8913641.23128141
+        old_completion_date          DATE           2        2         -           -                  -                  -
+        new_completion_date          DATE          16       14         -           -                  -                  -
+    defers_terms_to_exhibit       BOOLEAN         316        2         -           -                  -                  -
+            recital_snippet       VARCHAR         316      290         -           -                  -                  -

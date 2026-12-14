@@ -1,0 +1,42 @@
+File: tif_sweeps_district_year.parquet
+Rows: 3252
+Columns: 32
+SHA-256 (saved bytes): 2102f9d169d50cec4c08aea3914ae8c15d51401283b604b0c2dc3379168d9346
+Key: tif_number, report_year
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                          column inferred_type non_missing distinct                  min                 max                   mean                  sd
+                      tif_number       VARCHAR        3252      186                    -                   -                      -                   -
+                     report_year       INTEGER        3252       23                 2001                2025     2012.5393603936038   7.132139488172567
+                    tif_district       VARCHAR        3252      215                    -                   -                      -                   -
+                  source_dataset       VARCHAR        3252        2                    -                   -                      -                   -
+               beginning_balance        DOUBLE        3251     3011             -52391.0         362514011.0     10735240.280529069   24112785.37614859
+          property_tax_increment        DOUBLE        1181     1154            -139773.0         211363276.0      6831578.476714648  17000561.905941434
+                  total_revenues        DOUBLE        3252     3101            -172842.0         213712216.0      5007145.343480934   13578254.46592135
+              total_expenditures        DOUBLE        3252     2947                  0.0         365526448.0     2446510.1254612547    9736157.56884537
+                   transfers_net        DOUBLE        3252      498          -45300000.0         110169265.0     318715.46494464943   3897244.180925967
+             surplus_distributed        DOUBLE        3252      524                  0.0         155071461.0     1080259.9793972939   7255562.550683906
+                  ending_balance        DOUBLE        3252     3059           -2761019.0         400438004.0     11627331.229397293   25924597.79305238
+        designated_project_costs        DOUBLE        1181     1128           -4864620.0         335681538.0     14770882.558001693  26650711.832949113
+    undesignated_surplus_deficit        DOUBLE        1181      330                  0.0         155071461.0      2955490.613886537  12535085.521957781
+                     mayoral_era       VARCHAR        3252        4                    -                   -                      -                   -
+                   ward_map_year       INTEGER        3252        4                 1998                2023     2007.8573185731857   7.638917417432987
+                        is_swept       BOOLEAN        3252        2                    -                   -                      -                   -
+     available_balance_pre_sweep        DOUBLE        3252     3109           -2761019.0         474466347.0     12707591.208794588   30191055.04448127
+sweep_share_of_available_balance        DOUBLE        3106      510                  0.0                 1.0   0.036544677580275305 0.14313925051117243
+                      tif_status       VARCHAR        3239        4                    -                   -                      -                   -
+                designation_year       INTEGER        3239       32                 1984                2022     2000.2587218277247   5.507510485182956
+                 expiration_year       INTEGER        3239       33                 2008                2046      2024.414942883606   6.437141224299896
+             n_wards_overlapping       INTEGER        3252        7                    1                   8     2.1045510455104552  1.1073497704689461
+                      wards_list       VARCHAR        3252      221                    -                   -                      -                   -
+                ward_shares_list       VARCHAR        3252      441                    -                   -                      -                   -
+                    primary_ward       INTEGER        3252       49                    1                  50      23.14391143911439   14.56595062813159
+         primary_ward_area_share        DOUBLE        3252      518  0.22389936308427577  1.0000000000002927     0.8273036568563242 0.19603832524871545
+              is_single_ward_tif       BOOLEAN        3252        2                    -                   -                      -                   -
+                   tif_age_years       INTEGER        3239       38                   -1                  36     12.243593701759803   7.361041392333794
+                primary_alderman       VARCHAR        3249      126                    -                   -                      -                   -
+           alderman_stall_shrunk        DOUBLE        1949       57 -0.05802601689509931 0.07318934555792865 0.00046349446942170534 0.03350223043694453
+           alderman_delay_shrunk        DOUBLE        1949       57 -0.03034997703588732 0.04685723869486758 -0.0006265684471471306  0.0160578055102182
+ alderman_downzoning_rate_shrunk        DOUBLE        2956       79  0.06346331114702697   3.840871732775222     0.7242436235082048   0.615806214435573

@@ -1,0 +1,14 @@
+File: tif_annual_report_new_rdas.csv
+Rows: 90
+Columns: 4
+SHA-256 (saved bytes): 89faf227ea4115e8113dce64acdbd28bb5db2c1a120209495d5dc13e5c3a3c7f
+Key: not declared in this report
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                     column inferred_type non_missing distinct  min  max               mean                 sd
+                 tif_number       VARCHAR          90       55    -    -                  -                  -
+               tif_district       VARCHAR          90       57    -    -                  -                  -
+                report_year        BIGINT          90        9 2017 2025 2021.9555555555555 2.5347522145201005
+new_redevelopment_agreement       VARCHAR          90       85    -    -                  -                  -
