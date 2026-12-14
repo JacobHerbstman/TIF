@@ -1,7 +1,7 @@
 File: desc_project_timelines_summary.csv
 Rows: 5
 Columns: 22
-SHA-256 (saved bytes): 11b4e0054bc0c90bb01724e760b9071848ac47a85066f53acfe046658bb0a9dc
+SHA-256 (saved bytes): 47747e6cdf2b3f3544731e5981bd32c2ffe6c50a229bd1d24739bfad63988401
 Key: era, spending_channel
 Types: DuckDB inference from the complete saved CSV.
 Distinct counts: exact (exact up to 100,000 rows).
@@ -17,7 +17,7 @@ Row counts, non-missing counts, and declared-key checks: exact.
           n_with_explicit_sched_date        BIGINT           5        4   0                 115                34.6   50.93917942016734
              n_with_valid_portal_coc        BIGINT           5        4   0                 113                52.4  53.247535154220984
       n_with_implausible_coc_flagged        BIGINT           5        2   0                   2                 0.4   0.894427190999916
-    n_with_payout_closeout_2017_2025        BIGINT           5        5   0                  70                36.4  31.469032396945412
+    n_with_payout_closeout_2017_2025        BIGINT           5        5   0                  72                36.8   31.61803282938393
            n_with_both_sched_and_coc        BIGINT           5        4   0                  91                33.6   45.86174876735513
 n_multiphase_or_prior_done_with_both        BIGINT           5        3   0                  14                 3.8   6.099180272790763
                 share_ontime_all_coc        DOUBLE           3        3 0.0 0.25274725274725274 0.15442452284557548 0.13539147617727246

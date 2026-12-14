@@ -1,7 +1,7 @@
 File: desc_spending_mix_by_alderman.csv
 Rows: 131
 Columns: 25
-SHA-256 (saved bytes): 4495d1f095d746719cbbac56caab3851870847fa756aea9cd9cab1165c9a464a
+SHA-256 (saved bytes): c3a39bc158171e23d410a70862bac112363dd6886c2821b33ae1912c5230cd91
 Key: alderman
 Types: DuckDB inference from the complete saved CSV.
 Distinct counts: exact (exact up to 100,000 rows).
@@ -23,8 +23,8 @@ Row counts, non-missing counts, and declared-key checks: exact.
                      first_project_year        BIGINT         131       38                 1986                2025      2008.442748091603    9.995506917797998
                       last_project_year        BIGINT         131       28                 1986                2026      2016.496183206107     9.56546194614252
                            wards_served       VARCHAR         131       51                    -                   -                      -                    -
-             annual_report_located_rows        BIGINT          73       56                    2                 532     51.054794520547944     74.7937702417192
-annual_report_actual_payments_2017_2025        DOUBLE          73       70                  0.0  247968092.82999998     19347347.179726027    36022838.60275652
+             annual_report_located_rows        BIGINT          73       55                    2                 541      50.87671232876713    75.13468373628925
+annual_report_actual_payments_2017_2025        DOUBLE          73       70                  0.0        248806897.03     19354583.943972602   36098337.352955416
               share_dollars_private_rda        DOUBLE         131       86                  0.0                 1.0     0.5692951804751863  0.39425196713348604
                share_dollars_public_iga        DOUBLE         131       81                  0.0  0.9805690630591887    0.23758881269267285   0.2983157725544365
                      share_dollars_sbif        DOUBLE         131       98                  0.0                 1.0    0.18279062006331237  0.30441143157504086

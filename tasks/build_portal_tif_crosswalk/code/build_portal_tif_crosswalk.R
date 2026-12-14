@@ -509,7 +509,8 @@ loc_targets <- bind_rows(rda_iga, econ_dev) |>
 loc_targets_sf <- sf::st_as_sf(loc_targets, coords = c("longitude", "latitude"), crs = 4326, remove = FALSE) |>
   sf::st_transform(3435)
 loc_xy <- sf::st_coordinates(loc_targets_sf)
-loc_spatial_tifs <- sf::st_is_within_distance(loc_targets_sf, tif_polys, dist = 500)
+loc_within_tifs <- sf::st_within(loc_targets_sf, tif_polys)
+loc_buffer_tifs_raw <- sf::st_is_within_distance(loc_targets_sf, tif_polys, dist = 500)
 # Precompute 2015-map and 2023-map wards for located targets so same-campus / same-ward clusters
 # (e.g., Amundsen HS with 1 typo address 770m north in same Ward 40, or Pullman Park Retail cluster in Ward 9)
 # resolve cleanly without risking cross-ward misassignment.
@@ -528,11 +529,13 @@ tif_status_relaxed_uniq <- tif_status |>
   ungroup()
 relaxed_tif_lookup <- setNames(tif_status_relaxed_uniq$tif_number, tif_status_relaxed_uniq$tif_relaxed)
 
-loc_tif_refs <- lapply(seq_len(nrow(loc_targets)), function(j) {
+# Explicit TIF refs (Portal tif_number, comma-split tif_district names, and strict polygon containment)
+# kept separate from 500-ft spatial buffer refs so downtown projects never bleed across adjacent TIFs on 1-token matches.
+loc_explicit_tifs <- lapply(seq_len(nrow(loc_targets)), function(j) {
   refs <- character()
   if (!is.na(loc_targets$tif_number[j])) refs <- c(refs, loc_targets$tif_number[j])
-  sp_idx <- loc_spatial_tifs[[j]]
-  if (length(sp_idx) > 0L) refs <- c(refs, tif_polys$tif_ref[sp_idx])
+  in_idx <- loc_within_tifs[[j]]
+  if (length(in_idx) > 0L) refs <- c(refs, tif_polys$tif_ref[in_idx])
   td_raw <- loc_targets$tif_district[j]
   if (!is.na(td_raw) && nzchar(td_raw)) {
     parts <- trimws(str_split(td_raw, ",")[[1]])
@@ -549,6 +552,12 @@ loc_tif_refs <- lapply(seq_len(nrow(loc_targets)), function(j) {
     }
   }
   unique(refs[!is.na(refs)])
+})
+
+loc_buffer_only_tifs <- lapply(seq_len(nrow(loc_targets)), function(j) {
+  b_idx <- loc_buffer_tifs_raw[[j]]
+  if (length(b_idx) == 0L) return(character())
+  setdiff(unique(tif_polys$tif_ref[b_idx]), loc_explicit_tifs[[j]])
 })
 
 singularize_ar <- function(toks) {
@@ -568,7 +577,7 @@ ar_stop <- unique(singularize_ar(c(
   "expansion", "roof", "masonry", "chimney", "stack", "alarm", "fire", "plumbing", "mechanical",
   "boiler", "hvac", "window", "windows", "campus", "branch", "annex", "site", "various",
   "llc", "llp", "inc", "ltd", "nfp", "the", "and", "for", "with", "new", "property", "acquisition",
-  "ada", "bas", "tech", "amendment"
+  "ada", "bas", "tech", "amendment", "health", "court", "square"
 )))
 
 ar_toks <- function(x) {
@@ -577,8 +586,11 @@ ar_toks <- function(x) {
   s <- gsub("\\btheatre\\b", "theater", s)
   s <- gsub("\\bhumbolt\\b", "humboldt", s)
   s <- gsub("[-/]", " ", s)
-  toks <- unique(str_extract_all(s, "\\bhq\\b|[a-z0-9]{3,}")[[1]])
-  toks <- toks[!grepl("^[0-9]{4}$", toks)]
+  toks <- unique(c(
+    str_extract_all(s, "\\bhq\\b|[a-z0-9]{3,}")[[1]],
+    str_extract_all(s, "\\b[0-9]{2}(?=\\s+[nsew]\\.?\\s)")[[1]]
+  ))
+  toks <- toks[!grepl("^(?:19[89][0-9]|20[0-3][0-9])$", toks)]
   toks <- unique(singularize_ar(toks))
   setdiff(toks, ar_stop)
 }
@@ -610,15 +622,26 @@ for (idx in ar_site_idx) {
   a_n1 <- norm_entity(annual_proj$project_name[idx])
   a_n2 <- norm_entity(annual_proj$annual_report_name[idx])
 
-  in_tif <- vapply(seq_len(nrow(loc_targets)), function(j) {
-    (!is.na(a_tref) && a_tref %in% loc_tif_refs[[j]]) ||
+  in_explicit_tif <- vapply(seq_len(nrow(loc_targets)), function(j) {
+    (!is.na(a_tref) && a_tref %in% loc_explicit_tifs[[j]]) ||
       (!is.na(a_tnorm) && !is.na(loc_targets$tif_district_norm[j]) && loc_targets$tif_district_norm[j] == a_tnorm)
   }, logical(1))
+  in_buffer_tif <- vapply(seq_len(nrow(loc_targets)), function(j) {
+    !is.na(a_tref) && a_tref %in% loc_buffer_only_tifs[[j]]
+  }, logical(1))
+  has_no_explicit_tif <- lengths(loc_explicit_tifs) == 0L
 
+  # Primary candidate pool: exact/declared TIF match (plus buffer-only when located project has blank TIF, e.g., New South Loop ES)
   cands <- which(
     loc_targets$spending_channel == a_ch &
       agencies_compatible(a_ag, loc_targets$loc_agency) &
-      in_tif
+      (in_explicit_tif | (in_buffer_tif & has_no_explicit_tif))
+  )
+  # Secondary cross-TIF boundary pool (only permitted when >= 2 distinctive tokens overlap, e.g., adjacent-TIF streetscape/campus transfers)
+  buf_cands <- which(
+    loc_targets$spending_channel == a_ch &
+      agencies_compatible(a_ag, loc_targets$loc_agency) &
+      in_buffer_tif & !has_no_explicit_tif
   )
 
   # Tier 1: exact normalized name equality (within TIF first, then cross-TIF exact name fallback)
@@ -643,15 +666,26 @@ for (idx in ar_site_idx) {
       ar_linked_id[idx] <- loc_targets$portal_record_id[ex_global[1]]
       next
     }
-    next
   }
 
   # Tier 2: distinctive project/entity token overlap within the same TIF district, channel & agency
   at <- ar_toks(a_blob)
   if (length(at) == 0L) next
-  ov <- vapply(cands, function(j) length(intersect(at, loc_tok_list[[j]])), integer(1))
-  best_ov <- max(ov)
-  if (best_ov == 0L) next
+  ov <- if (length(cands) > 0L) vapply(cands, function(j) length(intersect(at, loc_tok_list[[j]])), integer(1)) else integer()
+  best_ov <- if (length(ov) > 0L) max(ov) else 0L
+  if (best_ov == 0L) {
+    # Allow adjacent-TIF boundary match ONLY with >= 2 distinctive overlapping tokens (blocks 1-token downtown bleeds)
+    if (length(buf_cands) > 0L) {
+      b_ov <- vapply(buf_cands, function(j) length(intersect(at, loc_tok_list[[j]])), integer(1))
+      if (max(b_ov) >= 2L) {
+        top_b <- buf_cands[b_ov == max(b_ov)]
+        if (length(top_b) == 1L || candidates_same_site(top_b)) {
+          ar_linked_id[idx] <- loc_targets$portal_record_id[top_b[1]]
+        }
+      }
+    }
+    next
+  }
 
   top_cands <- cands[ov == best_ov]
   if (length(top_cands) == 1L) {
@@ -1014,13 +1048,19 @@ addr_links <- bind_rows(exact_addr_pairs, near_addr_pairs) |>
   filter(
     spending_channel == elms_channel,
     agencies_compatible(portal_agency, elms_agency),
-    # Adjacent-lot matches (+-12 house numbers) require compatible TIF and tight +-180d window
+    # Public IGAs always require a tight +-60d window (even on adjacent-lot matches, preventing same-school
+    # IGAs passed 3 months apart like Manierre ES Apr vs Jul 2022 from cross-linking).
+    # Private RDA adjacent-lot matches (+-12 house numbers) require compatible TIF and +-180d window.
     if_else(
-      addr_match_type == "adjacent_address_overlap",
-      tif_ok & !is.na(days_portal_to_elms_act) & abs(days_portal_to_elms_act) <= 180L,
+      spending_channel == "public_iga",
       if_else(
-        spending_channel == "public_iga",
-        is.na(days_portal_to_elms_act) | abs(days_portal_to_elms_act) <= 60L,
+        addr_match_type == "adjacent_address_overlap",
+        tif_ok & !is.na(days_portal_to_elms_act) & abs(days_portal_to_elms_act) <= 60L,
+        is.na(days_portal_to_elms_act) | abs(days_portal_to_elms_act) <= 60L
+      ),
+      if_else(
+        addr_match_type == "adjacent_address_overlap",
+        tif_ok & !is.na(days_portal_to_elms_act) & abs(days_portal_to_elms_act) <= 180L,
         is.na(days_portal_to_elms_act) |
           abs(days_portal_to_elms_act) <= 60L |
           (days_portal_to_elms_act >= -400L & days_portal_to_elms_act <= 550L & (addr_tok_ov >= 1L | tif_ok)) |
@@ -1097,6 +1137,12 @@ p_toks <- lapply(paste(portal_linkable$project_name, portal_linkable$developer_e
 e_toks <- lapply(elms_site_meta$elms_entity_text, distinctive_tokens)
 strip_legal_suffix <- function(x) {
   s <- tolower(coalesce(as.character(x), ""))
+  # Strip boilerplate entity-group suffixes ("or related entity(ies)", "and affiliates", "et al.", "d/b/a ...")
+  # so repeat developers like Hispanic Housing Development Corporation are never mistaken for unique single-project entities.
+  s <- gsub("(?:,|\\s)+(?:and/?or|or|and)?\\s*(?:a\\s+)?(?:related|affiliated|designated)\\s+entit(?:y|ies)(?:\\s*\\(ies\\))?.*$", "", s, perl = TRUE)
+  s <- gsub("(?:,|\\s)+(?:and\\s+)?affiliates?\\b.*$", "", s, perl = TRUE)
+  s <- gsub("(?:,|\\s)+et\\s+al\\.?.*$", "", s, perl = TRUE)
+  s <- gsub("(?:,|\\s)+d/?b/?a\\b.*$", "", s, perl = TRUE)
   s <- gsub("\\b(?:l\\.?l\\.?c\\.?|l\\.?p\\.?|inc\\.?|incorporated|corp\\.?|corporation|nfp|company|co\\.?|limited\\s+partnership)\\b", " ", s)
   str_squish(gsub("[^a-z0-9]+", " ", s))
 }

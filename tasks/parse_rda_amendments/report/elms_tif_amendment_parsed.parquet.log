@@ -1,59 +1,60 @@
 File: elms_tif_amendment_parsed.parquet
-Rows: 319
-Columns: 49
-SHA-256 (saved bytes): 8b65f324a729ca971bbfa5a25a68cd9b03dfd27b54f5cae7d2765e4da850cf44
+Rows: 308
+Columns: 50
+SHA-256 (saved bytes): bda4a1eef44bcba4ce4d2969afec85519db4fc6a7450f8c7a36371e0201c7552
 Key: matter_id
 Types: Stored Parquet schema.
 Distinct counts: exact (exact up to 100,000 rows).
 Row counts, non-missing counts, and declared-key checks: exact.
 
-                             column inferred_type non_missing distinct        min          max               mean                 sd
-                          matter_id       VARCHAR         319      319          -            -                  -                  -
-                      record_number       VARCHAR         319      319          -            -                  -                  -
-                          file_year       INTEGER         319       17       2010         2026  2018.871473354232  5.020627390549018
-                  introduction_date          DATE         319      147          -            -                  -                  -
-                  final_action_date          DATE         308      142          -            -                  -                  -
-                        passed_flag       BOOLEAN         319        2          -            -                  -                  -
-                      is_substitute       BOOLEAN         319        2          -            -                  -                  -
-                           pdf_file       VARCHAR         319      317          -            -                  -                  -
-                          pdf_pages       INTEGER         319      156          1          721 108.07836990595611 122.20066805384546
-                        text_method       VARCHAR         319        3          -            -                  -                  -
-                       exhibit_file       VARCHAR          75       75          -            -                  -                  -
-                      exhibit_pages       INTEGER          75       46          1          112              47.92  27.10029420404778
-                exhibit_text_method       VARCHAR         319        4          -            -                  -                  -
-                    extracted_chars       INTEGER         319      318       4052      2109120 275385.19435736677  282904.9721043638
-                   is_rda_amendment       BOOLEAN         319        2          -            -                  -                  -
-                 amendment_sequence       VARCHAR         319        7          -            -                  -                  -
-            parent_ordinance_number       VARCHAR           2        1          -            -                  -                  -
-              parent_ordinance_date          DATE          47       37          -            -                  -                  -
-               parent_journal_pages       VARCHAR          35       33          -            -                  -                  -
-                   parent_matter_id       VARCHAR          33       27          -            -                  -                  -
-                parent_match_method       VARCHAR          52        8          -            -                  -                  -
-                  tif_district_name       VARCHAR         218      114          -            -                  -                  -
-                   developer_entity       VARCHAR         262      243          -            -                  -                  -
-                 property_addresses     VARCHAR[]         319      276          -            -                  -                  -
-                               pins     VARCHAR[]         319      142          -            -                  -                  -
-                       change_types     VARCHAR[]         319       24          -            -                  -                  -
-        scheduled_commencement_date          DATE          50       41          -            -                  -                  -
-      scheduled_commencement_months       INTEGER         102        9          1           18  5.107843137254902 3.2788154790179154
-          scheduled_completion_date          DATE          77       61          -            -                  -                  -
-scheduled_completion_date_precision       VARCHAR          77        2          -            -                  -                  -
-        scheduled_completion_months       INTEGER          99       14          5           48  25.88888888888889  7.642375003335675
-        scheduled_completion_anchor       VARCHAR          99        4          -            -                  -                  -
-             is_multiphase_schedule       BOOLEAN         319        2          -            -                  -                  -
-           phase1_already_completed       BOOLEAN         319        2          -            -                  -                  -
-       scheduled_completion_snippet       VARCHAR         173      153          -            -                  -                  -
-               total_project_budget        DOUBLE         102       94   250000.0 2131000000.0  54135496.87901962 211573606.01977113
-                  jobs_covenant_fte       INTEGER          10       10         20          278              107.7   81.3170065580107
-          affordable_units_covenant       INTEGER          12       10          2           90              39.75 31.328537672979134
-                     stated_tif_cap        DOUBLE         209      130     5000.0  551200000.0  14670105.00631579   46551546.8618135
-                        old_tif_cap        DOUBLE           7        6  2988535.0   31500000.0  8719790.714285715 10258578.448787967
-                        new_tif_cap        DOUBLE           7        6  3868535.0   26100000.0  8709790.714285715  7764581.798564786
-                old_completion_date          DATE           4        4          -            -                  -                  -
-                new_completion_date          DATE          20       17          -            -                  -                  -
-              parent_stated_tif_cap        DOUBLE          24       20  2000000.0  551200000.0 32959170.541666668 110655809.78015102
-               cap_change_vs_parent        DOUBLE           7        6 -5400000.0    1900000.0           -10000.0  2877099.233603179
-   parent_scheduled_completion_date          DATE           8        8          -            -                  -                  -
-                 ext_days_vs_parent       INTEGER           8        7          0         4383            962.625 1469.2581157558006
-            defers_terms_to_exhibit       BOOLEAN         319        2          -            -                  -                  -
-                    recital_snippet       VARCHAR         319      293          -            -                  -                  -
+                               column inferred_type non_missing distinct        min          max               mean                 sd
+                            matter_id       VARCHAR         308      308          -            -                  -                  -
+                        record_number       VARCHAR         308      308          -            -                  -                  -
+                            file_year       INTEGER         308       17       2010         2026  2018.659090909091  4.978522125941198
+                    introduction_date          DATE         308      145          -            -                  -                  -
+                    final_action_date          DATE         297      139          -            -                  -                  -
+                          passed_flag       BOOLEAN         308        2          -            -                  -                  -
+                        is_substitute       BOOLEAN         308        2          -            -                  -                  -
+                             pdf_file       VARCHAR         308      306          -            -                  -                  -
+                            pdf_pages       INTEGER         308      156          1          721 111.83116883116882 122.71217377308058
+                          text_method       VARCHAR         308        3          -            -                  -                  -
+                         exhibit_file       VARCHAR          68       68          -            -                  -                  -
+                        exhibit_pages       INTEGER          68       44          1          112 50.161764705882355  26.52040064875861
+                  exhibit_text_method       VARCHAR         308        4          -            -                  -                  -
+                      extracted_chars       INTEGER         308      308       5303      2109120 283483.19805194804  284399.3845764477
+                     is_rda_amendment       BOOLEAN         308        2          -            -                  -                  -
+                   amendment_sequence       VARCHAR         308        7          -            -                  -                  -
+supersedes_unexecuted_prior_amendment       BOOLEAN         308        2          -            -                  -                  -
+              parent_ordinance_number       VARCHAR           2        1          -            -                  -                  -
+                parent_ordinance_date          DATE          46       37          -            -                  -                  -
+                 parent_journal_pages       VARCHAR          34       32          -            -                  -                  -
+                     parent_matter_id       VARCHAR          33       27          -            -                  -                  -
+                  parent_match_method       VARCHAR          52        9          -            -                  -                  -
+                    tif_district_name       VARCHAR         216      114          -            -                  -                  -
+                     developer_entity       VARCHAR         262      236          -            -                  -                  -
+                   property_addresses     VARCHAR[]         308      266          -            -                  -                  -
+                                 pins     VARCHAR[]         308      138          -            -                  -                  -
+                         change_types     VARCHAR[]         308       25          -            -                  -                  -
+          scheduled_commencement_date          DATE          50       41          -            -                  -                  -
+        scheduled_commencement_months       INTEGER         101        9          1           18  5.108910891089109  3.295150952836636
+            scheduled_completion_date          DATE          77       61          -            -                  -                  -
+  scheduled_completion_date_precision       VARCHAR          77        2          -            -                  -                  -
+          scheduled_completion_months       INTEGER          98       14          5           48 25.785714285714285  7.612049590555239
+          scheduled_completion_anchor       VARCHAR          98        4          -            -                  -                  -
+               is_multiphase_schedule       BOOLEAN         308        2          -            -                  -                  -
+             phase1_already_completed       BOOLEAN         308        2          -            -                  -                  -
+         scheduled_completion_snippet       VARCHAR         172      152          -            -                  -                  -
+                 total_project_budget        DOUBLE         100       93   250000.0 2131000000.0  55184206.81660001 213567327.17110395
+                    jobs_covenant_fte       INTEGER          10       10         20          278              107.7   81.3170065580107
+            affordable_units_covenant       INTEGER          12       10          2           90              39.75 31.328537672979134
+                       stated_tif_cap        DOUBLE         209      130     5000.0  551200000.0  14670105.00631579   46551546.8618135
+                          old_tif_cap        DOUBLE           6        6  2988535.0   31500000.0  9573089.166666666 10962204.379489746
+                          new_tif_cap        DOUBLE           6        6  3868535.0   26100000.0  9244755.833333334  8363163.283573038
+                  old_completion_date          DATE           4        4          -            -                  -                  -
+                  new_completion_date          DATE          20       17          -            -                  -                  -
+                parent_stated_tif_cap        DOUBLE          25       20  2000000.0  551200000.0         31962834.0 108440440.90707089
+                 cap_change_vs_parent        DOUBLE           6        6 -5400000.0    1900000.0 -328333.3333333333  3013638.443255373
+     parent_scheduled_completion_date          DATE           8        8          -            -                  -                  -
+                   ext_days_vs_parent       INTEGER           8        7          0         4383            962.625 1469.2581157558006
+              defers_terms_to_exhibit       BOOLEAN         308        2          -            -                  -                  -
+                      recital_snippet       VARCHAR         308      283          -            -                  -                  -

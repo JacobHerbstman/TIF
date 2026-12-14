@@ -259,9 +259,10 @@ matters_classified <- matters_all |>
       has_tif_in_title ~ "tif_title_keyword",
       pdf_mentions_tif %in% TRUE ~ "pdf_recital_verified",
       has_redev_plan_title & !has_class_incentive_only ~ "redevelopment_plan_title",
-      # Scanned PDFs on Redevelopment Agreements with unreadable embedded text stay retained and flagged
+      # Scanned PDFs on Redevelopment Agreements with unreadable embedded text stay retained and flagged,
+      # excluding non-TIF programs (NOF, Recovery, Multi-Family Program Funds, City Lots for Working Families, HED bonds)
       cat_upper == "AGREEMENTS | REDEVELOPMENT" & is.na(pdf_mentions_tif) &
-        !grepl("neighborhood\\s+opportunity\\s+fund|chicago\\s+recovery|multi-?family\\s+program\\s+funds", tl) ~ "redev_category_pdf_unreadable",
+        !grepl("neighborhood\\s+opportunity\\s+fund|neighborhood\\s+funds|chicago\\s+recovery|multi-?family\\s+program\\s+funds|working\\s+families|housing\\s+and\\s+economic\\s+development", tl) ~ "redev_category_pdf_unreadable",
       TRUE ~ "non_tif_excluded"
     ),
 

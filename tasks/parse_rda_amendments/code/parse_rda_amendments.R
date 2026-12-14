@@ -21,9 +21,24 @@ pdf_text <- arrow::read_parquet("../output/elms_rda_pdf_text.parquet")
 rda_df <- pdf_text |>
   inner_join(
     select(matters, matter_id, original_record_number, file_year, introduction_date,
-      final_action_date, passed_date, passed_flag, is_substitute, title, spending_channel),
+      final_action_date, passed_date, passed_flag, is_substitute, title, spending_channel, tif_verified_source),
     by = "matter_id", relationship = "one-to-one"
   )
+
+# Drop provisionally retained scanned-PDF ordinances ("redev_category_pdf_unreadable") whose full
+# OCR text contains zero statutory TIF authority (e.g., non-TIF land sales or reconveyance deeds).
+tif_ocr_verify_re <- "(?i)tax\\s+increment|11-74\\.4|special\\s+tax\\s+allocation|\\btif\\s+(?:fund|funds|assistance|district|note|dollars|money|financing|redevelopment)|incremental\\s+taxes"
+n_before_ocr_verify <- nrow(rda_df)
+rda_df <- rda_df |>
+  filter(
+    tif_verified_source != "redev_category_pdf_unreadable" |
+      extracted_chars < 400L |
+      grepl(tif_ocr_verify_re, coalesce(text_full, ""), perl = TRUE)
+  )
+if (nrow(rda_df) < n_before_ocr_verify) {
+  cat(sprintf("Excluded %d scanned-PDF non-TIF ordinance(s) verified lacking TIF authority after full OCR.\n",
+    n_before_ocr_verify - nrow(rda_df)))
+}
 
 parse_us_date <- function(x) {
   if (is.na(x) || !nzchar(trimws(x))) return(as.Date(NA))
@@ -117,20 +132,55 @@ extract_tif_district <- function(text_clean, title_txt) {
   NA_character_
 }
 
+clean_developer_name <- function(ent) {
+  if (is.na(ent) || !nzchar(ent)) return(NA_character_)
+  s <- str_squish(ent)
+  # Strip leading recital/OCR prefixes ("WHEREAS,", "REAS, DPD has preliminarily ... loan to", "developers ")
+  s <- gsub(
+    "(?i)^(?:(?:WHE)?REAS,?\\s*|S,\\s*|H\\s+)?(?:(?:DPD|DOH|HED|City|H)\\s+has\\s+preliminarily\\s+reviewed\\s+and\\s+approved\\s+the\\s+making\\s+of\\s+a\\s+loan\\s+to\\s+|(?:(?:Multi-?)?Family\\s+)?Housing\\s+Financing\\s+and\\s+certain\\s+other\\s+funding,?\\s+as\\s+provided\\s+herein,?\\s+to\\s+|Exhibit\\s+A\\s+attached\\s+hereto\\s+and\\s+made\\s+a\\s+part\\s+hereof\\s+to\\s+|City\\s+to\\s+provide\\s+financing\\s+to\\s+|LaSalle\\s+Street,\\s+Chicago,\\s+Illinois\\s+60602,\\s+and\\s+|developers?\\s+|WHEREAS,?\\s*)+",
+    "", s, perl = TRUE
+  )
+  # Strip trailing financing/scope clauses attached to title entities
+  s <- gsub(
+    "(?i)(?:,?\\s+financed\\s+with\\b.*|\\s+(?:and\\s+(?:provision|issuance|allocation|utilization|associated)\\s+of\\b.*|revising\\s+commencement.*|utilizing\\s+tax\\s+increment.*|on\\s+vacant\\s+land.*|authorizing\\s+payment.*|involving\\s+sales.*|by\\s+excluding\\s+property.*))$",
+    "", s, perl = TRUE
+  )
+  s <- str_squish(gsub("[.,;:]+$", "", s))
+  if (nchar(s) < 3L || grepl("(?i)^(?:and\\s+|tax\\s+increment|tif\\b|additional\\s+city\\s+funds|(?:perform|construct|rehabilitate|develop|acquire|renovate|provide|fund|build|complete|install|replace|improve|establish|assist|support|finance|reimburse|pay|issue|execute|authorize)\\s+)", s, perl = TRUE)) {
+    return(NA_character_)
+  }
+  s
+}
+
 extract_developer <- function(title_txt, text_clean) {
+  t_s <- coalesce(title_txt, "")
+  # 1. Standard "redevelopment agreement with [Developer]" titles
   m_t <- str_match(
-    coalesce(title_txt, ""),
-    "(?i)(?:redevelopment\\s+agreement|loan\\s+agreement|restructuring\\s+agreement|financial\\s+assistance|grant)\\s+(?:with\\s+and\\s+[^;]{3,60}?\\s+(?:for|to)|with|to)\\s+([^;]{3,140}?)(?:\\s+(?:for|to\\s+(?:provide|fund|rehabilitate|construct|develop|acquire|extend|modify|amend|increase|decrease)|regarding|concerning|at\\s+[0-9]|in\\s+connection)|$)"
+    t_s,
+    "(?i)(?:redevelopment\\s+agreement|loan\\s+agreement|restructuring\\s+agreement|financial\\s+assistance|grant)\\s+(?:with\\s+and\\s+[^;]{3,60}?\\s+(?:for|to)|with|to)\\s+([^;]{3,140}?)(?:\\s+(?:for|to\\s+(?:provide|fund|rehabilitate|construct|develop|acquire|extend|modify|amend|increase|decrease|perform)|regarding|concerning|at\\s+[0-9]|in\\s+connection)|$)"
   )
   if (!is.na(m_t[1, 2])) {
-    ent <- str_squish(gsub("[.,;:]+$", "", m_t[1, 2]))
-    if (nchar(ent) >= 3L && !grepl("(?i)^and\\s+", ent)) return(ent)
+    ent <- clean_developer_name(m_t[1, 2])
+    if (!is.na(ent)) return(ent)
   }
+  # 2. Titles phrased as "agreement with [TIF/financial assistance] to [Developer]"
+  m_t_to <- str_match(
+    t_s,
+    "(?i)(?:tax\\s+increment(?:al)?\\s+financing\\s*(?:\\(TIF\\)\\s*)?(?:assistance|funds)|additional\\s+city\\s+funds|financial\\s+assistance|eligible\\s+cost\\s+reimbursement)\\s+(?:and\\s+[^;]{3,60}?\\s+)?to\\s+([^;]{3,140}?)(?:\\s+(?:for|to\\s+(?:provide|fund|rehabilitate|construct|develop|acquire|extend|modify|amend|perform)|regarding|concerning|at\\s+[0-9]|in\\s+connection)|$)"
+  )
+  if (!is.na(m_t_to[1, 2])) {
+    ent <- clean_developer_name(m_t_to[1, 2])
+    if (!is.na(ent)) return(ent)
+  }
+  # 3. Pre-Exhibit recital "(the 'Developer')" pattern
   m_r <- str_match(
     text_clean,
     "([A-Z][A-Za-z0-9,&'. /-]{2,100}?(?:LLC|L\\.L\\.C\\.|LP|L\\.P\\.|Inc\\.?|Corp\\.?|Corporation|NFP|Partnership|Company|Association|Foundation))(?:,\\s+an?\\s+(?:Illinois|Delaware)[A-Za-z -]{2,40})?\\s*\\(\\s*(?:the\\s+)?[\"'](?:Developer|Borrower|Owner|Grantee)[\"']"
   )
-  if (!is.na(m_r[1, 2])) return(str_squish(m_r[1, 2]))
+  if (!is.na(m_r[1, 2])) {
+    ent <- clean_developer_name(m_r[1, 2])
+    if (!is.na(ent)) return(ent)
+  }
   NA_character_
 }
 
@@ -154,6 +204,11 @@ for (i in seq_len(n_rda)) {
 
   seq_label <- extract_amendment_sequence(title_txt, ord_caption, ord_recitals)
   is_amend <- seq_label != "Original"
+  # Detect amendments that explicitly replace an unexecuted prior amendment ordinance (e.g., O2025-0019917
+  # replacing unexecuted 2018 amendment O2018-532) so carried-forward cap increases are not double-counted.
+  supersedes_unexec <- is_amend &&
+    grepl("(?i)(?:have\\s+not\\s+executed|was\\s+not\\s+executed|never\\s+executed)[^.;]{0,80}?amendment", ord_recitals, perl = TRUE) &&
+    grepl("(?i)replac(?:e|ing)\\s+the\\s+(?:revised\\s+|prior\\s+|original\\s+)?amendment", ord_recitals, perl = TRUE)
 
   # Parent ordinance citation (amendments only)
   parent_ord_num <- NA_character_
@@ -239,10 +294,10 @@ for (i in seq_len(n_rda)) {
         m_pair <- m_red
       }
     }
-    if (!is.na(m_pair[1, 1])) {
+    if (!is.na(m_pair[1, 1]) && !supersedes_unexec) {
       old_cap <- parse_dollar_amount(m_pair[1, 2], m_pair[1, 3])
       new_cap <- parse_dollar_amount(m_pair[1, 4], m_pair[1, 5])
-    } else {
+    } else if (is.na(m_pair[1, 1]) && !supersedes_unexec) {
       # "reduced amount of ... ($Y), as opposed to the original amount of $X"
       m_rev <- str_match(
         clean_txt,
@@ -400,6 +455,7 @@ for (i in seq_len(n_rda)) {
     extracted_chars = row_m$extracted_chars,
     is_rda_amendment = is_amend,
     amendment_sequence = seq_label,
+    supersedes_unexecuted_prior_amendment = supersedes_unexec,
     parent_ordinance_number = parent_ord_num,
     parent_ordinance_date = parent_ord_date,
     parent_journal_pages = parent_journal_pages,
@@ -668,6 +724,12 @@ for (i in amend_order) {
     }
     cands_ent <- earlier_origs[tif_ok, , drop = FALSE]
     if (nrow(cands_ent) > 0L) {
+      dc_ent <- dev_core_match(cands_ent)
+      if (sum(dc_ent) == 1L) {
+        parsed_parent_id[i] <- cands_ent$matter_id[which(dc_ent)[1]]
+        parsed_parent_method[i] <- "entity_core_unique"
+        next
+      }
       scores <- vapply(seq_len(nrow(cands_ent)), function(k) {
         length(intersect(my_toks, dev_tokens(cands_ent$ent_blob[k])))
       }, integer(1))

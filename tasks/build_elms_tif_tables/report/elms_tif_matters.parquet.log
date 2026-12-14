@@ -1,53 +1,53 @@
 File: elms_tif_matters.parquet
-Rows: 1290
+Rows: 1282
 Columns: 43
-SHA-256 (saved bytes): 17c27597e957b72088322990baa4acbe26dfe676b33e9c4b074046b1ce47f34c
+SHA-256 (saved bytes): a775a73999de4391eb457c55d047b7bb24237a7df95ed19c30cd8a48649a02bf
 Key: matter_id
 Types: Stored Parquet schema.
 Distinct counts: exact (exact up to 100,000 rows).
 Row counts, non-missing counts, and declared-key checks: exact.
 
-                        column inferred_type non_missing distinct  min  max               mean                  sd
-                     matter_id       VARCHAR        1290     1290    -    -                  -                   -
-                 record_number       VARCHAR        1290     1290    -    -                  -                   -
-          legacy_record_number       VARCHAR          11       11    -    -                  -                   -
-        original_record_number       VARCHAR          33       33    -    -                  -                   -
-                 superseded_by       VARCHAR           0        0    -    -                  -                   -
-                     relations       VARCHAR          81       40    -    -                  -                   -
-               matter_category       VARCHAR        1290      348    -    -                  -                   -
-                          type       VARCHAR        1290        6    -    -                  -                   -
-                         title       VARCHAR        1290     1285    -    -                  -                   -
-                   short_title       VARCHAR        1034       28    -    -                  -                   -
-                     file_year       INTEGER        1290       17 2010 2026  2017.382945736434   5.082318854505972
-             introduction_date          DATE        1290      189    -    -                  -                   -
-             final_action_date          DATE        1252      184    -    -                  -                   -
-                        status       VARCHAR        1290        3    -    -                  -                   -
-                    sub_status       VARCHAR        1290        9    -    -                  -                   -
-              controlling_body       VARCHAR        1290        3    -    -                  -                   -
-            committee_referral       VARCHAR        1210       12    -    -                  -                   -
-                filing_sponsor       VARCHAR        1289       27    -    -                  -                   -
-                 filing_office       VARCHAR        1289       23    -    -                  -                   -
-                 sponsor_names       VARCHAR        1289       46    -    -                  -                   -
-                 sponsor_wards       VARCHAR          58       38    -    -                  -                   -
-         alderman_sponsor_ward       INTEGER          34       16    3   47 21.058823529411764  13.393669188521525
-              sponsor_alderman       VARCHAR          34       17    -    -                  -                   -
-              spending_channel       VARCHAR        1290        4    -    -                  -                   -
-           tif_verified_source       VARCHAR        1290        4    -    -                  -                   -
-                 is_substitute       BOOLEAN        1290        2    -    -                  -                   -
-           substitute_evidence       VARCHAR         111        5    -    -                  -                   -
-        is_rda_amendment_title       BOOLEAN        1290        2    -    -                  -                   -
-is_tif_district_plan_extension       BOOLEAN        1290        2    -    -                  -                   -
-                     n_actions       INTEGER        1280        8    1    8         3.12265625  1.3036734556955674
-                 n_attachments       INTEGER        1290       20    0   35 1.9806201550387597   2.401272533059576
-           n_legislation_files       INTEGER        1290        5    0    4  1.241860465116279  0.4908310070577351
-           first_referred_date          DATE         990      179    -    -                  -                   -
-    committee_recommended_date          DATE         881      220    -    -                  -                   -
-                   passed_date          DATE         973      181    -    -                  -                   -
-             mayor_signed_date          DATE         419      166    -    -                  -                   -
-   days_intro_to_committee_rec       INTEGER         881       58   -9  208 27.913734392735527  17.849288367971674
-           days_intro_to_final       INTEGER        1252       65    0 1344 43.281150159744406  132.96287574753103
-   days_committee_rec_to_final       INTEGER         881       25    0  170  4.358683314415437   8.951425487840973
-          n_deferrals_or_holds       INTEGER        1280        3    0    2          0.0296875  0.1787627423737541
-                 n_rereferrals       INTEGER        1280        3    0    2           0.015625 0.13608941318687537
-                   passed_flag       BOOLEAN        1290        2    -    -                  -                   -
-                   failed_flag       BOOLEAN        1290        2    -    -                  -                   -
+                        column inferred_type non_missing distinct  min  max                 mean                  sd
+                     matter_id       VARCHAR        1282     1282    -    -                    -                   -
+                 record_number       VARCHAR        1282     1282    -    -                    -                   -
+          legacy_record_number       VARCHAR          11       11    -    -                    -                   -
+        original_record_number       VARCHAR          33       33    -    -                    -                   -
+                 superseded_by       VARCHAR           0        0    -    -                    -                   -
+                     relations       VARCHAR          81       40    -    -                    -                   -
+               matter_category       VARCHAR        1282      348    -    -                    -                   -
+                          type       VARCHAR        1282        6    -    -                    -                   -
+                         title       VARCHAR        1282     1277    -    -                    -                   -
+                   short_title       VARCHAR        1034       28    -    -                    -                   -
+                     file_year       INTEGER        1282       17 2010 2026    2017.336193447738   5.063230219232069
+             introduction_date          DATE        1282      189    -    -                    -                   -
+             final_action_date          DATE        1244      184    -    -                    -                   -
+                        status       VARCHAR        1282        3    -    -                    -                   -
+                    sub_status       VARCHAR        1282        9    -    -                    -                   -
+              controlling_body       VARCHAR        1282        3    -    -                    -                   -
+            committee_referral       VARCHAR        1202       11    -    -                    -                   -
+                filing_sponsor       VARCHAR        1281       27    -    -                    -                   -
+                 filing_office       VARCHAR        1281       23    -    -                    -                   -
+                 sponsor_names       VARCHAR        1281       46    -    -                    -                   -
+                 sponsor_wards       VARCHAR          57       38    -    -                    -                   -
+         alderman_sponsor_ward       INTEGER          33       16    3   47   21.424242424242426  13.428119523574177
+              sponsor_alderman       VARCHAR          33       17    -    -                    -                   -
+              spending_channel       VARCHAR        1282        4    -    -                    -                   -
+           tif_verified_source       VARCHAR        1282        4    -    -                    -                   -
+                 is_substitute       BOOLEAN        1282        2    -    -                    -                   -
+           substitute_evidence       VARCHAR         111        5    -    -                    -                   -
+        is_rda_amendment_title       BOOLEAN        1282        2    -    -                    -                   -
+is_tif_district_plan_extension       BOOLEAN        1282        2    -    -                    -                   -
+                     n_actions       INTEGER        1272        8    1    8     3.12185534591195   1.307279269483548
+                 n_attachments       INTEGER        1282       20    0   35   1.9430577223088923  2.3370957533416776
+           n_legislation_files       INTEGER        1282        5    0    4   1.2433697347893915  0.4919878291191104
+           first_referred_date          DATE         982      178    -    -                    -                   -
+    committee_recommended_date          DATE         873      217    -    -                    -                   -
+                   passed_date          DATE         965      181    -    -                    -                   -
+             mayor_signed_date          DATE         419      166    -    -                    -                   -
+   days_intro_to_committee_rec       INTEGER         873       57   -9  208   27.786941580756015   17.69389216955449
+           days_intro_to_final       INTEGER        1244       64    0 1344    43.26607717041801  133.37424565269131
+   days_committee_rec_to_final       INTEGER         873       25    0  170      4.3631156930126    8.98851792574883
+          n_deferrals_or_holds       INTEGER        1272        3    0    2  0.02830188679245283  0.1751275405207215
+                 n_rereferrals       INTEGER        1272        3    0    2 0.015723270440251572 0.13651136850199386
+                   passed_flag       BOOLEAN        1282        2    -    -                    -                   -
+                   failed_flag       BOOLEAN        1282        2    -    -                    -                   -

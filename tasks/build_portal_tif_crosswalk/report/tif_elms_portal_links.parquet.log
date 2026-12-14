@@ -1,26 +1,26 @@
 File: tif_elms_portal_links.parquet
-Rows: 503
+Rows: 500
 Columns: 16
-SHA-256 (saved bytes): 5b4ea28fc87835821c7f637d7a993f70897ca522bc2d7d4048a1eb4487b55d9d
+SHA-256 (saved bytes): 749164239a31922fd0b27f75c193684e53e8cf82d1b0d2683ffafd9afb772207
 Key: portal_record_id, matter_id
 Types: Stored Parquet schema.
 Distinct counts: exact (exact up to 100,000 rows).
 Row counts, non-missing counts, and declared-key checks: exact.
 
                  column inferred_type non_missing distinct   min  max               mean                 sd
-       portal_record_id       VARCHAR         503      456     -    -                  -                  -
-              matter_id       VARCHAR         503      436     -    -                  -                  -
-          portal_source       VARCHAR         503        2     -    -                  -                  -
-       spending_channel       VARCHAR         503        2     -    -                  -                  -
-          record_number       VARCHAR         503      436     -    -                  -                  -
-           link_methods       VARCHAR         503       26     -    -                  -                  -
-    primary_link_method       VARCHAR         503        7     -    -                  -                  -
-   entity_token_overlap       INTEGER         194        6     0    5 1.8762886597938144 0.9358460964516498
-               cdc_date          DATE         497      200     -    -                  -                  -
+       portal_record_id       VARCHAR         500      456     -    -                  -                  -
+              matter_id       VARCHAR         500      435     -    -                  -                  -
+          portal_source       VARCHAR         500        2     -    -                  -                  -
+       spending_channel       VARCHAR         500        2     -    -                  -                  -
+          record_number       VARCHAR         500      435     -    -                  -                  -
+           link_methods       VARCHAR         500       26     -    -                  -                  -
+    primary_link_method       VARCHAR         500        7     -    -                  -                  -
+   entity_token_overlap       INTEGER         192        6     0    5 1.8854166666666667 0.9364049742187994
+               cdc_date          DATE         494      200     -    -                  -                  -
          ordinance_date          DATE          48       32     -    -                  -                  -
- elms_introduction_date          DATE         503      152     -    -                  -                  -
-       elms_passed_date          DATE         499      152     -    -                  -                  -
-               coc_date          DATE         203      154     -    -                  -                  -
- days_cdc_to_elms_intro       INTEGER         503       98  -462 7988  152.2465208747515  846.5069278789371
+ elms_introduction_date          DATE         500      151     -    -                  -                  -
+       elms_passed_date          DATE         497      151     -    -                  -                  -
+               coc_date          DATE         202      154     -    -                  -                  -
+ days_cdc_to_elms_intro       INTEGER         500       95  -462 7988            145.404  826.7903563605115
 days_elms_passed_to_coc       INTEGER         202      167 -6994 2777   815.049504950495 1006.5688171241536
-      is_amendment_link       BOOLEAN         503        2     -    -                  -                  -
+      is_amendment_link       BOOLEAN         500        2     -    -                  -                  -
