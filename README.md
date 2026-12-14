@@ -20,7 +20,7 @@ Self-contained, reproducible R pipeline building the Phase 1 descriptive dataset
 
 ## External Reference Snapshots
 
-`data_external/` holds frozen snapshots (with SHA-256 manifest) of four already-processed rezoning/ARO/alderman-strictness tables from Jacob Herbstman's sibling Chicago zoning repositories so this repo stays 100% self-contained with zero external symlinks.
+`data_external/` holds frozen snapshots (with SHA-256 manifest) of three already-processed parcel-level rezoning/ARO reference tables (`rezoning_filings.csv`, `rezoning_units.csv`, `aro_answers.csv`) so this repo stays 100% self-contained with zero external symlinks.
 
 ## Build
 

@@ -1,35 +1,30 @@
 File: desc_spending_mix_by_alderman.csv
 Rows: 131
-Columns: 25
-SHA-256 (saved bytes): c3a39bc158171e23d410a70862bac112363dd6886c2821b33ae1912c5230cd91
+Columns: 20
+SHA-256 (saved bytes): 56500b0590f80ba7c84f0a76552f4e7a2c846bd16f3b7738d1b0c525325afa49
 Key: alderman
 Types: DuckDB inference from the complete saved CSV.
 Distinct counts: exact (exact up to 100,000 rows).
 Row counts, non-missing counts, and declared-key checks: exact.
 
-                                 column inferred_type non_missing distinct                  min                 max                   mean                   sd
-                               alderman       VARCHAR         131      131                    -                   -                      -                    -
-                       n_total_projects        BIGINT         131       59                    1                 400      26.18320610687023   40.277461062507506
-                          n_private_rda        BIGINT         131       15                    0                  39     3.0610687022900764     5.08354165638158
-                           n_public_iga        BIGINT         131       15                    0                  35      2.564885496183206    4.624515337002638
-                                 n_sbif        BIGINT         131       49                    0                 206     17.419847328244273   24.267722849171587
-                             n_tifworks        BIGINT         131       16                    0                 120     3.1374045801526718   11.204918809151234
-                          dollars_total        DOUBLE         131      131              19872.0         994046250.0      51797718.61641216   134578549.08212113
-                    dollars_private_rda        DOUBLE         131       97                  0.0         552133639.0     27676410.864961833   66229307.008916214
-                     dollars_public_iga        DOUBLE         131       79                  0.0         974731000.0      22712249.78137405   106390050.64986385
-                           dollars_sbif        DOUBLE         131      109                  0.0  14516342.570000006     1224939.7399999995   1661816.3108284012
-                       dollars_tifworks        DOUBLE         131       57                  0.0   8723779.949999997     184118.23007633592    809576.8408322235
-                 affordable_units_total        BIGINT         131       54                    0                1714       88.8854961832061   213.72130095132968
-                     first_project_year        BIGINT         131       38                 1986                2025      2008.442748091603    9.995506917797998
-                      last_project_year        BIGINT         131       28                 1986                2026      2016.496183206107     9.56546194614252
-                           wards_served       VARCHAR         131       51                    -                   -                      -                    -
-             annual_report_located_rows        BIGINT          73       55                    2                 541      50.87671232876713    75.13468373628925
-annual_report_actual_payments_2017_2025        DOUBLE          73       70                  0.0        248806897.03     19354583.943972602   36098337.352955416
-              share_dollars_private_rda        DOUBLE         131       86                  0.0                 1.0     0.5692951804751863  0.39425196713348604
-               share_dollars_public_iga        DOUBLE         131       81                  0.0  0.9805690630591887    0.23758881269267285   0.2983157725544365
-                     share_dollars_sbif        DOUBLE         131       98                  0.0                 1.0    0.18279062006331237  0.30441143157504086
-                        years_in_office        DOUBLE         108       40  0.07665982203969883  16.654346338124572      7.347377493852509    4.784903441299089
-                   applications_decided        BIGINT          87       56                    1                 402     46.310344827586206    65.34653784263743
-                           stall_shrunk        DOUBLE          56       56 -0.05802601689509931 0.07318934555792865 -0.0044070846180509155  0.03148530394375897
-                           delay_shrunk        DOUBLE          56       56 -0.03034997703588732 0.04685723869486758  -0.001352297502486726 0.016996756712237285
-                 downzoning_rate_shrunk        DOUBLE         108       80  0.06346331114702697   3.840871732775222     0.7197073834029419   0.7121720159813025
+                                 column inferred_type non_missing distinct     min                max                mean                  sd
+                               alderman       VARCHAR         131      131       -                  -                   -                   -
+                       n_total_projects        BIGINT         131       59       1                400   26.18320610687023  40.277461062507506
+                          n_private_rda        BIGINT         131       15       0                 39  3.0610687022900764    5.08354165638158
+                           n_public_iga        BIGINT         131       15       0                 35   2.564885496183206   4.624515337002638
+                                 n_sbif        BIGINT         131       49       0                206  17.419847328244273  24.267722849171587
+                             n_tifworks        BIGINT         131       16       0                120  3.1374045801526718  11.204918809151234
+                          dollars_total        DOUBLE         131      131 19872.0        994046250.0   51797718.61641216  134578549.08212113
+                    dollars_private_rda        DOUBLE         131       97     0.0        552133639.0  27676410.864961833  66229307.008916214
+                     dollars_public_iga        DOUBLE         131       79     0.0        974731000.0   22712249.78137405  106390050.64986385
+                           dollars_sbif        DOUBLE         131      109     0.0 14516342.570000006  1224939.7399999995  1661816.3108284012
+                       dollars_tifworks        DOUBLE         131       57     0.0  8723779.949999997  184118.23007633592   809576.8408322235
+                 affordable_units_total        BIGINT         131       54       0               1714    88.8854961832061  213.72130095132968
+                     first_project_year        BIGINT         131       38    1986               2025   2008.442748091603   9.995506917797998
+                      last_project_year        BIGINT         131       28    1986               2026   2016.496183206107    9.56546194614252
+                           wards_served       VARCHAR         131       51       -                  -                   -                   -
+             annual_report_located_rows        BIGINT          73       55       2                541   50.87671232876713   75.13468373628925
+annual_report_actual_payments_2017_2025        DOUBLE          73       70     0.0       248806897.03  19354583.943972602  36098337.352955416
+              share_dollars_private_rda        DOUBLE         131       86     0.0                1.0  0.5692951804751863 0.39425196713348604
+               share_dollars_public_iga        DOUBLE         131       81     0.0 0.9805690630591887 0.23758881269267285  0.2983157725544365
+                     share_dollars_sbif        DOUBLE         131       98     0.0                1.0 0.18279062006331237 0.30441143157504086

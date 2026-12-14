@@ -29,7 +29,6 @@ $(addprefix ../%/,$(OUTPUTS)): describe_tif_phase1.R \
 	../input/tif_project_timelines.parquet \
 	../input/tif_sweeps_district_year.parquet \
 	../input/chicago_alderman_terms.csv \
-	../input/alderman_zoning_measures.csv \
 	../input/rezoning_filings.csv | $(OOPR)
 	$(R) $<
 
@@ -56,6 +55,5 @@ $(addprefix ../%/,$(OUTPUTS)): describe_tif_phase1.R \
 ../input/chicago_alderman_terms.csv: ../../create_alderman_data/output/chicago_alderman_terms.csv | ../input
 	ln -sf $< $@
 
-../input/alderman_zoning_measures.csv ../input/rezoning_filings.csv: ../input/%: \
-	../../../data_external/% | ../input
+../input/rezoning_filings.csv: ../../../data_external/rezoning_filings.csv | ../input
 	ln -sf $< $@

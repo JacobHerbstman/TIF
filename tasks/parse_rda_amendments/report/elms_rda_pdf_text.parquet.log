@@ -1,21 +1,21 @@
 File: elms_rda_pdf_text.parquet
-Rows: 311
+Rows: 302
 Columns: 11
-SHA-256 (saved bytes): 09818fc3c448ad8fd15230276bd78b29efe0d31dcfcae629dff10fe2f8ee63af
+SHA-256 (saved bytes): 2d1a39d395f0c5d8278d1a64a6c2af72686874ca7e237f38c87338975390a470
 Key: matter_id
 Types: Stored Parquet schema.
 Distinct counts: exact (exact up to 100,000 rows).
 Row counts, non-missing counts, and declared-key checks: exact.
 
              column inferred_type non_missing distinct  min     max               mean                 sd
-          matter_id       VARCHAR         311      311    -       -                  -                  -
-      record_number       VARCHAR         311      311    -       -                  -                  -
-           pdf_file       VARCHAR         311      309    -       -                  -                  -
-          pdf_pages       INTEGER         311      156    1     721  110.7781350482315  122.5837132174913
-        text_method       VARCHAR         311        3    -       -                  -                  -
-       exhibit_file       VARCHAR          70       70    -       -                  -                  -
-      exhibit_pages       INTEGER          70       44    1     112  48.75714285714286 27.404345214691094
-exhibit_text_method       VARCHAR         311        4    -       -                  -                  -
-          text_full       VARCHAR         311      311    -       -                  -                  -
-    extracted_chars       INTEGER         311      311 4052 2109120 280813.05466237944 284314.34289130813
-               pins     VARCHAR[]         311      139    -       -                  -                  -
+          matter_id       VARCHAR         302      302    -       -                  -                  -
+      record_number       VARCHAR         302      302    -       -                  -                  -
+           pdf_file       VARCHAR         302      300    -       -                  -                  -
+          pdf_pages       INTEGER         302      154    1     721 113.19536423841059  123.5438705556057
+        text_method       VARCHAR         302        3    -       -                  -                  -
+       exhibit_file       VARCHAR          69       69    -       -                  -                  -
+      exhibit_pages       INTEGER          69       43    1     112  49.43478260869565 27.007884611758207
+exhibit_text_method       VARCHAR         302        4    -       -                  -                  -
+          text_full       VARCHAR         302      302    -       -                  -                  -
+    extracted_chars       INTEGER         302      302 4052 2109120  287244.9635761589  285927.2690631116
+               pins     VARCHAR[]         302      139    -       -                  -                  -

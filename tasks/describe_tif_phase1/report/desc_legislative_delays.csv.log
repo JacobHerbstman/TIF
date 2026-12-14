@@ -1,24 +1,24 @@
 File: desc_legislative_delays.csv
 Rows: 10
 Columns: 14
-SHA-256 (saved bytes): 3a727d321f431e495878c2e1be8e56bea300a3e8cf01580229b6fe72cb4f75ef
+SHA-256 (saved bytes): ede8785ca5babb051d826f4f0a1857d74acc68f082e1182094560e625c20ce4b
 Key: subgroup, is_substitute
 Types: DuckDB inference from the complete saved CSV.
 Distinct counts: exact (exact up to 100,000 rows).
 Row counts, non-missing counts, and declared-key checks: exact.
 
-                    column inferred_type non_missing distinct               min                 max                 mean                   sd
-                  subgroup       VARCHAR          10        5                 -                   -                    -                    -
-             is_substitute       BOOLEAN          10        2                 -                   -                    -                    -
-              n_ordinances        BIGINT          10       10                 6                 343                102.2   127.05187042219323
-                  n_passed        BIGINT          10       10                 6                 335                 96.5    119.5391614121126
-                  n_failed        BIGINT          10        5                 0                  28                  4.0     8.73053390247253
-              share_passed        DOUBLE          10        8 0.886986301369863                 1.0   0.9663499280366589    0.033671195187462
-          share_substitute        BIGINT          10        2                 0                   1                  0.5   0.5270462766947299
-share_any_deferral_or_hold        DOUBLE          10        9               0.0 0.16666666666666666 0.053940132842207535 0.059650868503548865
-    med_days_intro_to_comm        DOUBLE          10        4              26.0                29.0                26.65   1.0013879257199865
-    p75_days_intro_to_comm        DOUBLE          10        8              28.0               52.75                35.65    8.374232966533578
-   med_days_intro_to_final        DOUBLE          10        4              28.0                35.0                29.35   2.4726279317537623
-  mean_days_intro_to_final        DOUBLE          10       10             27.75  43.333333333333336   34.632218378293004     6.08199521986844
-   p75_days_intro_to_final        DOUBLE          10        6             29.75                60.5               39.575    9.621337687083273
-   p90_days_intro_to_final        DOUBLE          10       10              37.1   81.20000000000006    56.35000000000002    14.41228257039422
+                    column inferred_type non_missing distinct                min                 max                 mean                   sd
+                  subgroup       VARCHAR          10        5                  -                   -                    -                    -
+             is_substitute       BOOLEAN          10        2                  -                   -                    -                    -
+              n_ordinances        BIGINT          10       10                  6                 343                102.2   127.79045347755833
+                  n_passed        BIGINT          10       10                  6                 335                 96.5   120.09186298644698
+                  n_failed        BIGINT          10        4                  0                  29                  4.0    9.018499505645787
+              share_passed        DOUBLE          10        8 0.8862876254180602                 1.0   0.9665453552768982  0.03371054756888283
+          share_substitute        BIGINT          10        2                  0                   1                  0.5   0.5270462766947299
+share_any_deferral_or_hold        DOUBLE          10        9                0.0 0.16666666666666666 0.053868669390932725 0.059611686143442755
+    med_days_intro_to_comm        DOUBLE          10        4               26.0                29.0                26.65   1.0013879257199865
+    p75_days_intro_to_comm        DOUBLE          10        8               28.0               52.75                35.65    8.374232966533578
+   med_days_intro_to_final        DOUBLE          10        4               28.0                35.0                29.35   2.4726279317537623
+  mean_days_intro_to_final        DOUBLE          10       10   27.3953488372093  43.333333333333336    34.61332696333743    6.124214395901469
+   p75_days_intro_to_final        DOUBLE          10        6              29.75                60.5               39.575    9.621337687083273
+   p90_days_intro_to_final        DOUBLE          10       10               37.1   81.20000000000006    56.63000000000002   14.300120434613293

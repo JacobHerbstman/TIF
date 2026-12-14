@@ -197,9 +197,6 @@ alderman_terms <- read_csv(
   "../input/chicago_alderman_terms.csv",
   col_types = cols(ward = col_integer(), alderman = col_character(), start_date = col_date(), end_date = col_date())
 )
-alderman_strictness <- read_csv("../input/alderman_zoning_measures.csv", show_col_types = FALSE) |>
-  select(alderman, alderman_stall_shrunk = stall_shrunk, alderman_delay_shrunk = delay_shrunk,
-    alderman_downzoning_rate_shrunk = downzoning_rate_shrunk)
 
 sweeps_dy <- bind_rows(panel_01_14, panel_17_25) |>
   left_join(tif_status, by = "tif_number", relationship = "many-to-one") |>
@@ -293,10 +290,6 @@ prim_ald <- sweeps_dy |>
 
 sweeps_dy <- sweeps_dy |>
   left_join(prim_ald, by = c("tif_number", "report_year"), relationship = "one-to-one") |>
-  left_join(
-    rename(alderman_strictness, primary_alderman = alderman),
-    by = "primary_alderman", relationship = "many-to-one"
-  ) |>
   select(-mid_year_date) |>
   arrange(report_year, tif_number)
 
@@ -353,7 +346,6 @@ sweeps_wy <- ward_share_rows |>
     by = join_by(ward, between(mid_year_date, start_date, end_date)),
     relationship = "many-to-one"
   ) |>
-  left_join(alderman_strictness, by = "alderman", relationship = "many-to-one") |>
   select(-mid_year_date, -start_date, -end_date) |>
   arrange(report_year, ward)
 
@@ -428,9 +420,6 @@ desc_sweeps_ald <- sweeps_wy |>
     available_balance_single_ward_only = sum(available_balance_single_ward, na.rm = TRUE),
     discretionary_sweep_rate_single_ward_pct = round(100 * discretionary_sweeps_single_ward_only / pmax(1, available_balance_single_ward_only), 2),
     n_ward_years_discretionary_swept = sum(surplus_swept_discretionary_apportioned > 0, na.rm = TRUE),
-    alderman_stall_shrunk = first(alderman_stall_shrunk),
-    alderman_delay_shrunk = first(alderman_delay_shrunk),
-    alderman_downzoning_rate_shrunk = first(alderman_downzoning_rate_shrunk),
     .groups = "drop"
   ) |>
   arrange(desc(discretionary_sweeps_apportioned))

@@ -271,14 +271,16 @@ matters_classified <- matters_all |>
     # TIFWorks, Retail Thrive, Vacant Building TIF Program) in tif_admin_or_plan rather than private_rda.
     # Mixed-finance affordable housing deals that bundle a private developer RDA/bond with an associated CHA IGA
     # (e.g. Park Boulevard IIB / 3B) remain private_rda rather than public_iga.
-    is_program_admin = grepl("neighborhood\\s+housing\\s+services|tif-?nip|neighborhood\\s+improvement\\s+program|neighborhood\\s+improvement\\s+fund|tif\\s*works|retail\\s+thrive|vacant\\s+building\\s+tif", tl),
+    is_program_admin = grepl("neighborhood\\s+housing\\s+services|tif[-\\s]?nip|neighborhood\\s+improvement\\s+program|neighborhood\\s+improvement\\s+fund|tif\\s*works|retail\\s+thrive|vacant\\s+building\\s+(?:tif|tax\\s+increment)|public\\s+school\\s+revitalization\\s+grant", tl),
+    is_district_plan_only = grepl("annual\\s+report|\\baudit\\b|municipal\\s+code|retirement\\s+of\\s+tax\\s+increment\\s+financing\\s*(?:\\(tif\\)\\s*)?debt\\s+obligations|section\\s+[ivx0-9]+\\s+of\\s+tax\\s+increment\\s+financing\\s*(?:\\(tif\\)\\s*)?redevelopment\\s+agreement\\s+for\\b.*\\bproject\\s+and\\s+plan", tl) |
+      (grepl("redevelopment\\s+(?:project\\s+and\\s+plan|plan\\s+and\\s+project)", tl) & !grepl("redevelopment\\s+agreement\\s+(?:with|to)", tl)),
     spending_channel = case_when(
       tif_verified_source == "non_tif_excluded" ~ NA_character_,
       has_sbif_title ~ "sbif",
       is_program_admin ~ "tif_admin_or_plan",
       has_iga_title & !is_mixed_finance_private_rda & !(has_rda_title & !grepl("intergovernmental", tl)) ~ "public_iga",
       (has_rda_title | has_private_tif_financing) &
-        !grepl("annual\\s+report|\\baudit\\b|municipal\\s+code|redevelopment\\s+project\\s+and\\s+plan|redevelopment\\s+plan\\s+and\\s+project", tl) &
+        !is_district_plan_only &
         !type %in% c("Report", "Communication", "Resolution") ~ "private_rda",
       TRUE ~ "tif_admin_or_plan"
     ),
@@ -303,7 +305,7 @@ matters_classified <- matters_all |>
       grepl("\\bamend(?:ed|ment|ing)?\\b|\\brestat(?:ed|ement)?\\b|\\bmodif(?:y|ied|ication)\\b|\\bexten(?:d|ded|sion)\\b|\\bsecond\\b|\\bthird\\b|\\bfourth\\b|\\bfifth\\b|\\bsixth\\b|\\bassign(?:ment)?\\b|\\bterminat", tl),
     is_tif_district_plan_extension = spending_channel == "tif_admin_or_plan" &
       !grepl("annual\\s+report", tl) &
-      grepl("plan\\s+amendment|amendment\\s+no\\.?\\s*[0-9]|(?:23|35)[- ]+year|(?:twenty[- ]three|thirty[- ]five)[- ]+year|35th\\s+year|23rd\\s+year|exten(?:d|ding|sion)\\s+(?:of\\s+)?(?:the\\s+)?(?:estimated\\s+dates?|term|life|termination|expiration|redevelopment)|redevelopment\\s+project\\s+and\\s+plan|redevelopment\\s+plan\\s+and\\s+project|designation|repeal|terminat", tl),
+      grepl("plan\\s+amendment|amendment\\s+no\\.?\\s*[0-9]|(?:23|35)[- ]+year|(?:twenty[- ]three|thirty[- ]five)[- ]+year|35th\\s+year|23rd\\s+year|exten(?:d|ding|sion)\\s+(?:of\\s+)?(?:the\\s+)?(?:estimated\\s+dates?|term|life|termination|expiration|redevelopment)|redevelopment\\s+project\\s+and\\s+plan|redevelopment\\s+plan\\s+and\\s+project|tif\\s+project\\s+and\\s+plan|retirement\\s+of\\s+tax\\s+increment|designation|repeal|terminat", tl),
 
     # Legislative lags (in days)
     days_intro_to_committee_rec = as.integer(committee_recommended_date - introduction_date),

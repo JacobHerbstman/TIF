@@ -29,8 +29,7 @@ SUPP_PORTAL_INPUTS = \
 EXTERNAL_INPUTS = \
 	rezoning_filings.csv \
 	rezoning_units.csv \
-	aro_answers.csv \
-	alderman_zoning_measures.csv
+	aro_answers.csv
 
 OUTPUTS = \
 	portal_tif_crosswalk.parquet \

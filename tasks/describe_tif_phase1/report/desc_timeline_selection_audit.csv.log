@@ -1,26 +1,25 @@
 File: desc_timeline_selection_audit.csv
 Rows: 4
-Columns: 16
-SHA-256 (saved bytes): bf20c317a17b3cb61701a935bc6892d410490902b490c7d1bc7f3ab23775b438
+Columns: 15
+SHA-256 (saved bytes): dcc50af746ace864cdf99a093a3cb93c56da30f1533ea379d49471ade1059d9b
 Key: coverage_group
 Types: DuckDB inference from the complete saved CSV.
 Distinct counts: exact (exact up to 100,000 rows).
 Row counts, non-missing counts, and declared-key checks: exact.
 
-                      column inferred_type non_missing distinct                   min                  max                 mean                   sd
-              coverage_group       VARCHAR           4        4                     -                    -                    -                    -
-                  n_projects        BIGINT           4        4                    45                  167               102.75    50.22864388639879
-       share_of_private_rdas        DOUBLE           4        4   0.10948905109489052  0.40632603406326034                 0.25  0.12221081237566615
-           med_approval_year        BIGINT           4        4                  2005                 2011               2008.0    2.943920288775949
-           p25_approval_year        BIGINT           4        4                  1998                 2006               2002.0     4.08248290463863
-           p75_approval_year        BIGINT           4        4                  2015                 2020               2018.0    2.160246899469313
-               share_pre2010        DOUBLE           4        4    0.4550898203592814   0.6698113207547169   0.5676052135939118  0.10125887351024963
-              share_post2010        DOUBLE           4        4     0.330188679245283   0.5449101796407185   0.4323947864060882  0.10125887351024963
-              share_post2021        DOUBLE           4        4    0.1377245508982036  0.24731182795698925  0.20050437773266616  0.04620238768879792
-     med_approved_tif_amount        DOUBLE           4        4             3000000.0            5400000.0          4185904.625   1025878.3155840475
-    mean_approved_tif_amount        DOUBLE           4        4    6402142.1358682625   23769407.802365605   12304251.295355115   7783815.4360040575
-  share_has_affordable_units        DOUBLE           4        4   0.24731182795698925   0.4888888888888889  0.37737579213656275   0.1093921252570654
- share_linked_to_legislation        DOUBLE           4        3    0.5376344086021505                  1.0   0.8010752688172043   0.2356613789000396
-share_linked_to_rezoning_3yr        DOUBLE           4        4   0.24528301886792453   0.4666666666666667   0.3332092358192927  0.09744199367410018
-         n_distinct_aldermen        BIGINT           4        4                    32                   66                 49.5   13.916417163432069
-  mean_alderman_stall_shrunk        DOUBLE           4        4 0.0043435987557895375 0.010477875309010584 0.008127015585500627 0.002912911211020533
+                      column inferred_type non_missing distinct                 min                 max                mean                  sd
+              coverage_group       VARCHAR           4        4                   -                   -                   -                   -
+                  n_projects        BIGINT           4        4                  45                 167              102.75   50.22864388639879
+       share_of_private_rdas        DOUBLE           4        4 0.10948905109489052 0.40632603406326034                0.25 0.12221081237566615
+           med_approval_year        BIGINT           4        4                2005                2011              2008.0   2.943920288775949
+           p25_approval_year        BIGINT           4        4                1998                2006              2002.0    4.08248290463863
+           p75_approval_year        BIGINT           4        4                2015                2020              2018.0   2.160246899469313
+               share_pre2010        DOUBLE           4        4  0.4550898203592814  0.6698113207547169  0.5676052135939118 0.10125887351024963
+              share_post2010        DOUBLE           4        4   0.330188679245283  0.5449101796407185  0.4323947864060882 0.10125887351024963
+              share_post2021        DOUBLE           4        4  0.1377245508982036 0.24731182795698925 0.20050437773266616 0.04620238768879792
+     med_approved_tif_amount        DOUBLE           4        4           3000000.0           5400000.0         4185904.625  1025878.3155840475
+    mean_approved_tif_amount        DOUBLE           4        4  6402142.1358682625  23769407.802365605  12304251.295355115  7783815.4360040575
+  share_has_affordable_units        DOUBLE           4        4 0.24731182795698925  0.4888888888888889 0.37737579213656275  0.1093921252570654
+ share_linked_to_legislation        DOUBLE           4        3  0.5376344086021505                 1.0  0.8010752688172043  0.2356613789000396
+share_linked_to_rezoning_3yr        DOUBLE           4        4 0.24528301886792453  0.4666666666666667  0.3332092358192927 0.09744199367410018
+         n_distinct_aldermen        BIGINT           4        4                  32                  66                49.5  13.916417163432069

@@ -1,7 +1,7 @@
 File: desc_spending_mix_by_year.csv
 Rows: 159
 Columns: 16
-SHA-256 (saved bytes): ffdee5a8f4b42f33229f9dab1bec7bea723c985f9ba6cb5414130c6df639072f
+SHA-256 (saved bytes): 2012c9f4896c4ab5efd39d83e17ac584e810c07d69401ec91e6066d128b0ab45
 Key: year, spending_channel
 Types: DuckDB inference from the complete saved CSV.
 Distinct counts: exact (exact up to 100,000 rows).
@@ -15,8 +15,8 @@ Row counts, non-missing counts, and declared-key checks: exact.
         journal_rda_amendments        BIGINT          79        8        0            9  0.569620253164557 1.6067449521075248
        journal_rule14_recusals        BIGINT          79       12        0           11 2.7721518987341773  3.389082649833166
           journal_med_lag_days        DOUBLE          64       28      0.0        194.0         33.0546875 25.970544546231174
-               elms_ordinances        BIGINT          66       31        1           71 15.484848484848484  12.59333453030112
-                   elms_passed        BIGINT          66       31        0           71 14.621212121212121 12.359692741407638
+               elms_ordinances        BIGINT          66       31        1           71 15.484848484848484 12.677347968528416
+                   elms_passed        BIGINT          66       28        0           71 14.621212121212121 12.447755622867126
               elms_substitutes        BIGINT          66        8        0            9 1.6818181818181819  2.212962448213434
           portal_site_projects        BIGINT         105       48        1          166  32.78095238095238  43.17072123744485
        portal_approved_dollars        DOUBLE         105      105  36240.0 1202703431.0  64898252.55838095 152680436.81404987

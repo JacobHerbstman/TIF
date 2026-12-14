@@ -1,64 +1,64 @@
 File: portal_tif_crosswalk.parquet
 Rows: 10446
 Columns: 54
-SHA-256 (saved bytes): bbc55a814652886524c7467c05a486e4f903991d6278f2af443c10964c4b6b35
+SHA-256 (saved bytes): aeed02e8a0bdec58688b5096e9ce42605ccf9f73c53b5dfa925742b20fd20ed2
 Key: portal_record_id
 Types: Stored Parquet schema.
 Distinct counts: exact (exact up to 100,000 rows).
 Row counts, non-missing counts, and declared-key checks: exact.
 
-                        column inferred_type non_missing distinct           min            max                 mean                  sd
-              portal_record_id       VARCHAR       10446    10446             -              -                    -                   -
-                 portal_source       VARCHAR       10446        6             -              -                    -                   -
-              spending_channel       VARCHAR       10446        5             -              -                    -                   -
-             is_district_level       BOOLEAN       10446        2             -              -                    -                   -
-                    tif_number       VARCHAR        9697      167             -              -                    -                   -
-                  tif_district       VARCHAR       10440      291             -              -                    -                   -
-             tif_district_norm       VARCHAR       10440      264             -              -                    -                   -
-                  project_name       VARCHAR       10446     4890             -              -                    -                   -
-              developer_entity       VARCHAR        6358     2335             -              -                    -                   -
-                    event_date          DATE       10446     1876             -              -                    -                   -
-                ordinance_date          DATE          40       33             -              -                    -                   -
-                      cdc_date          DATE        2719     1519             -              -                    -                   -
-                      coc_date          DATE        2979     1815             -              -                    -                   -
-                  coc_date_raw       VARCHAR        2981     1816             -              -                    -                   -
-     coc_date_implausible_flag       VARCHAR           2        2             -              -                    -                   -
-                   report_year       INTEGER       10446       41          1986           2026   2018.8060501627417   5.274059803408066
-                   address_raw       VARCHAR        6610     2686             -              -                    -                   -
-                      latitude        DOUBLE        6603     2362 41.6661129912  42.0194953262    41.87522474457488 0.07951382051978284
-                     longitude        DOUBLE        6603     2480     -87.79813 -87.5324187725    -87.6777522357342 0.05025611611162561
-          portal_reported_ward       INTEGER        3478       47             1             50   27.664174813110982  13.597650706655587
-               approved_amount        DOUBLE        3482     2280           1.0    959000000.0    2348799.667326243  24971682.052854717
-            total_project_cost        DOUBLE        3473     2967           0.0   3600000000.0    7804901.965983295   77913733.12996712
-         current_year_payments        DOUBLE        9662     4358       -2181.0    110169300.0    605436.1441461372   3264724.330370728
-       cumulative_public_funds        DOUBLE        8480     3767           0.0    304174903.0   2084907.3023884508   7530109.791895411
-              affordable_units       INTEGER         195       97             0            407    60.98974358974359   60.32719973846316
-             residential_units       INTEGER          40        5             0            381               16.775   67.12349411002425
-      linked_portal_project_id       VARCHAR        3133      466             -              -                    -                   -
-          annual_report_status       VARCHAR        5782        2             -              -                    -                   -
-                developer_norm       VARCHAR        6358     2322             -              -                    -                   -
-                  address_norm       VARCHAR        6610     2682             -              -                    -                   -
-                    street_key       VARCHAR        6311     2380             -              -                    -                   -
-                           era       VARCHAR       10446        3             -              -                    -                   -
-                      map_year       INTEGER       10446        7          1981           2023    2014.789010147425   6.850485430486164
-               historical_ward       INTEGER        6603       49             1             50   26.270028774799332  13.997487217125698
-                          ward       INTEGER        7620       49             1             50    26.31259842519685  14.170698203128145
-                   ward_source       VARCHAR       10446        8             -              -                    -                   -
-                      alderman       VARCHAR        7610      131             -              -                    -                   -
-         n_linked_elms_matters       INTEGER       10446        5             0              4 0.047865211564235115 0.23768216046506183
-         linked_elms_matter_id       VARCHAR         456      409             -              -                    -                   -
-     linked_elms_record_number       VARCHAR         456      409             -              -                    -                   -
-              elms_link_method       VARCHAR         456        7             -              -                    -                   -
-        n_linked_journal_items       INTEGER       10446        4             0              6  0.02125215393452039 0.16351864051167275
-        linked_journal_item_id       VARCHAR         201      195             -              -                    -                   -
-           journal_link_method       VARCHAR         201        4             -              -                    -                   -
- journal_days_intro_to_passage       INTEGER         145       36             0            356   50.282758620689656    68.5699868998695
-         journal_is_substitute       BOOLEAN         201        2             -              -                    -                   -
-            journal_yeas_count       INTEGER         178       12            36             50   46.438202247191015   2.506286136129141
-        journal_rule14_recusal       BOOLEAN         201        2             -              -                    -                   -
-        n_linked_rezonings_all       INTEGER       10446       11             0             10   0.2952326249282022  0.8924717096280949
-        n_linked_rezonings_3yr       INTEGER       10446        6             0              5  0.06509668772735976  0.3031246644796993
-           nearest_rezoning_id       VARCHAR        1520      955             -              -                    -                   -
-  nearest_rezoning_link_method       VARCHAR        1520        3             -              -                    -                   -
-    nearest_rezoning_days_diff       INTEGER        1520     1349        -13831          11936    838.7006578947369  3488.3713479914036
-duplicate_of_funded_rda_iga_id       VARCHAR          35       35             -              -                    -                   -
+                        column inferred_type non_missing distinct           min            max                mean                  sd
+              portal_record_id       VARCHAR       10446    10446             -              -                   -                   -
+                 portal_source       VARCHAR       10446        6             -              -                   -                   -
+              spending_channel       VARCHAR       10446        5             -              -                   -                   -
+             is_district_level       BOOLEAN       10446        2             -              -                   -                   -
+                    tif_number       VARCHAR        9697      167             -              -                   -                   -
+                  tif_district       VARCHAR       10440      291             -              -                   -                   -
+             tif_district_norm       VARCHAR       10440      264             -              -                   -                   -
+                  project_name       VARCHAR       10446     4890             -              -                   -                   -
+              developer_entity       VARCHAR        6358     2335             -              -                   -                   -
+                    event_date          DATE       10446     1876             -              -                   -                   -
+                ordinance_date          DATE          40       33             -              -                   -                   -
+                      cdc_date          DATE        2719     1519             -              -                   -                   -
+                      coc_date          DATE        2979     1815             -              -                   -                   -
+                  coc_date_raw       VARCHAR        2981     1816             -              -                   -                   -
+     coc_date_implausible_flag       VARCHAR           2        2             -              -                   -                   -
+                   report_year       INTEGER       10446       41          1986           2026  2018.8060501627417   5.274059803408066
+                   address_raw       VARCHAR        6610     2686             -              -                   -                   -
+                      latitude        DOUBLE        6603     2362 41.6661129912  42.0194953262   41.87522474457488 0.07951382051978284
+                     longitude        DOUBLE        6603     2480     -87.79813 -87.5324187725   -87.6777522357342 0.05025611611162561
+          portal_reported_ward       INTEGER        3478       47             1             50  27.664174813110982  13.597650706655587
+               approved_amount        DOUBLE        3482     2280           1.0    959000000.0   2348799.667326243  24971682.052854717
+            total_project_cost        DOUBLE        3473     2967           0.0   3600000000.0   7804901.965983295   77913733.12996712
+         current_year_payments        DOUBLE        9662     4358       -2181.0    110169300.0   605436.1441461372   3264724.330370728
+       cumulative_public_funds        DOUBLE        8480     3767           0.0    304174903.0  2084907.3023884508   7530109.791895411
+              affordable_units       INTEGER         195       97             0            407   60.98974358974359   60.32719973846316
+             residential_units       INTEGER          40        5             0            381              16.775   67.12349411002425
+      linked_portal_project_id       VARCHAR        3133      466             -              -                   -                   -
+          annual_report_status       VARCHAR        5782        2             -              -                   -                   -
+                developer_norm       VARCHAR        6358     2322             -              -                   -                   -
+                  address_norm       VARCHAR        6610     2682             -              -                   -                   -
+                    street_key       VARCHAR        6311     2380             -              -                   -                   -
+                           era       VARCHAR       10446        3             -              -                   -                   -
+                      map_year       INTEGER       10446        7          1981           2023   2014.789010147425   6.850485430486164
+               historical_ward       INTEGER        6603       49             1             50  26.270028774799332  13.997487217125698
+                          ward       INTEGER        7620       49             1             50   26.31259842519685  14.170698203128145
+                   ward_source       VARCHAR       10446        8             -              -                   -                   -
+                      alderman       VARCHAR        7610      131             -              -                   -                   -
+         n_linked_elms_matters       INTEGER       10446        5             0              4 0.04796094198736359  0.2390686348417268
+         linked_elms_matter_id       VARCHAR         456      409             -              -                   -                   -
+     linked_elms_record_number       VARCHAR         456      409             -              -                   -                   -
+              elms_link_method       VARCHAR         456        7             -              -                   -                   -
+        n_linked_journal_items       INTEGER       10446        4             0              6 0.02125215393452039 0.16351864051167275
+        linked_journal_item_id       VARCHAR         201      195             -              -                   -                   -
+           journal_link_method       VARCHAR         201        4             -              -                   -                   -
+ journal_days_intro_to_passage       INTEGER         145       36             0            356  50.282758620689656    68.5699868998695
+         journal_is_substitute       BOOLEAN         201        2             -              -                   -                   -
+            journal_yeas_count       INTEGER         178       12            36             50  46.438202247191015   2.506286136129141
+        journal_rule14_recusal       BOOLEAN         201        2             -              -                   -                   -
+        n_linked_rezonings_all       INTEGER       10446       11             0             10  0.2952326249282022  0.8924717096280949
+        n_linked_rezonings_3yr       INTEGER       10446        6             0              5 0.06509668772735976  0.3031246644796993
+           nearest_rezoning_id       VARCHAR        1520      955             -              -                   -                   -
+  nearest_rezoning_link_method       VARCHAR        1520        3             -              -                   -                   -
+    nearest_rezoning_days_diff       INTEGER        1520     1349        -13831          11936   838.7006578947369  3488.3713479914036
+duplicate_of_funded_rda_iga_id       VARCHAR          35       35             -              -                   -                   -

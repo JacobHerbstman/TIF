@@ -223,6 +223,8 @@ for (i in seq_len(n_rda)) {
     if (length(found_recs) > 0L) parent_ord_num <- found_recs[1]
 
     clauses <- str_split(ord_recitals, "(?i)(?=\\bWHEREAS\\b)")[[1]]
+    wh_clauses <- clauses[grepl("(?i)^WHEREAS\\b", clauses, perl = TRUE)]
+    if (length(wh_clauses) > 0L) clauses <- wh_clauses
     rda_clauses <- clauses[grepl("(?i)redevelopment\\s+agreement", clauses, perl = TRUE) &
       grepl("(?i)adopted|passed|authorized|entered\\s+into|dated\\s+as\\s+of", clauses, perl = TRUE)]
     if (length(rda_clauses) > 0L) {
@@ -307,12 +309,14 @@ for (i in seq_len(n_rda)) {
         new_cap <- parse_dollar_amount(m_rev[1, 2], m_rev[1, 3])
         old_cap <- parse_dollar_amount(m_rev[1, 4], m_rev[1, 5])
       } else {
-        # "increase ... by $D to $Y" OR "additional $D (for a total ... of $Y)"
+        # "increase [City/TIF Funds] by $D to $Y" OR "additional grant/TIF/City Funds of $D ... for a total ... of $Y"
+        # Require explicit TIF/City-Funds/grant wording and guard against Change Order thresholds ($25k/$100k)
+        # and split-tranche payout descriptions ("$4M upon COC and an additional $1.8M for a total payment of $5.8M").
         m_inc <- str_match(
           clean_txt,
-          paste0("(?i)(?:increas(?:e|ed|ing)[^.;]{0,120}?by\\s+(?:up\\s+to\\s+)?|additional\\s+)", words_before_dollar, dollar_re, "[^.;]{0,80}?(?:to\\s+(?:a\\s+(?:new\\s+)?(?:maximum|total|aggregate)\\s+(?:amount\\s+)?of\\s+)?|for\\s+a\\s+total\\s+(?:payment|amount|city\\s+funds|tif\\s+assistance)?\\s*(?:of\\s+)?)", words_before_dollar, dollar_re)
+          paste0("(?i)(?:increas(?:e|ed|ing)[^.;]{0,100}?(?:city\\s+funds|tif\\s+(?:funds|assistance|incentive|subsidy|grant|note)|maximum\\s+(?:city\\s+)?(?:funds|assistance|amount|reimbursement)|city\\s+note|principal\\s+amount)[^.;]{0,60}?by\\s+(?:up\\s+to\\s+)?|additional\\s+(?:grant[-\\s]+of\\s+funds|tif\\s+(?:funds|assistance|grant|note)|city\\s+funds|funding|assistance|reimbursement)[^.;]{0,60}?)", words_before_dollar, dollar_re, "[^.;]{0,80}?(?:to\\s+(?:a\\s+(?:new\\s+)?(?:maximum|total|aggregate)\\s+(?:amount\\s+)?of\\s+)?|for\\s+a\\s+total\\s+(?:payment|amount|city\\s+funds|tif\\s+assistance)?\\s*(?:not\\s+to\\s+exceed\\s+|of\\s+)?)", words_before_dollar, dollar_re)
         )
-        if (!is.na(m_inc[1, 1])) {
+        if (!is.na(m_inc[1, 1]) && !grepl("(?i)change\\s+order|total\\s+project\\s+cost", m_inc[1, 1])) {
           delta <- parse_dollar_amount(m_inc[1, 2], m_inc[1, 3])
           new_c <- parse_dollar_amount(m_inc[1, 4], m_inc[1, 5])
           if (!is.na(delta) && !is.na(new_c) && new_c > delta) {
@@ -408,8 +412,12 @@ for (i in seq_len(n_rda)) {
     if (!is.na(new_comp_dt) || grepl("(?i)(?:exten(?:d|ded|ding|sion)|postpon|delay|revised\\s+completion|new\\s+completion)[^.;]{0,100}?(?:completion|commencement|construction|schedule|deadline|closing|certificate|occupancy|time)|(?:completion|commencement|construction|closing)\\s+date[^.;]{0,60}?(?:exten|modif|chang)", scope_txt, perl = TRUE)) {
       ctypes <- c(ctypes, "deadline_extension")
     }
+    scope_no_orig_tranche <- gsub(
+      "(?i)currently\\s+structured\\s+to\\s+provide[^.;]{0,280}|(?:an\\s+approved\\s+)?change\\s+order\\s+shall\\s+not[^.;]{0,280}|(?:shall\\s+not|not\\s+be\\s+deemed\\s+to|no\\s+obligation[^.;]{0,40}?)\\s+increas(?:e|ing)\\s+the\\s+(?:amount\\s+of\\s+)?(?:city|tif)\\s+funds",
+      " ", scope_txt, perl = TRUE
+    )
     if ((!is.na(old_cap) && !is.na(new_cap) && new_cap > old_cap) ||
-      grepl("(?i)(?:increas(?:e|ed|ing)|additional|supplemental|add(?:ing)?)[^.;]{0,90}?(?:tif\\s+(?:funds|assistance|subsidy|note|grant)|city\\s+funds|maximum\\s+city|reimbursement\\s+amount|principal\\s+amount|interest\\s+rate)", scope_txt, perl = TRUE)) {
+      grepl("(?i)(?:increas(?:e|ed|ing)|additional|supplemental|add(?:ing)?)[^.;]{0,90}?(?:tif\\s+(?:funds|assistance|subsidy|note|grant)|city\\s+funds|maximum\\s+city|reimbursement\\s+amount|principal\\s+amount|interest\\s+rate)", scope_no_orig_tranche, perl = TRUE)) {
       ctypes <- c(ctypes, "subsidy_cap_increase")
     }
     if ((!is.na(old_cap) && !is.na(new_cap) && new_cap < old_cap) ||
@@ -592,10 +600,12 @@ for (i in amend_order) {
     filter(matter_id != cur_mid, !is.na(introduction_date), introduction_date < cur_intro)
   if (nrow(earlier_origs) == 0L) next
 
-  # Helper: exact developer core match (works even for short names like "NP Avenue O LLC")
+  # Helper: exact developer core match (works even for short or unspaced names like "NP Avenue O LLC" or "1525HP LLC")
   dev_core_match <- function(cands_df) {
     if (is.na(my_dev_core) || nchar(my_dev_core) < 4L) return(rep(FALSE, nrow(cands_df)))
-    (!is.na(cands_df$dev_core) & cands_df$dev_core == my_dev_core) |
+    my_compact <- gsub(" ", "", my_dev_core, fixed = TRUE)
+    cand_compact <- gsub(" ", "", coalesce(cands_df$dev_core, ""), fixed = TRUE)
+    (!is.na(cands_df$dev_core) & (cands_df$dev_core == my_dev_core | cand_compact == my_compact)) |
       grepl(my_dev_core, tolower(cands_df$ent_blob), fixed = TRUE)
   }
 
@@ -614,9 +624,23 @@ for (i in amend_order) {
         parsed_parent_method[i] <- "adoption_date_and_entity"
         next
       } else if (max(scores) >= 1L && sum(scores == max(scores)) == 1L) {
-        parsed_parent_id[i] <- cands$matter_id[which.max(scores)]
-        parsed_parent_method[i] <- if (nrow(cands) == 1L) "adoption_date_unique" else "adoption_date_and_entity"
-        next
+        best_k <- which.max(scores)
+        dev_ov_k <- length(intersect(my_dev_toks, dev_tokens(cands$ent_blob[best_k])))
+        same_addr_k <- cands$matter_id[best_k] %in% addr_hits
+        same_tif_k <- nzchar(my_tif) && nchar(my_tif) >= 4L && nzchar(cands$tif_norm[best_k]) &&
+          (cands$tif_norm[best_k] == my_tif || grepl(substr(my_tif, 1L, min(nchar(my_tif), 8L)), cands$tif_norm[best_k], fixed = TRUE))
+        # Guard against generic title-word collisions (e.g., "full service grocery store") when a recital cites
+        # the wrong date: when developer_entity is known, require developer-name, address, or TIF corroboration.
+        entity_ok_k <- if (length(my_dev_toks) >= 1L) {
+          dev_ov_k >= 1L || same_addr_k || same_tif_k
+        } else {
+          max(scores) >= 2L || same_addr_k || same_tif_k
+        }
+        if (entity_ok_k) {
+          parsed_parent_id[i] <- cands$matter_id[best_k]
+          parsed_parent_method[i] <- if (nrow(cands) == 1L) "adoption_date_unique" else "adoption_date_and_entity"
+          next
+        }
       } else if (nrow(cands) == 1L) {
         # Only accept lone same-day candidate if address or TIF district confirms it is the same project
         same_addr <- cands$matter_id[1] %in% addr_hits

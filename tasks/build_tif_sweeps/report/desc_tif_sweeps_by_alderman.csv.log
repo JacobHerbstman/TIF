@@ -1,27 +1,24 @@
 File: desc_tif_sweeps_by_alderman.csv
 Rows: 94
-Columns: 17
-SHA-256 (saved bytes): 4efe3204adec5a65d259ba683f7ae9ff3483ed5cee7a8c4ede5dd867f487393d
+Columns: 14
+SHA-256 (saved bytes): cee87c1383abd0a8d83a607e43680d31ba84d7d64734544a09c4bd64ec43dcca
 Key: alderman
 Types: DuckDB inference from the complete saved CSV.
 Distinct counts: exact (exact up to 100,000 rows).
 Row counts, non-missing counts, and declared-key checks: exact.
 
-                                  column inferred_type non_missing distinct                  min                 max                  mean                   sd
-                                alderman       VARCHAR          94       94                    -                   -                     -                    -
-                            wards_served       VARCHAR          94       51                    -                   -                     -                    -
-               n_years_observed_post2011        BIGINT          94       11                    1                  13     6.776595744680851   3.4114111333643016
-                              first_year        BIGINT          94        9                 2011                2025    2015.1489361702127    4.790127496919267
-                               last_year        BIGINT          94        9                 2012                2025    2021.6914893617022    4.235098088883741
-   total_surplus_distributed_apportioned        DOUBLE          94       93                  0.0   940758799.9058001     37331095.40815426   137646639.94087434
-        discretionary_sweeps_apportioned        DOUBLE          94       92                  0.0   885625414.6906002    30680005.227860637   126733692.02427143
-      closeout_distributions_apportioned        DOUBLE          94       55                  0.0       88935519.0843     6651090.180293616   14831043.749731593
-     total_available_balance_apportioned        DOUBLE          94       94        17875025.7452   6287443894.667199    330169705.01339364    764649626.7360286
-discretionary_sweep_rate_apportioned_pct        DOUBLE          94       87                  0.0               26.57     4.003085106382979    4.443457441642687
-   discretionary_sweeps_single_ward_only        BIGINT          94       48                    0           414786133      7965662.14893617   44756643.169314004
-      available_balance_single_ward_only        BIGINT          94       72                    0          1348789550     67166486.34042554   168173584.98034212
-discretionary_sweep_rate_single_ward_pct        DOUBLE          94       46                  0.0               78.96    3.4613829787234036    9.535659683193693
-        n_ward_years_discretionary_swept        BIGINT          94       14                    0                  13     4.531914893617022   2.8043826210330396
-                   alderman_stall_shrunk        DOUBLE          57       57 -0.05802601689509931 0.07318934555792865  -0.00472840109900327  0.03129707762156999
-                   alderman_delay_shrunk        DOUBLE          57       57 -0.03034997703588732 0.04685723869486758 -0.001291146605573428 0.016850642154987685
-         alderman_downzoning_rate_shrunk        DOUBLE          94       75  0.06346331114702697   3.840871732775222    0.7375590004697897   0.7654345962007488
+                                  column inferred_type non_missing distinct           min               max               mean                 sd
+                                alderman       VARCHAR          94       94             -                 -                  -                  -
+                            wards_served       VARCHAR          94       51             -                 -                  -                  -
+               n_years_observed_post2011        BIGINT          94       11             1                13  6.776595744680851 3.4114111333643016
+                              first_year        BIGINT          94        9          2011              2025 2015.1489361702127  4.790127496919267
+                               last_year        BIGINT          94        9          2012              2025 2021.6914893617022  4.235098088883741
+   total_surplus_distributed_apportioned        DOUBLE          94       93           0.0 940758799.9058001  37331095.40815426 137646639.94087434
+        discretionary_sweeps_apportioned        DOUBLE          94       92           0.0 885625414.6906002 30680005.227860637 126733692.02427143
+      closeout_distributions_apportioned        DOUBLE          94       55           0.0     88935519.0843  6651090.180293616 14831043.749731593
+     total_available_balance_apportioned        DOUBLE          94       94 17875025.7452 6287443894.667199 330169705.01339364  764649626.7360286
+discretionary_sweep_rate_apportioned_pct        DOUBLE          94       87           0.0             26.57  4.003085106382979  4.443457441642687
+   discretionary_sweeps_single_ward_only        BIGINT          94       48             0         414786133   7965662.14893617 44756643.169314004
+      available_balance_single_ward_only        BIGINT          94       72             0        1348789550  67166486.34042554 168173584.98034212
+discretionary_sweep_rate_single_ward_pct        DOUBLE          94       46           0.0             78.96 3.4613829787234036  9.535659683193693
+        n_ward_years_discretionary_swept        BIGINT          94       14             0                13  4.531914893617022 2.8043826210330396

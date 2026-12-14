@@ -18,10 +18,7 @@ exhibit_manifest <- read_csv("../input/elms_rda_exhibit_manifest.csv", show_col_
   mutate(exhibit_path = if_else(!is.na(local_file), file.path("../input/elms_rda_exhibits", basename(local_file)), NA_character_))
 
 rda_matters <- matters |>
-  filter(
-    type == "Ordinance",
-    spending_channel == "private_rda" | grepl("redevelopment\\s+agreement", coalesce(title, ""), ignore.case = TRUE)
-  ) |>
+  filter(type == "Ordinance", spending_channel == "private_rda") |>
   left_join(select(pdf_manifest, matter_id, pdf_file = file_name, pdf_path, pdf_status = source_status),
     by = "matter_id", relationship = "one-to-one") |>
   left_join(select(exhibit_manifest, matter_id, exhibit_file = file_name, exhibit_path),

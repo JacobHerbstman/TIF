@@ -11,7 +11,7 @@ Normalizes Chicago Data Portal TIF datasets across all 7 historical Chicago ward
 - Inactive TIF boundaries (`5eit-itsp`), TIC decisions (`nm3d-wkdd`), and TIF Request Review (`39jp-wa43`) from `tasks/download_portal_tif_supplemental`
 - 1983–2026 alderman terms from `tasks/create_alderman_data`
 - `elms_tif_matters.parquet` (`build_elms_tif_tables`), `elms_tif_amendment_parsed.parquet` (`parse_rda_amendments`), and `journal_tif_ordinances.parquet` (`parse_council_journals_tif`)
-- Self-contained external rezoning/ARO/alderman-strictness snapshots from `data_external/`
+- Self-contained external parcel-level rezoning/ARO snapshots from `data_external/`
 
 ## Outputs
 

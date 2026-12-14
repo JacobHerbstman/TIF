@@ -20,7 +20,7 @@ Produces strictly descriptive Phase 1 audit tables and summary statistics coveri
 - `input/portal_tif_crosswalk.parquet`, `input/tif_elms_portal_links.parquet`, `input/tif_journal_portal_links.parquet`, `input/tif_elms_to_journal_parent_links.parquet`, `input/tif_rezoning_links.parquet`, `input/tif_district_ward_overlap.parquet`, `input/tif_project_timelines.parquet` (from `tasks/build_portal_tif_crosswalk`)
 - `input/tif_sweeps_district_year.parquet` (from `tasks/build_tif_sweeps`)
 - `input/chicago_alderman_terms.csv` (from `tasks/create_alderman_data`)
-- `input/alderman_zoning_measures.csv`, `input/rezoning_filings.csv` (from `data_external/`)
+- `input/rezoning_filings.csv` (from `data_external/`)
 
 ## Outputs
 

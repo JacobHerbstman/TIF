@@ -1,6 +1,6 @@
 # setwd("tasks/describe_tif_phase1/code")
-# Phase 1 strictly descriptive summary tables and audit diagnostics across the four core TIF Parquet tables
-# and their links to Chicago rezoning filings and aldermanic zoning strictness measures.
+# Phase 1 strictly descriptive summary tables and audit diagnostics across the core TIF Parquet tables
+# and their links to Chicago parcel-level rezoning filings.
 source("../../setup_environment/code/packages.R")
 source("../../shared/code/save_data.R")
 
@@ -17,7 +17,6 @@ dist_ward <- arrow::read_parquet("../input/tif_district_ward_overlap.parquet")
 proj_timelines <- arrow::read_parquet("../input/tif_project_timelines.parquet")
 sweeps_dy <- arrow::read_parquet("../input/tif_sweeps_district_year.parquet")
 alderman_terms <- read_csv("../input/chicago_alderman_terms.csv", show_col_types = FALSE)
-zoning_measures <- read_csv("../input/alderman_zoning_measures.csv", show_col_types = FALSE)
 rezoning_filings <- read_csv("../input/rezoning_filings.csv",
   col_types = cols(id = col_character(), introduction_date = col_date(), .default = col_character()))
 
@@ -257,11 +256,6 @@ alderman_mix <- alderman_site |>
     share_dollars_public_iga = if_else(dollars_total > 0, dollars_public_iga / dollars_total, NA_real_),
     share_dollars_sbif = if_else(dollars_total > 0, dollars_sbif / dollars_total, NA_real_)
   ) |>
-  left_join(
-    select(zoning_measures, alderman, years_in_office, applications_decided,
-      stall_shrunk, delay_shrunk, downzoning_rate_shrunk),
-    by = "alderman", relationship = "one-to-one"
-  ) |>
   arrange(desc(dollars_total), alderman)
 
 SaveData(alderman_mix, "alderman", "../output/desc_spending_mix_by_alderman.csv")
@@ -360,8 +354,6 @@ overlap_summary <- tif_rez |>
     med_days_rezoning_intro_to_tif = median(days_rezoning_intro_to_tif, na.rm = TRUE),
     med_rezoning_days_to_passage = median(rezoning_days_to_passage, na.rm = TRUE),
     med_dwelling_units = median(rezoning_dwelling_units, na.rm = TRUE),
-    mean_alderman_stall_shrunk = mean(alderman_stall_shrunk, na.rm = TRUE),
-    mean_alderman_downzoning_shrunk = mean(alderman_downzoning_rate_shrunk, na.rm = TRUE),
     .by = c(tif_source, tif_spending_channel, window)
   ) |>
   arrange(tif_source, tif_spending_channel, window)
@@ -453,7 +445,6 @@ timeline_selection <- priv_unique |>
     share_linked_to_legislation = mean(!is.na(linked_elms_record_number) | !is.na(linked_journal_item_id)),
     share_linked_to_rezoning_3yr = mean(n_linked_rezonings_3yr > 0L, na.rm = TRUE),
     n_distinct_aldermen = n_distinct(alderman[!is.na(alderman)]),
-    mean_alderman_stall_shrunk = mean(alderman_stall_shrunk, na.rm = TRUE),
     .by = coverage_group
   ) |>
   arrange(coverage_group)

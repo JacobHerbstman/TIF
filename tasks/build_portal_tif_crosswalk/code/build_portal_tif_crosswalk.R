@@ -1603,14 +1603,10 @@ rezoning_units <- read_csv("../input/rezoning_units.csv", show_col_types = FALSE
   select(id = matter_id, pd_or_form_units = dwelling_units, units_source)
 aro_answers <- read_csv("../input/aro_answers.csv", show_col_types = FALSE) |>
   select(id = matter_id, aro_answer)
-alderman_strictness <- read_csv("../input/alderman_zoning_measures.csv", show_col_types = FALSE) |>
-  select(alderman, alderman_stall_shrunk = stall_shrunk, alderman_delay_shrunk = delay_shrunk,
-    alderman_downzoning_rate_shrunk = downzoning_rate_shrunk)
 
 rezonings <- rezoning_filings |>
   left_join(rezoning_units, by = "id", relationship = "one-to-one") |>
   left_join(aro_answers, by = "id", relationship = "one-to-one") |>
-  left_join(alderman_strictness, by = "alderman", relationship = "many-to-one") |>
   mutate(rezoning_dwelling_units = coalesce(pd_or_form_units, form_dwelling_units))
 
 # 6a. Address-segment links (Portal parcel-level projects + eLMS parsed RDA ordinances <-> Rezoning filings)
@@ -1703,8 +1699,7 @@ tif_rezoning_links <- bind_rows(rez_addr_links, rez_spatial_links) |>
       rezoning_filer = filer, rezoning_direction = direction, rezoning_outcome = outcome,
       rezoning_intro_date = introduction_date, rezoning_passed_date = passed_date,
       rezoning_days_to_passage = days_to_passage, rezoning_planned_development = planned_development,
-      rezoning_dwelling_units, aro_answer, rezoning_ward = ward, rezoning_alderman = alderman,
-      alderman_stall_shrunk, alderman_delay_shrunk, alderman_downzoning_rate_shrunk),
+      rezoning_dwelling_units, aro_answer, rezoning_ward = ward, rezoning_alderman = alderman),
     by = "rezoning_id", relationship = "many-to-one"
   ) |>
   mutate(
@@ -1884,7 +1879,7 @@ SaveData(portal_tif_crosswalk, "portal_record_id", "../output/portal_tif_crosswa
 #   - Post-passage amendment count, deadline extensions, and revised completion dates
 #   - Actual construction completion dates strictly from Portal COC dates (with Annual Report Active->Completed
 #     payout closeout transitions kept in separate payout_closeout_* columns)
-#   - True historical ward (1981-2023 maps), alderman (1983-2026), and aldermanic strictness measures
+#   - True historical ward (1981-2023 maps) and alderman (1983-2026)
 tic_raw <- read_csv("../input/tif_investment_committee_decisions.csv", col_types = cols(.default = col_character()), show_col_types = FALSE) |>
   transmute(
     proposal_source = "tif_investment_committee",
@@ -2171,7 +2166,6 @@ tif_project_timelines <- proj_base |>
   left_join(elms_proj_terms, by = "portal_record_id", relationship = "one-to-one") |>
   left_join(journal_proj_terms, by = "portal_record_id", relationship = "one-to-one") |>
   left_join(ar_proj_summary, by = "portal_record_id", relationship = "one-to-one") |>
-  left_join(alderman_strictness, by = "alderman", relationship = "many-to-one") |>
   mutate(
     council_intro_date = coalesce(elms_orig_intro_date, j_orig_intro_date),
     council_passed_date = coalesce(elms_orig_passed_date, j_orig_passed_date, ordinance_date),
@@ -2356,7 +2350,6 @@ tif_project_timelines <- proj_base |>
     payout_years_observed_2017_2025, payout_total_2017_2025,
     payout_first_completed_year, payout_closeout_transition_year,
     address_raw, latitude, longitude, ward, map_year, ward_source, alderman,
-    alderman_stall_shrunk, alderman_delay_shrunk, alderman_downzoning_rate_shrunk,
     approved_amount, stated_tif_cap, rda_project_budget,
     jobs_covenant_fte, affordable_units_covenant, residential_units,
     linked_elms_record_number, linked_journal_item_id, n_linked_rezonings_3yr
