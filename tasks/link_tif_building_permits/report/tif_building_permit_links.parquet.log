@@ -1,0 +1,49 @@
+File: tif_building_permit_links.parquet
+Rows: 14270
+Columns: 39
+SHA-256 (saved bytes): a7d7c9b3724c9c67485ab99708e24e32195b46622d907ccd1ae69661e364c440
+Key: portal_record_id, permit_id
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                           column inferred_type non_missing distinct   min          max               mean                 sd
+                 portal_record_id       VARCHAR       14270      621     -            -                  -                  -
+                        permit_id       VARCHAR       14270    12849     -            -                  -                  -
+                    match_methods       VARCHAR       14270        7     -            -                  -                  -
+               primary_match_tier       VARCHAR       14270        3     -            -                  -                  -
+             is_strict_site_match       BOOLEAN       14270        2     -            -                  -                  -
+                       distance_m        DOUBLE       13646      249   0.0         35.0  9.816327128828867 12.663461090088667
+                 spending_channel       VARCHAR       14270        2     -            -                  -                  -
+                              era       VARCHAR       14270        2     -            -                  -                  -
+                     tif_district       VARCHAR       14196      149     -            -                  -                  -
+                     project_name       VARCHAR       14270      621     -            -                  -                  -
+                 proj_anchor_date          DATE       14270      288     -            -                  -                  -
+              council_passed_date          DATE       11990      224     -            -                  -                  -
+                         cdc_date          DATE       14260      304     -            -                  -                  -
+      scheduled_commencement_date          DATE        3682       85     -            -                  -                  -
+    scheduled_commencement_months       INTEGER        1501        6     1           18  4.161892071952032 2.2791314466283943
+implied_scheduled_completion_date          DATE        8060      182     -            -                  -                  -
+                         coc_date          DATE        7359      220     -            -                  -                  -
+                  approved_amount        DOUBLE       14270      351   1.0  959000000.0 10222887.939388888 21460656.505754307
+               rda_project_budget        DOUBLE       14226      514   0.0 3600000000.0  42884181.58725631  96774464.57798569
+                    permit_number       VARCHAR       14270    12849     -            -                  -                  -
+                      permit_type       VARCHAR       14270        9     -            -                  -                  -
+                      review_type       VARCHAR       14269       10     -            -                  -                  -
+           application_start_date          DATE       14261     4617     -            -                  -                  -
+                       issue_date          DATE       14270     4456     -            -                  -                  -
+                  processing_time       INTEGER       14261      445    -8         2181 27.552415679124888 122.57923849628166
+                     address_norm       VARCHAR       14270     1390     -            -                  -                  -
+                 work_description       VARCHAR       14270    11981     -            -                  -                  -
+                    reported_cost        DOUBLE       13412     2730   0.0  305000000.0   605085.012898151  5473600.247431719
+               general_contractor       VARCHAR        5379     1237     -            -                  -                  -
+                    owner_contact       VARCHAR        5023     2390     -            -                  -                  -
+                        architect       VARCHAR        4031      721     -            -                  -                  -
+                      permit_date          DATE       14270     4456     -            -                  -                  -
+                in_project_window       BOOLEAN       14270        1     -            -                  -                  -
+        reported_cost_implausible       BOOLEAN       14270        1     -            -                  -                  -
+                  permit_category       VARCHAR       14270        5     -            -                  -                  -
+            is_major_construction       BOOLEAN       14270        2     -            -                  -                  -
+            days_issue_vs_council       INTEGER       11990     3171 -1094         4569  921.4847372810675 1107.7326046729017
+              days_app_vs_council       INTEGER       11982     3315 -3221         4569   894.525371390419 1122.9971364087241
+                days_issue_vs_coc       INTEGER        7359     3290 -4956         3557 -38.79236309281152 1144.7588176445693

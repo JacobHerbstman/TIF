@@ -1,0 +1,21 @@
+File: elms_eds_layout_text.parquet
+Rows: 248
+Columns: 11
+SHA-256 (saved bytes): f24d0a64ce00a8f3e62577d06076d3f13b07b7590a03dad8c53d96048f78c37d
+Key: doc_key
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+         column inferred_type non_missing distinct  min     max               mean                sd
+        doc_key       VARCHAR         248      248    -       -                  -                 -
+      matter_id       VARCHAR         248      230    -       -                  -                 -
+  record_number       VARCHAR         248      230    -       -                  -                 -
+      file_year       INTEGER         248       17 2010    2026 2018.6290322580646 4.979256959567685
+    source_role       VARCHAR         248        3    -       -                  -                 -
+      file_name       VARCHAR         248      247    -       -                  -                 -
+      pdf_pages       INTEGER         248      162    2     721 162.66129032258064 141.7329636655547
+ extract_method       VARCHAR         248        2    -       -                  -                 -
+has_eds_content       BOOLEAN         248        2    -       -                  -                 -
+      eds_chars       INTEGER         248      236    0 5219312  309359.9193548387 417354.2956785587
+    text_layout       VARCHAR         248      236    -       -                  -                 -

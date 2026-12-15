@@ -1,0 +1,26 @@
+File: rda_eds_retained_parties.parquet
+Rows: 230
+Columns: 16
+SHA-256 (saved bytes): a509c400ea1748df3e72a4fe7298952e72a2d7a259541a0750af09a35f789bbe
+Key: retained_row_id
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+               column inferred_type non_missing distinct  min        max               mean                sd
+      retained_row_id       VARCHAR         230      230    -          -                  -                 -
+            matter_id       VARCHAR         230       96    -          -                  -                 -
+        record_number       VARCHAR         230       96    -          -                  -                 -
+            file_year       INTEGER         230       17 2010       2026  2019.504347826087 4.905880818301332
+          source_role       VARCHAR         230        3    -          -                  -                 -
+            filing_id       VARCHAR         230      122    -          -                  -                 -
+     developer_entity       VARCHAR         203       74    -          -                  -                 -
+    tif_district_name       VARCHAR         148       49    -          -                  -                 -
+disclosing_party_name       VARCHAR         170       76    -          -                  -                 -
+           party_name       VARCHAR         230      180    -          -                  -                 -
+           party_norm       VARCHAR         230      174    -          -                  -                 -
+             role_raw       VARCHAR         230       30    -          -                  -                 -
+        role_category       VARCHAR         230        9    -          -                  -                 -
+           fee_amount        DOUBLE         188       70  0.0 14500000.0 383851.57446808513 1679776.301799963
+             fee_type       VARCHAR         204        4    -          -                  -                 -
+     evidence_snippet       VARCHAR         230      218    -          -                  -                 -

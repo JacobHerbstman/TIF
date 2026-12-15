@@ -1,0 +1,67 @@
+File: tif_project_permit_sanity.parquet
+Rows: 749
+Columns: 57
+SHA-256 (saved bytes): 45fb133ee441b8e72464fe54bfd808478b43f8a7882042db84692fddcf79296a
+Key: portal_record_id
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                               column inferred_type non_missing distinct   min          max                mean                 sd
+                     portal_record_id       VARCHAR         749      749     -            -                   -                  -
+                     spending_channel       VARCHAR         749        2     -            -                   -                  -
+                                  era       VARCHAR         749        3     -            -                   -                  -
+               in_permit_era_2006plus       BOOLEAN         749        2     -            -                   -                  -
+                         tif_district       VARCHAR         743      182     -            -                   -                  -
+                         project_name       VARCHAR         749      749     -            -                   -                  -
+                     developer_entity       VARCHAR         696      360     -            -                   -                  -
+                                 ward       INTEGER         747       49     1           50   24.07095046854083  15.02648419889299
+                             alderman       VARCHAR         742      117     -            -                   -                  -
+                     proj_anchor_date          DATE         749      349     -            -                   -                  -
+                  council_passed_date          DATE         604      263     -            -                   -                  -
+      implied_sched_commencement_date          DATE         196      168     -            -                   -                  -
+    implied_scheduled_completion_date          DATE         286      218     -            -                   -                  -
+                             coc_date          DATE         262      242     -            -                   -                  -
+     delay_months_actual_vs_scheduled        DOUBLE         168      144 -80.2        120.2  14.767857142857151  23.75323317779353
+          clean_single_phase_timeline       BOOLEAN         749        2     -            -                   -                  -
+          payout_first_completed_year       INTEGER         318        9  2017         2025  2020.5471698113208  3.235641640047346
+               payout_total_2017_2025        DOUBLE         455      262   0.0   57469001.0   2690158.796967033  5570960.658560428
+                      approved_amount        DOUBLE         749      409   1.0  959000000.0  10277859.509572763 53045965.208559744
+                   rda_project_budget        DOUBLE         743      604   0.0 3600000000.0  33154012.175612386 164206161.83586177
+                 permit_match_quality       VARCHAR         749        5     -            -                   -                  -
+       is_multitenant_renovation_site       BOOLEAN         749        2     -            -                   -                  -
+                        n_permits_all       INTEGER         749       88     0          776  19.052069425901202  57.34310108783359
+                     n_permits_strict       INTEGER         749       65     0          675  10.833110814419225  41.78913419099385
+                       n_major_strict       INTEGER         749       33     0          160   3.110814419225634 11.657420716363221
+                          n_major_all       INTEGER         749       39     0          160   4.345794392523365 13.360060963445266
+                   n_new_const_strict       INTEGER         749       17     0           81  1.0173564753004005 6.4847388064178295
+                      n_new_const_all       INTEGER         749       18     0           81  1.2977303070761015  6.688705275617014
+                           n_demo_all       INTEGER         749        7     0            7 0.16955941255006676 0.5912304248335437
+              has_major_permit_strict       BOOLEAN         749        2     -            -                   -                  -
+                 has_major_permit_any       BOOLEAN         749        2     -            -                   -                  -
+          first_major_permit_app_date          DATE         512      448     -            -                   -                  -
+        first_major_permit_issue_date          DATE         513      439     -            -                   -                  -
+         last_major_permit_issue_date          DATE         513      438     -            -                   -                  -
+        primary_major_permit_app_date          DATE         512      437     -            -                   -                  -
+      primary_major_permit_issue_date          DATE         513      441     -            -                   -                  -
+            primary_major_permit_type       VARCHAR         513        2     -            -                   -                  -
+          first_any_permit_issue_date          DATE         621      521     -            -                   -                  -
+   days_council_to_first_major_permit       INTEGER         425      369 -1093         3449  119.59058823529412  856.3731728819889
+ days_council_to_primary_major_permit       INTEGER         425      369 -1078         3449   480.0211764705882  904.2483702592656
+     days_council_to_first_permit_app       INTEGER         424      368 -2016         3450   60.79245283018868  853.3164528137665
+   days_council_to_primary_permit_app       INTEGER         424      369 -1233         3450  414.76650943396226  914.3125644153837
+   pulled_major_permit_before_council       BOOLEAN         749        2     -            -                   -                  -
+ pulled_primary_permit_before_council       BOOLEAN         749        2     -            -                   -                  -
+        applied_permit_before_council       BOOLEAN         749        2     -            -                   -                  -
+applied_primary_permit_before_council       BOOLEAN         749        2     -            -                   -                  -
+     days_start_vs_sched_commencement       INTEGER         131      121 -3185         2866   405.1603053435114  935.5962953917011
+   started_late_vs_sched_commencement       BOOLEAN         749        2     -            -                   -                  -
+    physical_build_days_permit_to_coc       INTEGER         176      160    33         3243   907.2102272727273  542.1509606404627
+              total_major_permit_cost        DOUBLE         621      426   0.0  511818564.0  10376879.262479872  35568381.11213491
+               max_single_permit_cost        DOUBLE         513      325 500.0  305000000.0  7843321.9883040935  21628111.64650403
+          permit_cost_to_budget_ratio        DOUBLE         507      416   0.0      55000.0  111.46566074950691 2442.5867871272567
+            permit_general_contractor       VARCHAR         575      259     -            -                   -                  -
+                        permit_gc_all       VARCHAR         505      360     -            -                   -                  -
+                     permit_architect       VARCHAR         496      276     -            -                   -                  -
+                 permit_owner_contact       VARCHAR         391      269     -            -                   -                  -
+                missing_coc_diagnosis       VARCHAR         749       10     -            -                   -                  -

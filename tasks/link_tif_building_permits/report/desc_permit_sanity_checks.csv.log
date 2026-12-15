@@ -1,0 +1,16 @@
+File: desc_permit_sanity_checks.csv
+Rows: 18
+Columns: 6
+SHA-256 (saved bytes): b28d3348a46b121192971459b49e74d6109ffa89d7deb4a9997af186b8abe78c
+Key: section, category
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+       column inferred_type non_missing distinct    min    max                mean                  sd
+      section       VARCHAR          18        2      -      -                   -                   -
+     category       VARCHAR          18       18      -      -                   -                   -
+   n_projects        BIGINT          18       16      5    231   82.27777777777777   75.55816268089384
+        share        DOUBLE          16       14 0.0195 0.8988 0.36123125000000006 0.34260251938896574
+median_metric        DOUBLE           2        2   93.5  885.0              489.25   559.6750173091524
+         note       VARCHAR          18       11      -      -                   -                   -

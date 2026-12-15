@@ -1,0 +1,33 @@
+File: chicago_building_permits.parquet
+Rows: 855296
+Columns: 23
+SHA-256 (saved bytes): 486c5cecee85a1caa676d9ba8d577a68515763c11ffdcc3464943bfd4a0e24d6
+Key: permit_id
+Types: Stored Parquet schema.
+Distinct counts: approximate (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                column inferred_type non_missing distinct               min               max               mean                  sd
+             permit_id       VARCHAR      855296   826832                 -                 -                  -                   -
+         permit_number       VARCHAR      855296   836889                 -                 -                  -                   -
+           permit_type       VARCHAR      855296       12                 -                 -                  -                   -
+           review_type       VARCHAR      855288       11                 -                 -                  -                   -
+application_start_date          DATE      854947     8144                 -                 -                  -                   -
+            issue_date          DATE      855296     6444                 -                 -                  -                   -
+       processing_time       INTEGER      854947     2105             -2876              5699 25.570331260300346  114.29316259077292
+         street_number       VARCHAR      855244    10772                 -                 -                  -                   -
+      street_direction       VARCHAR      855244        4                 -                 -                  -                   -
+           street_name       VARCHAR      855244     1776                 -                 -                  -                   -
+           address_raw       VARCHAR      855244   258417                 -                 -                  -                   -
+          address_norm       VARCHAR      855244   257644                 -                 -                  -                   -
+      work_description       VARCHAR      855242   741365                 -                 -                  -                   -
+         reported_cost        DOUBLE      816388    53579           -1000.0      9999999999.0 235323.67277749054  17597350.996266376
+              pin_list       VARCHAR      388372   170002                 -                 -                  -                   -
+                  ward       INTEGER      782864       45                 0                50 26.891704050767437   14.82270677915855
+        community_area       INTEGER      782999       77                 0                77 31.804880976859486  22.033365939320227
+              latitude        DOUBLE      842141   337399               0.0 42.02277986113157  41.86952748872637  0.0958581939701413
+             longitude        DOUBLE      842141   350590 -87.9402249929183               0.0 -87.67325587848039 0.11276690782314111
+    general_contractor       VARCHAR      421046    69441                 -                 -                  -                   -
+         owner_contact       VARCHAR      382626   238742                 -                 -                  -                   -
+             architect       VARCHAR      192727    11289                 -                 -                  -                   -
+            n_contacts       INTEGER      855296       18                 0                15   3.46702895839569  1.8647071364301757

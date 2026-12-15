@@ -1,0 +1,23 @@
+File: elms_eds_pdf_manifest.csv
+Rows: 97
+Columns: 13
+SHA-256 (saved bytes): e65b40b9f12c5f9b739e6cb323e14b20f61d4b8a4048beecd92523a87b90fcf2
+Key: matter_id, pdf_role, storage_id
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+         column inferred_type non_missing distinct   min      max               mean                sd
+      matter_id       VARCHAR          97       87     -        -                  -                 -
+  record_number       VARCHAR          97       87     -        -                  -                 -
+      file_year        BIGINT          97       16  2010     2026 2021.4226804123712   4.4060447388275
+       pdf_role       VARCHAR          97        2     -        -                  -                 -
+     storage_id       VARCHAR          97       97     -        -                  -                 -
+attachment_type       VARCHAR          97        2     -        -                  -                 -
+      file_name       VARCHAR          97       97     -        -                  -                 -
+            url       VARCHAR          97       97     -        -                  -                 -
+  source_status       VARCHAR          97        1     -        -                  -                 -
+     local_file       VARCHAR          97       97     -        -                  -                 -
+          bytes        BIGINT          97       97 98599 35232435  8409793.278350515 8681165.445093188
+         sha256       VARCHAR          97       97     -        -                  -                 -
+   retrieved_on          DATE          97        1     -        -                  -                 -
