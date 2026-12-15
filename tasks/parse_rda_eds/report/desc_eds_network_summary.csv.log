@@ -1,0 +1,32 @@
+File: desc_eds_network_summary.csv
+Rows: 98
+Columns: 22
+SHA-256 (saved bytes): adf084f3543670e5b71f84322f3924383d5f14cb76f653d2c37b3a90f5c8218f
+Key: summary_key
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                   column inferred_type non_missing distinct   min     max                 mean                  sd
+              summary_key       VARCHAR          98       98     -       -                    -                   -
+            entity_source       VARCHAR          98        2     -       -                    -                   -
+            role_category       VARCHAR          98        9     -       -                    -                   -
+           canonical_name       VARCHAR          98       98     -       -                    -                   -
+              passed_rdas        BIGINT          98       12     2      36    4.091836734693878   4.449224963653035
+         passed_orig_rdas        BIGINT          98       14     0      34    3.704081632653061  4.0846940444256505
+                  n_wards        BIGINT          98       11     0      18    2.663265306122449  2.5279627001645215
+             top_alderman       VARCHAR          95       30     -       -                    -                   -
+           top_alderman_n        BIGINT          98        6     0       6   1.5816326530612246   0.836333053912803
+         alderman_known_n        BIGINT          98       13     0      31    3.520408163265306  3.8159448218274403
+       top_alderman_share        DOUBLE          95       16 0.143     1.0   0.5782842105263157 0.25872916354208936
+             median_tif_m        DOUBLE          98       61  1.74  487.83   16.297857142857143  55.743593266008496
+         total_orig_tif_m        DOUBLE          98       87   0.0  1271.4    60.00000000000001   156.2348100657746
+             median_fee_k        DOUBLE          74       62   2.7 30551.7   1312.1513513513517   4817.814513032277
+          substitute_rate        DOUBLE          98       18   0.0     1.0  0.41771428571428565 0.32883016642412166
+       amendment_rate_all        DOUBLE          97       10   0.0     1.0  0.10446391752577319 0.23299186599963764
+      orig_rdas_2010_2020        BIGINT          98       10     0      15   1.9387755102040816     2.4738480669522
+ amendment_rate_2010_2020        DOUBLE          76        5   0.0     1.0 0.045394736842105265 0.16107506150424555
+         affordable_share        DOUBLE          98       15   0.0     1.0   0.6615102040816326  0.3464046630985974
+          median_leg_days        DOUBLE          98       25   7.0   140.0    35.36734693877551   18.32011330891784
+            n_clean_delay        BIGINT          98        9     0      17   1.6326530612244898   2.165273036291628
+median_build_delay_months        DOUBLE          74       49  -8.1    57.1   11.877027027027031  11.852085502829569

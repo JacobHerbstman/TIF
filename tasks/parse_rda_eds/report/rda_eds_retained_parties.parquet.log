@@ -1,27 +1,29 @@
 File: rda_eds_retained_parties.parquet
-Rows: 749
-Columns: 17
-SHA-256 (saved bytes): d2fbea117973fbe97f58bc6a728d0fec78a0dfe0f15fea15012e56d0a9327c67
+Rows: 805
+Columns: 19
+SHA-256 (saved bytes): d0dff333f6df10026a06cfbdaddede7d7d0c4c40802c15e6817a9bf862f280b9
 Key: retained_row_id
 Types: Stored Parquet schema.
 Distinct counts: exact (exact up to 100,000 rows).
 Row counts, non-missing counts, and declared-key checks: exact.
 
-               column inferred_type non_missing distinct  min        max               mean                 sd
-      retained_row_id       VARCHAR         749      749    -          -                  -                  -
-            matter_id       VARCHAR         749      137    -          -                  -                  -
-        record_number       VARCHAR         749      137    -          -                  -                  -
-            file_year       INTEGER         749       17 2010       2026 2018.5233644859813 5.1056801127532845
-          source_role       VARCHAR         749        3    -          -                  -                  -
-            filing_id       VARCHAR         749      202    -          -                  -                  -
-     developer_entity       VARCHAR         682      110    -          -                  -                  -
-    tif_district_name       VARCHAR         592       64    -          -                  -                  -
-disclosing_party_name       VARCHAR         471      129    -          -                  -                  -
-       source_section       VARCHAR         749        3    -          -                  -                  -
-           party_name       VARCHAR         749      574    -          -                  -                  -
-           party_norm       VARCHAR         749      545    -          -                  -                  -
-             role_raw       VARCHAR         749       89    -          -                  -                  -
-        role_category       VARCHAR         749        9    -          -                  -                  -
-           fee_amount        DOUBLE         629      251  0.0 62000000.0 1011365.0734022259  4898270.772721568
-             fee_type       VARCHAR         673        4    -          -                  -                  -
-     evidence_snippet       VARCHAR         749      727    -          -                  -                  -
+               column inferred_type non_missing distinct  min        max               mean                sd
+      retained_row_id       VARCHAR         805      805    -          -                  -                 -
+            matter_id       VARCHAR         805      156    -          -                  -                 -
+        record_number       VARCHAR         805      156    -          -                  -                 -
+            file_year       INTEGER         805       17 2010       2026 2018.2782608695652 5.110430944093314
+          passed_flag       BOOLEAN         803        2    -          -                  -                 -
+     is_rda_amendment       BOOLEAN         803        2    -          -                  -                 -
+          source_role       VARCHAR         805        3    -          -                  -                 -
+            filing_id       VARCHAR         805      230    -          -                  -                 -
+     developer_entity       VARCHAR         735      126    -          -                  -                 -
+    tif_district_name       VARCHAR         634       71    -          -                  -                 -
+disclosing_party_name       VARCHAR         509      146    -          -                  -                 -
+       source_section       VARCHAR         805        3    -          -                  -                 -
+           party_name       VARCHAR         805      618    -          -                  -                 -
+           party_norm       VARCHAR         805      587    -          -                  -                 -
+             role_raw       VARCHAR         805       91    -          -                  -                 -
+        role_category       VARCHAR         805        9    -          -                  -                 -
+           fee_amount        DOUBLE         671      256  0.0 62000000.0  981666.4115797319 4776052.346181838
+             fee_type       VARCHAR         718        4    -          -                  -                 -
+     evidence_snippet       VARCHAR         805      779    -          -                  -                 -

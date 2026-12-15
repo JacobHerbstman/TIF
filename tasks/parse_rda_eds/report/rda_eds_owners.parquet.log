@@ -1,27 +1,29 @@
 File: rda_eds_owners.parquet
-Rows: 3723
-Columns: 17
-SHA-256 (saved bytes): 1c628df5613a7b7626dff743e61a2b1131a4f2aacb37275f00b61c0d6453561a
+Rows: 3592
+Columns: 19
+SHA-256 (saved bytes): 8287f378df2880cbeba2dde1269652aa619a9e8713583173d7d2580b97647996
 Key: owner_row_id
 Types: Stored Parquet schema.
 Distinct counts: exact (exact up to 100,000 rows).
 Row counts, non-missing counts, and declared-key checks: exact.
 
-               column inferred_type non_missing distinct    min   max               mean                 sd
-         owner_row_id       VARCHAR        3723     3723      -     -                  -                  -
-            matter_id       VARCHAR        3723      185      -     -                  -                  -
-        record_number       VARCHAR        3723      185      -     -                  -                  -
-            file_year       INTEGER        3723       17   2010  2026 2018.9062583937684  4.963063033526194
-          source_role       VARCHAR        3723        3      -     -                  -                  -
-            filing_id       VARCHAR        3723      851      -     -                  -                  -
-     developer_entity       VARCHAR        3232      153      -     -                  -                  -
-    tif_district_name       VARCHAR        2933       83      -     -                  -                  -
-disclosing_party_name       VARCHAR        2722      506      -     -                  -                  -
-       source_section       VARCHAR        3723        7      -     -                  -                  -
-           owner_name       VARCHAR        3723     2088      -     -                  -                  -
-           owner_norm       VARCHAR        3723     2001      -     -                  -                  -
-           party_kind       VARCHAR        3723        2      -     -                  -                  -
-        ownership_pct        DOUBLE        1916      259 0.0005 100.0  55.44558637787111 38.646452213945224
-  owner_title_or_note       VARCHAR        2027      480      -     -                  -                  -
-        owner_address       VARCHAR         663      413      -     -                  -                  -
-     evidence_snippet       VARCHAR        3723     2831      -     -                  -                  -
+               column inferred_type non_missing distinct    min   max               mean                sd
+         owner_row_id       VARCHAR        3592     3592      -     -                  -                 -
+            matter_id       VARCHAR        3592      183      -     -                  -                 -
+        record_number       VARCHAR        3592      183      -     -                  -                 -
+            file_year       INTEGER        3592       17   2010  2026 2018.9170378619153 5.002068001266068
+          passed_flag       BOOLEAN        3590        2      -     -                  -                 -
+     is_rda_amendment       BOOLEAN        3590        2      -     -                  -                 -
+          source_role       VARCHAR        3592        3      -     -                  -                 -
+            filing_id       VARCHAR        3592      826      -     -                  -                 -
+     developer_entity       VARCHAR        3127      152      -     -                  -                 -
+    tif_district_name       VARCHAR        2806       83      -     -                  -                 -
+disclosing_party_name       VARCHAR        2714      504      -     -                  -                 -
+       source_section       VARCHAR        3592        7      -     -                  -                 -
+           owner_name       VARCHAR        3592     1976      -     -                  -                 -
+           owner_norm       VARCHAR        3592     1892      -     -                  -                 -
+           party_kind       VARCHAR        3592        2      -     -                  -                 -
+        ownership_pct        DOUBLE        1785      240 0.0005 100.0  55.22065462184927 38.93567738539436
+  owner_title_or_note       VARCHAR        2027      480      -     -                  -                 -
+        owner_address       VARCHAR         567      325      -     -                  -                 -
+     evidence_snippet       VARCHAR        3592     2702      -     -                  -                 -

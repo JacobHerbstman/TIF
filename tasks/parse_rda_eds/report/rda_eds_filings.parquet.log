@@ -1,30 +1,31 @@
 File: rda_eds_filings.parquet
-Rows: 1051
-Columns: 20
-SHA-256 (saved bytes): 89b8b3a1cbd5fc8bc80482aea1cff140f8e496b9a4417e6d0300f37d4f55cdeb
+Rows: 1031
+Columns: 21
+SHA-256 (saved bytes): e7c8af36195b97e27614131337475cf1a1e62b2b2a1b002b98b61efe55c6f0aa
 Key: filing_id
 Types: Stored Parquet schema.
 Distinct counts: exact (exact up to 100,000 rows).
 Row counts, non-missing counts, and declared-key checks: exact.
 
                          column inferred_type non_missing distinct     min         max               mean                 sd
-                      filing_id       VARCHAR        1051     1051       -           -                  -                  -
-                      matter_id       VARCHAR        1051      215       -           -                  -                  -
-                  record_number       VARCHAR        1051      215       -           -                  -                  -
-                      file_year       INTEGER        1051       17    2010        2026  2018.941960038059  5.031468550397222
-                    source_role       VARCHAR        1051        3       -           -                  -                  -
-                 extract_method       VARCHAR        1051        2       -           -                  -                  -
-               eds_packet_index       INTEGER        1051       35       1          35  6.410085632730732 5.3637454124709265
+                      filing_id       VARCHAR        1031     1031       -           -                  -                  -
+                      matter_id       VARCHAR        1031      214       -           -                  -                  -
+                  record_number       VARCHAR        1031      214       -           -                  -                  -
+                      file_year       INTEGER        1031       17    2010        2026 2018.9573229873909  5.049091258373086
+                    source_role       VARCHAR        1031        3       -           -                  -                  -
+                 extract_method       VARCHAR        1031        2       -           -                  -                  -
+               eds_packet_index       INTEGER        1031       35       1          35   6.52376333656644  5.355984566624202
           disclosing_party_name       VARCHAR         802      645       -           -                  -                  -
-                    filing_role       VARCHAR        1051        4       -           -                  -                  -
-           applicant_referenced       VARCHAR         404      207       -           -                  -                  -
-                 contact_person       VARCHAR         815      422       -           -                  -                  -
-see_attached_ownership_schedule       BOOLEAN        1051        2       -           -                  -                  -
-              n_owners_with_pct       INTEGER        1051       23       0          62 1.9019980970504282  4.161834051289474
-           n_officers_directors       INTEGER        1051       30       0          79 1.8315889628924833  5.035416589985095
-             n_retained_parties       INTEGER        1051       22       0          30 0.8249286393910561 2.8418281958807445
-   has_noisy_or_handwritten_ocr       BOOLEAN        1051        2       -           -                  -                  -
-               is_rda_amendment       BOOLEAN        1048        2       -           -                  -                  -
-               developer_entity       VARCHAR         906      172       -           -                  -                  -
-              tif_district_name       VARCHAR         797       91       -           -                  -                  -
-                 stated_tif_cap        DOUBLE         825      101 25000.0 551200000.0 18095706.279224243  63603425.41520771
+                    filing_role       VARCHAR        1031        4       -           -                  -                  -
+           applicant_referenced       VARCHAR         405      208       -           -                  -                  -
+                 contact_person       VARCHAR         817      423       -           -                  -                  -
+see_attached_ownership_schedule       BOOLEAN        1031        2       -           -                  -                  -
+              n_owners_with_pct       INTEGER        1031       20       0          62 1.7953443258971873 4.0431912865189545
+           n_officers_directors       INTEGER        1031       30       0          79 1.8671193016488845  5.077534313348265
+             n_retained_parties       INTEGER        1031       25       0          46  1.125121241513094 3.5759253483450557
+   has_noisy_or_handwritten_ocr       BOOLEAN        1031        2       -           -                  -                  -
+               is_rda_amendment       BOOLEAN        1028        2       -           -                  -                  -
+               developer_entity       VARCHAR         886      171       -           -                  -                  -
+              tif_district_name       VARCHAR         777       91       -           -                  -                  -
+                 stated_tif_cap        DOUBLE         806      100 25000.0 551200000.0  17605980.39199752  61482134.68656545
+                    passed_flag       BOOLEAN        1028        2       -           -                  -                  -

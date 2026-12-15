@@ -104,11 +104,11 @@ is_junk_party_name <- function(s) {
   n_alpha <- nchar(gsub("[^A-Za-z]", "", s))
   if (n_alpha < 3L || (n_alpha / max(1L, nchar(s))) < 0.55) return(TRUE)
   # Exact placeholder / header / non-vendor budget line words
-  if (grepl("^(?:none|n/?a|not\\s+applicable|nil|zero|same|same\\s+as\\s+above|see\\s+attached|see\\s+exhibit|see\\s+schedule|see\\s+attachment|attached|tbd|to\\s+be\\s+determined|no\\s+members|no\\s+owners|name|title|role|officer/director|business\\s+address|address|percentage\\s+interest|entity|individual|retained|retaine'd|anticipated|estimated|paid|fees?|total|subtotal|amount|category|subcontractor|vendor|firm|yes|no|check\\s+one|page\\s+[0-9]|ver\\.?\\s*20[0-9]{2}|lo\\s+be|to\\s+be|tc\\s+be|lo\\s+he|short-term\\s+investments?|relationship\\(?s?\\)?|disclosure|building\\s+permits?|permit\\s+fees?|contingency|surveys?|environmental|market\\s+study|legal|architecture|construction|accounting|relocation|cost|sewer|civil\\s+e[il1]gineering|mbe|wbe|llc|llp|inc|corp|ltd|p\\.?c\\.?|counselors|company|insurance|whether|des|ave|landscape|remediation|anticipate\\s+retaining|prime\\s+consultant.*|sub[- ]?contracted\\s+consultants?|printing\\s+costs.*|marketi\\s*n\\s*g\\s*&\\s*leasing|senior\\s+apartments\\s+lp|community\\s+development\\s+corporation|co-?operative\\s+and|housing\\s+trust|environmental\\s+services,?\\s+inc|groundwater\\s+and)$", sl, perl = TRUE)) {
+  if (grepl("^(?:none|n/?a|not\\s+applicable|nil|zero|same|same\\s+as\\s+above|see\\s+attached|see\\s+exhibit|see\\s+schedule|see\\s+attachment|attached|tbd|to\\s+be\\s+determined|no\\s+members|no\\s+owners|name|title|role|officer/director|business\\s+address|address|percentage\\s+interest|entity|individual|retained|retaine'd|anticipated|estimated|paid|fees?|total|subtotal|amount|category|subcontractor|vendor|firm|yes|no|check\\s+one|page\\s+[0-9]|ver\\.?\\s*20[0-9]{2}|lo\\s+be|to\\s+be|tc\\s+be|lo\\s+he|short-term\\s+investments?|relationship\\(?s?\\)?|disclosure|building\\s+permits?|permit\\s+fees?|contingency|surveys?|environmental|market\\s+study|legal|architecture|construction|accounting|relocation|cost|sewer|civil\\s+e[il1]gineering|mbe|wbe|llc|llp|inc|corp|ltd|p\\.?c\\.?|counselors|company|insurance|whether|des|ave|landscape|remediation|consultant|anticipate\\s+retaining|prime\\s+consultant.*|sub[- ]?contracted\\s+consultants?|printing\\s+costs.*|marketi\\s*n\\s*g\\s*&\\s*leasing|senior\\s+apartments\\s+lp|community\\s+development\\s+corporation|co-?operative\\s+and|housing\\s+trust|environmental\\s+services,?\\s+inc|groundwater\\s+and|architectural|engineering|developer\\s+fee.*|acquisition\\s+cost|environmental\\s+remediation)$", sl, perl = TRUE)) {
     return(TRUE)
   }
-  # EDS form boilerplate, OCR-corrupted headers, Section V certifications, or legal footnote prose
-  if (grepl("^fees?\\s*[:($]|^fees?\\s+(?:paid|estimated)|^[0-9]+\\.\\s+the\\s+disclosing|disclosing\\s+part|diselosing\\s+part|dischising\\s+part|disclosmy\\s+part|percentage\\s+interest|business\\s+address|retained\\s+part(?:y|ies)|indica[tl]e\\s+whe[tl]her|note:|no'?[tf]e:|each\\s+legal\\s+(?:en|ci)|full\\s+names?\\s+and\\s+titles?|check\\s+on\\s*e\\s+of\\s+the|municipal\\s+code|city\\s+elected\\s+official|familial\\s+relationship|section\\s+[ivx0-9]+|hourly\\s+ra[tl]e|not\\s+an\\s+accep|nol\\s+an\\s+accep|acceptable\\s+res|add\\s+sheets\\s+if|if\\s+none,?\\s+check|if\\s+yes,?\\s+please|if\\s*no\\s+explana|please\\s+provide\\s+the\\s+following|direct\\s+or\\s+indirect|in\\s+excess\\s+of\\s+7\\.5|owns\\s+or\\s+has\\s+a\\s+beneficial|owns\\s+10%\\s+or\\s+more|has\\s+any\\s+person\\s+who|regular\\s+payroll|subcon[tl]r[ae]c[tl]or,?\\s+(?:att|ait)|nature\\s+of\\s+the\\s+relationship|total\\s+amount\\s+of\\s+the\\s+fees|reasonably\\s+intended\\s+to\\s+achieve|submitted\\s+in\\s+connection|appendix\\s+[abc]|ver\\.?\\s*20[0-9]{2}|undertakes\\s+to\\s+influence|administrative\\s+act|on\\s+behalf\\s+of\\s+any\\s+person|unpaid\\s+basis|defined\\s+in\\s+mcc|as\\s+def[imlt]{1,3}ned\\s+in|chapter\\s+2-156|consult\\s+for\\s+defined|cqnsult\\s+for\\s+defined|re[lti]a[imn]{1,2}[ec]d\\s+or|retain\\s+e\\s+d|te[tl]ained\\s+or|^(?:to|io|te|lo)?\\s*(?:be|he)\\s+r[ceilt]{2,4}a[imn]{1,2}[ec]d|^(?:to|io|te|lo)\\s+(?:be|he)\\s+ivteined|lobbyist,?\\s+e[tl]c|lobbyis[tfil]|also\\s+means\\s+any\\s+person|certification\\s+regarding|disclosure\\s+\\.?act\\s+of|federal\\s+lobbying|updated\\s+certification|facilities\\s+and\\s+equipment|common\\s+use\\s+of\\s+employees|organization\\s+of\\s+a\\s+business|neither\\s+the\\s+disclosing|inspector\\s+general|popectur\\s+general|integrity\\s+compliance|itegrits\\s+compliance|for\\s+taxes\\s+or\\s+assessments|virtue\\s+of\\s+legal\\s+process|full-?time\\s+employees|fu\\s*l\\s*l\\s*-\\s*ti\\s*m\\s*e|employees\\s+as\\s+of|had\\s+approximately|certified\\s+payroll|prevailing\\s+wage|disqualification\\s+of|disqualified\\s+general|prior\\s+written\\s+approval|remedies\\s+against\\s+developer|funds\\s+to\\s+developer|work\\s+on\\s+the\\s+project|cook\\s+coun\\s*t\\s*y\\s+tre|u\\.?s\\.?\\s+departme\\s*n\\s*t\\s+of\\s+housing|contactors|cortiactors|vicligible|suanection\\s+wih|retuif\\s+value|attiliated\\s+entity|net\\s+assets|public\\s+filings|child\\s+support|arrearage|affiliated\\s+entit|affilialed\\s+entit|responsible\\s+official|ineligible\\s+entity|meaning\\s+any\\s+contractor|under.?\\s*com[mr]o?n\\s+cont|underxomraon|during\\s+the\\s+5\\s+years|during\\s+the\\s+five\\s+years|ownership\\s+interest\\s+in\\s+the|beneficially\\s+owns\\s+greater|it\\s+is\\s+anticipated|^\\*?\\s*it\\s+is\\b|this\\s+appendix\\s+is\\s+to\\s+be|fhis\\s+appendix\\s+is\\s+to\\s+be|upon\\s+closing\\s+of\\s+this|this\\s+eds\\s+is\\s+signed|voluntary\\s+affir|position\\s+of\\s+the\\s+firm|connection\\s+with\\s+the\\s+matter|^relation[5s]hip|^refationship|allorney|procurement\\s+services|sewer\\s+charges|parking\\s+tickets|sales\\s+taxes|subparagraph|make\\s+the\\s+disclosure|please\\s+take\\s+note|before\\s+the\\s+date|assigned\\s+to\\s+the\\s+partnership|in\\s+the\\s+aggregate|more\\s+than|impossible\\s+to\\s+determine|understanding\\s+that|no\\s+client|dtc\\s+participants|cede\\s*&\\s*co\\.|publicly\\s+disclose\\s+the\\s+percentages|beneficially\\s+owned\\s+by|receivable,?\\s+with|inlerat\\s+rates|interest\\s+rates?\\s+range|equal\\s+employment|affirmative\\s+action|in\\s+response\\s+to\\s+question|branded\\s+hat|city\\s+of\\s+chicago\\b", sl, perl = TRUE)) {
+  # EDS form boilerplate, OCR-corrupted headers, Section V certifications, budget lines, or legal footnote prose
+  if (grepl("^fees?\\s*[:($]|^fees?\\s+(?:paid|estimated)|^[0-9]+\\.\\s+the\\s+disclosing|^(?:acquisition\\s+cost|architect\\s*[-–]|architect\\s+fees|architectural\\s*&\\s*design|architecture\\s*[-–]|architecture\\s+and$|contingency[-/]|contractor\\s+general\\s+conditions|developer\\s+fee|environmental\\s+remediation|hard\\s+costs?|soft\\s+costs?|site\\s+work|general\\s+conditions|construction\\s+cost\\s+is\\s+estimated|design\\s+fees?\\s+are\\s+estimated|estimated\\s+contract\\s+value)|at\\s+closing\\s+.*will\\s+acquire|by\\s+closing,?\\s+.*will\\s+join|will\\s+hold\\s+a$|currently\\s+(?:has|as)\\s+an\\s+owners|disclosing\\s+part|diselosing\\s+part|dischising\\s+part|disclosmy\\s+part|percentage\\s+interest|business\\s+address|retained\\s+part(?:y|ies)|indica[tl]e\\s+whe[tl]her|note:|no'?[tf]e:|each\\s+legal\\s+(?:en|ci)|full\\s+names?\\s+and\\s+titles?|check\\s+on\\s*e\\s+of\\s+the|municipal\\s+code|city\\s+elected\\s+official|familial\\s+relationship|section\\s+[ivx0-9]+|hourly\\s+ra[tl]e|not\\s+an\\s+accep|nol\\s+an\\s+accep|acceptable\\s+res|add\\s+sheets\\s+if|if\\s+none,?\\s+check|if\\s+yes,?\\s+please|if\\s*no\\s+explana|please\\s+provide\\s+the\\s+following|direct\\s+or\\s+indirect|in\\s+excess\\s+of\\s+7\\.5|owns\\s+or\\s+has\\s+a\\s+beneficial|owns\\s+10%\\s+or\\s+more|has\\s+any\\s+person\\s+who|regular\\s+payroll|subcon[tl]r[ae]c[tl]or,?\\s+(?:att|ait)|nature\\s+of\\s+the\\s+relationship|total\\s+amount\\s+of\\s+the\\s+fees|reasonably\\s+intended\\s+to\\s+achieve|submitted\\s+in\\s+connection|appendix\\s+[abc]|ver\\.?\\s*20[0-9]{2}|undertakes\\s+to\\s+influence|administrative\\s+act|on\\s+behalf\\s+of\\s+any\\s+person|unpaid\\s+basis|defined\\s+in\\s+mcc|as\\s+def[imlt]{1,3}ned\\s+in|chapter\\s+2-156|consult\\s+for\\s+defined|cqnsult\\s+for\\s+defined|re[lti]a[imn]{1,2}[ec]d\\s+or|retain\\s+e\\s+d|ret['’` ]?dined|te[tl]ained\\s+or|^(?:to|io|te|lo)?\\s*(?:b[ ,.]*e|he)\\s*[> ]*r[cefitl]{2,5}['’` ]?[a-z]{2,7}|^(?:to|io|te|lo)\\s+(?:be|he)\\s+ivteined|lobbyist,?\\s+e[tl]c|lobbyis[tfil]|also\\s+means\\s+any\\s+person|certification\\s+regarding|disclosure\\s+\\.?act\\s+of|federal\\s+lobbying|updated\\s+certification|facilities\\s+and\\s+equipment|common\\s+use\\s+of\\s+employees|organization\\s+of\\s+a\\s+business|neither\\s+the\\s+disclosing|inspector\\s+general|popectur\\s+general|integrity\\s+compliance|itegrits\\s+compliance|for\\s+taxes\\s+or\\s+assessments|virtue\\s+of\\s+legal\\s+process|full-?time\\s+employees|fu\\s*l\\s*l\\s*-\\s*ti\\s*m\\s*e|employees\\s+as\\s+of|had\\s+approximately|certified\\s+payroll|prevailing\\s+wage|disqualification\\s+of|disqualified\\s+general|prior\\s+written\\s+approval|remedies\\s+against\\s+developer|funds\\s+to\\s+developer|work\\s+on\\s+the\\s+project|cook\\s+coun\\s*t\\s*y\\s+tre|u\\.?s\\.?\\s+departme\\s*n\\s*t\\s+of\\s+housing|contactors|cortiactors|vicligible|suanection\\s+wih|retuif\\s+value|attiliated\\s+entity|net\\s+assets|public\\s+filings|child\\s+support|arrearage|affiliated\\s+entit|affilialed\\s+entit|responsible\\s+official|ineligible\\s+entity|meaning\\s+any\\s+contractor|under.?\\s*com[mr]o?n\\s+cont|underxomraon|during\\s+the\\s+5\\s+years|during\\s+the\\s+five\\s+years|ownership\\s+interest\\s+in\\s+the|beneficially\\s+owns\\s+greater|it\\s+is\\s+anticipated|^\\*?\\s*it\\s+is\\b|this\\s+appendix\\s+is\\s+to\\s+be|fhis\\s+appendix\\s+is\\s+to\\s+be|upon\\s+closing\\s+of\\s+this|this\\s+eds\\s+is\\s+signed|voluntary\\s+affir|position\\s+of\\s+the\\s+firm|connection\\s+with\\s+the\\s+matter|^relation[5s]hip|^refationship|allorney|procurement\\s+services|sewer\\s+charges|parking\\s+tickets|sales\\s+taxes|subparagraph|make\\s+the\\s+disclosure|please\\s+take\\s+note|before\\s+the\\s+date|assigned\\s+to\\s+the\\s+partnership|in\\s+the\\s+aggregate|more\\s+than|impossible\\s+to\\s+determine|understanding\\s+that|no\\s+client|dtc\\s+participants|cede\\s*&\\s*co\\.|publicly\\s+disclose\\s+the\\s+percentages|beneficially\\s+owned\\s+by|receivable,?\\s+with|inlerat\\s+rates|interest\\s+rates?\\s+range|equal\\s+employment|affirmative\\s+action|in\\s+response\\s+to\\s+question|branded\\s+hat|city\\s+of\\s+chicago\\b", sl, perl = TRUE)) {
     return(TRUE)
   }
   # Reject sentence fragments (8+ words containing prose clause connectors)
@@ -234,7 +234,7 @@ parse_section_i <- function(pkt) {
     lines <- lines[nzchar(lines)]
     lines <- lines[!grepl("(?i)include\\s+d/?b/?a|enter\\s+d/?b/?a|if\\s+applicable|check\\s+on\\s*e|page\\s+[0-9]", lines, perl = TRUE)]
     cand <- clean_ocr_name(paste(head(lines, 2L), collapse = " "))
-    cand <- str_squish(sub("(?i)\\s+check\\s+on\\s*e\\b.*$", "", cand, perl = TRUE))
+    cand <- str_squish(sub("(?i)\\s+check\\s+o\\.?n\\s*e\\b.*$", "", cand, perl = TRUE))
     if (!is_junk_party_name(cand)) dp_name <- cand
   }
 
@@ -364,7 +364,7 @@ parse_owners_from_packet <- function(pkt, dp_name) {
 
   sched_pages <- non_body_pages[
     grepl("(?i)(?:schedule|exhibit|attachment)\\s+[a-z0-9]|response\\s+to\\s+(?:eds\\s+)?section\\s+ii|ownership\\s+(?:structure|interest|schedule|chart|attachment)|beneficial\\s+owners|direct\\s+or\\s+indirect\\s+ownership", non_body_pages, perl = TRUE) &
-      !grepl("(?i)SECTION\\s+[I1l|][ \\t\\-–—:~.]{1,12}GENERAL\\s+INFORMATION|SECTION\\s+V[ \\t\\-–—:~.]{1,12}CERTIFICATIONS|DISCLOSURE\\s+OF\\s+(?:SUBCONTRACTORS\\s+AND\\s+OTHER\\s+)?(?:RETAINED|RELATED)\\s+PARTIES|LIST\\s+OF\\s+RETAINED\\s+PART|COURT-ORDERED\\s+CHILD\\s+SUPPORT", non_body_pages, perl = TRUE)
+      !grepl("(?i)SECTION\\s+[I1l|][ \\t\\-–—:~.]{1,12}GENERAL\\s+INFORMATION|SECTION\\s+V[ \\t\\-–—:~.]{1,12}CERTIFICATIONS|DISCLOSURE\\s+OF\\s+(?:SUBCONTRACTORS\\s+AND\\s+OTHER\\s+)?(?:RETAINED|RELATED)\\s+PARTIES|LIST\\s+OF\\s+RETAINED\\s+PART|COURT-ORDERED\\s+CHILD\\s+SUPPORT|TIF[- ]FUNDED\\s+IMPROVEMENTS|TIF\\s+ELIGIBLE\\s+COSTS?|PROJECT\\s+BUDGET|ESTIMATED\\s+PROJECT\\s+COSTS?|HARD\\s+COSTS|SOFT\\s+COSTS|DEVELOPER\\s+FEE|ENVIRONMENTAL\\s+REMEDIATION|ARCHITECT[- ]+DESIGN", non_body_pages, perl = TRUE)
   ]
   for (sp in sched_pages) {
     df_sp <- parse_pct_lines_from_block(sp, "attached_ownership_schedule")
@@ -764,15 +764,16 @@ parse_retained_from_packet <- function(pkt) {
   # Extract from BOTH (B1) line-start Section IV / Disclosure headers AND (B2) direct Page-5 table headers
   # ("Name (indicate whether ... Relationship to Disclosing Party"), so an OCR typo on Page 4 never drops Page 5.
   s4_stop_re <- "(?i)SECTION\\s+[VUY][ \\t\\-–—:~.]{1,12}CERTIFICATIONS|SECTION\\s+V\\b|COURT-ORDERED\\s+CHILD\\s+SUPPORT|UNDER\\s+MCC\\s+SECTION\\s+2-92-415|FURTHER\\s+CERTIFICATIONS|NOT\\s+PRESENTLY\\s+DEBARRED|CERTIFICATION\\s+REGARDING\\s+LOBBYING|NEITHER\\s+THE\\s+DISCLOSING\\s+PARTY,\\s+NOR\\s+ANY\\s+CONTRACTOR|CHECK\\s+HERE\\s+IF\\s+THE\\s+DISCLOSING\\s+PARTY\\s+HAS\\s+NOT\\s+RETAINED"
+  # Include \f in leading whitespace class because Page 4/5 tables commonly start right after a form-feed.
   s4_blocks_hdr <- extract_bounded_blocks(
     pkt,
-    "(?im)^[ \\t]*(?:(?:Attachment|Exhibit|Schedule)\\s+[A-Z0-9IV]+[ \\t]*[:.-][ \\t]*|(?:EDS\\s+)?SECTION\\s+IV[ \\t\\-–—:~.\\n]{1,15})?DISCLOSURE\\s+OF\\s*(?:SUBCONTRACTORS\\s+AND\\s+OTHER\\s+)?(?:RETAINED|RELATED)\\s+PARTIES\\b",
+    "(?im)^[ \\t\\f]*(?:(?:Attachment|Exhibit|Schedule)\\s+[A-Z0-9IV]+[ \\t]*[:.-][ \\t]*|(?:EDS\\s+)?SECTION\\s+IV[ \\t\\-–—:~.\\n]{1,15})?DISCLOSURE\\s+OF\\s*(?:SUBCONTRACTORS\\s+AND\\s+OTHER\\s+)?(?:RETAINED|RELATED)\\s+PARTIES\\b",
     s4_stop_re,
     max_chars = 12000L
   )
   s4_blocks_tbl <- extract_bounded_blocks(
     pkt,
-    "(?im)^[ \\t]*Name[ .]*\\(\\s*indica[tl]e\\s+whe[tl]her[^\\n]{0,160}",
+    "(?im)^[ \\t\\f]*Name[ .]*\\(\\s*indica[tl]e\\s+whe[tl]her[^\\n]{0,160}",
     s4_stop_re,
     max_chars = 8000L
   )
@@ -878,8 +879,11 @@ for (i in seq_len(nrow(eds_docs_dedup))) {
   }
 }
 
+rda_meta <- rda_parsed |>
+  left_join(select(matters, matter_id, passed_flag), by = "matter_id", relationship = "one-to-one")
+
 rda_eds_filings <- bind_rows(filings_list) |>
-  left_join(rda_parsed, by = "matter_id", relationship = "many-to-one") |>
+  left_join(rda_meta, by = "matter_id", relationship = "many-to-one") |>
   distinct(filing_id, .keep_all = TRUE) |>
   arrange(file_year, record_number, eds_packet_index)
 
@@ -889,10 +893,10 @@ rda_eds_owners <- bind_rows(owners_list) |>
   group_by(matter_id) |>
   mutate(owner_row_id = paste0(matter_id, "::O", row_number())) |>
   ungroup() |>
-  left_join(select(rda_parsed, matter_id, developer_entity, tif_district_name), by = "matter_id", relationship = "many-to-one") |>
+  left_join(select(rda_meta, matter_id, passed_flag, is_rda_amendment, developer_entity, tif_district_name), by = "matter_id", relationship = "many-to-one") |>
   select(
-    owner_row_id, matter_id, record_number, file_year, source_role, filing_id,
-    developer_entity, tif_district_name, disclosing_party_name,
+    owner_row_id, matter_id, record_number, file_year, passed_flag, is_rda_amendment,
+    source_role, filing_id, developer_entity, tif_district_name, disclosing_party_name,
     source_section, owner_name, owner_norm, party_kind, ownership_pct,
     owner_title_or_note, owner_address, evidence_snippet
   ) |>
@@ -906,10 +910,10 @@ rda_eds_retained <- bind_rows(retained_list) |>
   group_by(matter_id) |>
   mutate(retained_row_id = paste0(matter_id, "::R", row_number())) |>
   ungroup() |>
-  left_join(select(rda_parsed, matter_id, developer_entity, tif_district_name), by = "matter_id", relationship = "many-to-one") |>
+  left_join(select(rda_meta, matter_id, passed_flag, is_rda_amendment, developer_entity, tif_district_name), by = "matter_id", relationship = "many-to-one") |>
   select(
-    retained_row_id, matter_id, record_number, file_year, source_role, filing_id,
-    developer_entity, tif_district_name, disclosing_party_name, source_section,
+    retained_row_id, matter_id, record_number, file_year, passed_flag, is_rda_amendment,
+    source_role, filing_id, developer_entity, tif_district_name, disclosing_party_name, source_section,
     party_name, party_norm, role_raw, role_category, fee_amount, fee_type, evidence_snippet
   ) |>
   arrange(file_year, record_number, retained_row_id)
@@ -943,7 +947,7 @@ sec2_gc_df <- rda_parsed |>
     rda_sec2_gc_snippet = gc_res$snip
   ) |>
   ungroup() |>
-  select(matter_id, record_number, file_year, is_rda_amendment, developer_entity, tif_district_name,
+  select(matter_id, record_number, file_year, passed_flag, is_rda_amendment, developer_entity, tif_district_name,
     rda_sec2_gc, rda_sec2_gc_snippet)
 
 eds_gc_df <- rda_eds_retained |>

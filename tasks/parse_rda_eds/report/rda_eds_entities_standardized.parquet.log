@@ -1,0 +1,29 @@
+File: rda_eds_entities_standardized.parquet
+Rows: 3303
+Columns: 19
+SHA-256 (saved bytes): 414e82cb401a58cda73856b93b6c5a0c6461bec7f7e0b6bad7216ba0a025be91
+Key: entity_link_id
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                          column inferred_type non_missing distinct       min         max               mean                 sd
+                  entity_link_id       VARCHAR        3303     3303         -           -                  -                  -
+                       matter_id       VARCHAR        3303      201         -           -                  -                  -
+                   record_number       VARCHAR        3303      201         -           -                  -                  -
+                       file_year       INTEGER        3303       17      2010        2026 2018.2612776264002   5.05132702633161
+                     passed_flag       BOOLEAN        3303        2         -           -                  -                  -
+                is_rda_amendment       BOOLEAN        3303        2         -           -                  -                  -
+                   entity_source       VARCHAR        3303        3         -           -                  -                  -
+                   role_category       VARCHAR        3303       14         -           -                  -                  -
+                  canonical_name       VARCHAR        3303     2332         -           -                  -                  -
+                  canonical_norm       VARCHAR        3303     2331         -           -                  -                  -
+is_tax_credit_syndicator_or_bank       BOOLEAN        3303        2         -           -                  -                  -
+               raw_names_matched       VARCHAR        3303     2561         -           -                  -                  -
+                      n_raw_rows       INTEGER        3303       15         1          16 1.3539206781713593 1.4898471995945843
+               max_ownership_pct        DOUBLE         988      201    0.0005       100.0 57.245102226720604  39.08483089866859
+                  max_fee_amount        DOUBLE         616      245     500.0  62000000.0 1065601.0116396104  4976365.903609894
+                            ward       INTEGER        2742       35         1          48  20.98067104303428 15.073866229679798
+                        alderman       VARCHAR        2742       54         -           -                  -                  -
+                    tif_district       VARCHAR        3096       87         -           -                  -                  -
+                      tif_amount        DOUBLE        3071      111 245724.59 551200000.0  21794152.88434712  78713083.42216735

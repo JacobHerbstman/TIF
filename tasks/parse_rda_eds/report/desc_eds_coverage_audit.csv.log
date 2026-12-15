@@ -1,15 +1,15 @@
 File: desc_eds_coverage_audit.csv
 Rows: 17
 Columns: 5
-SHA-256 (saved bytes): 87185e01b112ad3abce7538aba7959b186ca10da468cd1a5146a9d4d68ec9349
+SHA-256 (saved bytes): cd1e4617d3c036da78a540d73c477751fdc81cad63b36ad245db0cfe3a6469be
 Key: metric
 Types: DuckDB inference from the complete saved CSV.
 Distinct counts: exact (exact up to 100,000 rows).
 Row counts, non-missing counts, and declared-key checks: exact.
 
-     column inferred_type non_missing distinct    min    max               mean                  sd
-     metric       VARCHAR          17       17      -      -                  -                   -
-      count        BIGINT          17       17      5   3723 451.29411764705884   883.7245586653318
-denominator        BIGINT          13        4    228   1051  309.0769230769231  224.96683516260106
-      share        DOUBLE          13       13 0.0219 0.8227 0.5104230769230769 0.28799133133321375
-       note       VARCHAR          17       17      -      -                  -                   -
+     column inferred_type non_missing distinct    min    max               mean                 sd
+     metric       VARCHAR          17       17      -      -                  -                  -
+      count        BIGINT          17       17      4   3592  446.7647058823529  853.2789351533709
+denominator        BIGINT          13        4    228   1031 307.53846153846155 219.47156816036383
+      share        DOUBLE          13       13 0.0175 0.8227 0.5216307692307692 0.2847711021873982
+       note       VARCHAR          17       17      -      -                  -                  -

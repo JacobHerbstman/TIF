@@ -1,0 +1,46 @@
+File: rda_eds_deal_network.parquet
+Rows: 299
+Columns: 36
+SHA-256 (saved bytes): b6bd7e0ae314b2405caf5d2da406484f413f00928cc55c95e1f402c372d4a17c
+Key: matter_id
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                        column inferred_type non_missing distinct       min         max                mean                  sd
+                     matter_id       VARCHAR         299      299         -           -                   -                   -
+                 record_number       VARCHAR         299      299         -           -                   -                   -
+                     file_year       INTEGER         299       17      2010        2026  2018.6989966555184   4.990901015813915
+                   passed_flag       BOOLEAN         299        2         -           -                   -                   -
+              is_rda_amendment       BOOLEAN         299        2         -           -                   -                   -
+              parent_matter_id       VARCHAR          33       27         -           -                   -                   -
+             introduction_date          DATE         299      144         -           -                   -                   -
+             final_action_date          DATE         290      138         -           -                   -                   -
+              legislative_days       INTEGER         290       40         0         413  36.251724137931035   36.79319480377144
+                 is_substitute       BOOLEAN         299        2         -           -                   -                   -
+                          ward       INTEGER         197       38         1          48  21.131979695431472  14.353512072517727
+                      alderman       VARCHAR         197       62         -           -                   -                   -
+                  tif_district       VARCHAR         256      110         -           -                   -                   -
+           portal_project_name       VARCHAR         197      170         -           -                   -                   -
+              developer_entity       VARCHAR         262      236         -           -                   -                   -
+                    tif_amount        DOUBLE         244      140 245724.59 551200000.0  18454055.167991802  65618249.266703196
+            total_project_cost        DOUBLE         191      164 1479032.0 561299970.0   48960674.18790576   82995533.54757157
+              affordable_units        DOUBLE         104       64       0.0       269.0   61.99038461538461   42.80878577647887
+             residential_units        DOUBLE           6        2       0.0        14.0  2.3333333333333335   5.715476066494083
+             n_post_amendments       INTEGER         299        4         0           3 0.10367892976588629 0.37446137235604177
+              had_cap_increase       BOOLEAN         299        2         -           -                   -                   -
+              had_deadline_ext       BOOLEAN         299        2         -           -                   -                   -
+delay_days_actual_vs_scheduled        DOUBLE         108       90   -2442.0      2407.0    381.712962962963   648.8142606918564
+   clean_single_phase_timeline       BOOLEAN         299        2         -           -                   -                   -
+                       has_eds       BOOLEAN         299        2         -           -                   -                   -
+               developer_group       VARCHAR          74       32         -           -                   -                   -
+     is_repeat_developer_group       BOOLEAN         299        2         -           -                   -                   -
+              primary_attorney       VARCHAR         133       65         -           -                   -                   -
+            primary_consultant       VARCHAR          63       41         -           -                   -                   -
+             primary_architect       VARCHAR          80       53         -           -                   -                   -
+                primary_eds_gc       VARCHAR          52       36         -           -                   -                   -
+             best_ordinance_gc       VARCHAR          59       53         -           -                   -                   -
+        has_disclosed_lobbyist       BOOLEAN         299        2         -           -                   -                   -
+           disclosed_lobbyists       VARCHAR           4        4         -           -                   -                   -
+      n_human_developer_owners       INTEGER         299       30         0          71   3.842809364548495     8.4954808436927
+        human_developer_owners       VARCHAR         163      159         -           -                   -                   -
