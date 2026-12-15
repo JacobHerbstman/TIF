@@ -1,27 +1,27 @@
 File: rda_eds_owners.parquet
-Rows: 2272
+Rows: 3723
 Columns: 17
-SHA-256 (saved bytes): 91bf2deb246f354893cd9ce24adc9ef013ed013561421cbd834dd6314fccc2da
+SHA-256 (saved bytes): 1c628df5613a7b7626dff743e61a2b1131a4f2aacb37275f00b61c0d6453561a
 Key: owner_row_id
 Types: Stored Parquet schema.
 Distinct counts: exact (exact up to 100,000 rows).
 Row counts, non-missing counts, and declared-key checks: exact.
 
-               column inferred_type non_missing distinct    min   max               mean                sd
-         owner_row_id       VARCHAR        2272     2272      -     -                  -                 -
-            matter_id       VARCHAR        2272      162      -     -                  -                 -
-        record_number       VARCHAR        2272      162      -     -                  -                 -
-            file_year       INTEGER        2272       17   2010  2026 2020.0462147887324 4.623573479991082
-          source_role       VARCHAR        2272        3      -     -                  -                 -
-            filing_id       VARCHAR        2272      686      -     -                  -                 -
-     developer_entity       VARCHAR        1917      136      -     -                  -                 -
-    tif_district_name       VARCHAR        1778       77      -     -                  -                 -
-disclosing_party_name       VARCHAR        1776      436      -     -                  -                 -
-       source_section       VARCHAR        2272        4      -     -                  -                 -
-           owner_name       VARCHAR        2272     1255      -     -                  -                 -
-           owner_norm       VARCHAR        2272     1171      -     -                  -                 -
-           party_kind       VARCHAR        2272        2      -     -                  -                 -
-        ownership_pct        DOUBLE        1526      221 0.0005 100.0 54.614457077326726 39.65129819740561
-  owner_title_or_note       VARCHAR         903      241      -     -                  -                 -
-        owner_address       VARCHAR         550      296      -     -                  -                 -
-     evidence_snippet       VARCHAR        2272     1706      -     -                  -                 -
+               column inferred_type non_missing distinct    min   max               mean                 sd
+         owner_row_id       VARCHAR        3723     3723      -     -                  -                  -
+            matter_id       VARCHAR        3723      185      -     -                  -                  -
+        record_number       VARCHAR        3723      185      -     -                  -                  -
+            file_year       INTEGER        3723       17   2010  2026 2018.9062583937684  4.963063033526194
+          source_role       VARCHAR        3723        3      -     -                  -                  -
+            filing_id       VARCHAR        3723      851      -     -                  -                  -
+     developer_entity       VARCHAR        3232      153      -     -                  -                  -
+    tif_district_name       VARCHAR        2933       83      -     -                  -                  -
+disclosing_party_name       VARCHAR        2722      506      -     -                  -                  -
+       source_section       VARCHAR        3723        7      -     -                  -                  -
+           owner_name       VARCHAR        3723     2088      -     -                  -                  -
+           owner_norm       VARCHAR        3723     2001      -     -                  -                  -
+           party_kind       VARCHAR        3723        2      -     -                  -                  -
+        ownership_pct        DOUBLE        1916      259 0.0005 100.0  55.44558637787111 38.646452213945224
+  owner_title_or_note       VARCHAR        2027      480      -     -                  -                  -
+        owner_address       VARCHAR         663      413      -     -                  -                  -
+     evidence_snippet       VARCHAR        3723     2831      -     -                  -                  -

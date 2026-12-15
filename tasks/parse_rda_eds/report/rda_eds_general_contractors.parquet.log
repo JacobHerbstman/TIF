@@ -1,23 +1,23 @@
 File: rda_eds_general_contractors.parquet
 Rows: 299
 Columns: 13
-SHA-256 (saved bytes): 5075c8c95ce051cfe66598164693dc20daa95911c86570d9805eaa9ba2106630
+SHA-256 (saved bytes): e0219381fc5dd33b6d857996f9cc3bfa9cdd1c21b1f15eac44bbb8482e750bf4
 Key: matter_id
 Types: Stored Parquet schema.
 Distinct counts: exact (exact up to 100,000 rows).
 Row counts, non-missing counts, and declared-key checks: exact.
 
-             column inferred_type non_missing distinct     min        max               mean                sd
-          matter_id       VARCHAR         299      299       -          -                  -                 -
-      record_number       VARCHAR         299      299       -          -                  -                 -
-          file_year       INTEGER         299       17    2010       2026 2018.6989966555184 4.990901015813915
-   is_rda_amendment       BOOLEAN         299        2       -          -                  -                 -
-   developer_entity       VARCHAR         262      236       -          -                  -                 -
-  tif_district_name       VARCHAR         210      112       -          -                  -                 -
-        rda_sec2_gc       VARCHAR          11       11       -          -                  -                 -
-rda_sec2_gc_snippet       VARCHAR         137       37       -          -                  -                 -
-        eds_sec4_gc       VARCHAR          11       10       -          -                  -                 -
-    eds_sec4_gc_fee        DOUBLE           6        5 20000.0 14500000.0          8214401.5 4789763.182790304
-    eds_sec4_gc_all       VARCHAR          11       10       -          -                  -                 -
-  best_ordinance_gc       VARCHAR          20       19       -          -                  -                 -
-ordinance_gc_source       VARCHAR         299        4       -          -                  -                 -
+             column inferred_type non_missing distinct  min        max               mean                 sd
+          matter_id       VARCHAR         299      299    -          -                  -                  -
+      record_number       VARCHAR         299      299    -          -                  -                  -
+          file_year       INTEGER         299       17 2010       2026 2018.6989966555184  4.990901015813915
+   is_rda_amendment       BOOLEAN         299        2    -          -                  -                  -
+   developer_entity       VARCHAR         262      236    -          -                  -                  -
+  tif_district_name       VARCHAR         210      112    -          -                  -                  -
+        rda_sec2_gc       VARCHAR          10       10    -          -                  -                  -
+rda_sec2_gc_snippet       VARCHAR         137       37    -          -                  -                  -
+        eds_sec4_gc       VARCHAR          47       40    -          -                  -                  -
+    eds_sec4_gc_fee        DOUBLE          38       37  2.0 62000000.0  11917450.66868421 13344104.465845099
+    eds_sec4_gc_all       VARCHAR          47       42    -          -                  -                  -
+  best_ordinance_gc       VARCHAR          53       47    -          -                  -                  -
+ordinance_gc_source       VARCHAR         299        4    -          -                  -                  -
