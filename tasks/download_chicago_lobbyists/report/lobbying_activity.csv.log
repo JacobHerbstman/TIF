@@ -1,0 +1,23 @@
+File: lobbying_activity.csv
+Rows: 121904
+Columns: 13
+SHA-256 (saved bytes): 476606d5811aeba94be57e958a1a45e0437a7d0db3d47ae10f211d9a3b9da145
+Key: not declared in this report
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: approximate (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                 column inferred_type non_missing distinct     min        max               mean                 sd
+   lobbying_activity_id        BIGINT      121904    46490   53069 4294748767 2136039256.6634073 1244099835.0038352
+           period_start     TIMESTAMP      121904       59       -          -                  -                  -
+             period_end     TIMESTAMP      121904       51       -          -                  -                  -
+                 action       VARCHAR      121904        3       -          -                  -                  -
+          action_sought       VARCHAR      121901    20317       -          -                  -                  -
+             department       VARCHAR      121904       80       -          -                  -                  -
+              client_id        BIGINT      121904     6656 1365888 4294185305  2282973652.186909  1225466531.515227
+            client_name       VARCHAR      121904     8400       -          -                  -                  -
+            lobbyist_id        BIGINT      121904     1998    3734      36602 11768.195301220632  8662.721682415946
+    lobbyist_first_name       VARCHAR      121904      733       -          -                  -                  -
+lobbyist_middle_initial       VARCHAR       63069       52       -          -                  -                  -
+     lobbyist_last_name       VARCHAR      121904     1427       -          -                  -                  -
+           created_date     TIMESTAMP      121904     1892       -          -                  -                  -

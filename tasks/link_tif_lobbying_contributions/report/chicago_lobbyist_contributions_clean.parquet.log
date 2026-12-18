@@ -1,0 +1,39 @@
+File: chicago_lobbyist_contributions_clean.parquet
+Rows: 9101
+Columns: 29
+SHA-256 (saved bytes): 4d411a6b83b57b57da9d3ba2ab57de91f3b3ffa1722e70fefe3591046703ca81
+Key: boec_contrib_id
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                        column inferred_type non_missing distinct  min     max               mean                 sd
+               boec_contrib_id       VARCHAR        9101     9101    -       -                  -                  -
+                  period_start          DATE        9101       51    -       -                  -                  -
+                    period_end          DATE        9101       51    -       -                  -                  -
+                  created_date          DATE        9101     1166    -       -                  -                  -
+         contribution_date_raw       VARCHAR        9101     2811    -       -                  -                  -
+                 recipient_raw       VARCHAR        9101     2269    -       -                  -                  -
+                        amount        DOUBLE        9101      130  4.8 10000.0  584.3748379298977  491.7741532032331
+                   lobbyist_id       VARCHAR        9101      475    -       -                  -                  -
+                 lobbyist_name       VARCHAR        9101      467    -       -                  -                  -
+          lobbyist_person_norm       VARCHAR        9101      463    -       -                  -                  -
+       date_was_two_digit_typo       BOOLEAN        9101        2    -       -                  -                  -
+             contribution_date          DATE        9100     2788    -       -                  -                  -
+              date_implausible       BOOLEAN        9101        2    -       -                  -                  -
+              contrib_date_eff          DATE        9101     2788    -       -                  -                  -
+                  contrib_year       INTEGER        9101       13 2014    2026 2020.6063069992308  3.822294316735577
+                 recipient_low       VARCHAR        9101     2269    -       -                  -                  -
+                recipient_norm       VARCHAR        9101     2158    -       -                  -                  -
+                  employer_std       VARCHAR        9101      408    -       -                  -                  -
+          n_same_day_same_firm       INTEGER        9101        4    1       4 1.2188770464784089  0.535138569239187
+           boec_firm_dedup_key       VARCHAR        9101     8274    -       -                  -                  -
+           is_firm_or_pac_note       BOOLEAN        9101        2    -       -                  -                  -
+ is_federal_or_non_city_office       BOOLEAN        9101        2    -       -                  -                  -
+                 official_name       VARCHAR        7944      154    -       -                  -                  -
+                recipient_type       VARCHAR        9101       10    -       -                  -                  -
+                 official_ward       INTEGER        7222       50    1      50 25.170174466906673 14.779681233667022
+            contrib_record_key       VARCHAR        9101     9101    -       -                  -                  -
+recip_is_finance_chair_on_date       BOOLEAN        9101        2    -       -                  -                  -
+ recip_is_zoning_chair_on_date       BOOLEAN        9101        2    -       -                  -                  -
+recip_is_sitting_mayor_on_date       BOOLEAN        9101        2    -       -                  -                  -

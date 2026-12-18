@@ -1,0 +1,21 @@
+File: lobbyist_registry_2012_hist.csv
+Rows: 8917
+Columns: 11
+SHA-256 (saved bytes): e62300222475ea196a474a20a087a14c60dd2e2d174809baa2693fca93eaf2cd
+Key: not declared in this report
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                 column inferred_type non_missing distinct  min        max               mean                 sd
+            filing_year        BIGINT        8917        5 2012       2016 2014.0174946730963 1.4187771271242036
+     lobbyist_last_name       VARCHAR        8917      931    -          -                  -                  -
+    lobbyist_first_name       VARCHAR        8917      497    -          -                  -                  -
+lobbyist_middle_initial       VARCHAR        6222       48    -          -                  -                  -
+       lobbyist_address       VARCHAR        8917     1013    -          -                  -                  -
+          lobbyist_city       VARCHAR        8917      198    -          -                  -                  -
+         lobbyist_state       VARCHAR        8917       37    -          -                  -                  -
+           lobbyist_zip        BIGINT        8861      264    0 6065460610 6219234.1125155175 193216100.82680815
+         lobbyist_phone       VARCHAR        8917     1012    -          -                  -                  -
+          employer_name       VARCHAR        8917      738    -          -                  -                  -
+            client_name       VARCHAR        8917     3005    -          -                  -                  -

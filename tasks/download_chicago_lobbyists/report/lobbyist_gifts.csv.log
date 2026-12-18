@@ -1,0 +1,23 @@
+File: lobbyist_gifts.csv
+Rows: 785
+Columns: 13
+SHA-256 (saved bytes): 8b199ec2a591a6bd571ab4b53ba1e338747658cb2650a1ca3a99a60a7c7e6520
+Key: not declared in this report
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+              column inferred_type non_missing distinct     min        max               mean                 sd
+             gift_id        BIGINT         785      736 1733335 4281423839 2129588562.3617835 1243227686.9192681
+        period_start     TIMESTAMP         785       51       -          -                  -                  -
+          period_end     TIMESTAMP         785       51       -          -                  -                  -
+                gift       VARCHAR         763       95       -          -                  -                  -
+recipient_first_name       VARCHAR         783      239       -          -                  -                  -
+ recipient_last_name       VARCHAR         783      293       -          -                  -                  -
+     recipient_title       VARCHAR         782      210       -          -                  -                  -
+               value        DOUBLE         785      120     0.0    20000.0  46.58563057324843  716.4749903751369
+          department       VARCHAR         785       44       -          -                  -                  -
+         lobbyist_id        BIGINT         785      211    3734      35242 14690.980891719746  8940.487480339885
+  lobbyist_firstname       VARCHAR         785      153       -          -                  -                  -
+   lobbyist_lastname       VARCHAR         785      204       -          -                  -                  -
+        created_date     TIMESTAMP         785      368       -          -                  -                  -

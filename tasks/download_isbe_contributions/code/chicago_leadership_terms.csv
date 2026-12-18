@@ -1,0 +1,18 @@
+role,official_name,ward,start_date,end_date,is_acting,source_note
+mayor,Richard M. Daley,,1989-04-24,2011-05-15,FALSE,Chicago City Clerk / inauguration dates
+mayor,Rahm Emanuel,,2011-05-16,2019-05-19,FALSE,Chicago City Clerk / inauguration dates
+mayor,Lori Lightfoot,,2019-05-20,2023-05-14,FALSE,Chicago City Clerk / inauguration dates
+mayor,Brandon Johnson,,2023-05-15,2026-12-31,FALSE,Chicago City Clerk / inauguration dates (incumbent)
+finance_chair,Ed Burke,14,1989-04-24,2019-01-04,FALSE,Resigned chairmanship Jan 4 2019
+finance_chair,Patrick O'Connor,40,2019-01-05,2019-05-19,TRUE,Interim chair after Burke resignation through end of 2015-2019 term
+finance_chair,Scott Waguespack,32,2019-05-29,2023-05-14,FALSE,City Council committee reorganization May 29 2019
+finance_chair,Pat Dowell,3,2023-05-23,2026-12-31,FALSE,City Council committee reorganization May 23 2023 (incumbent)
+zoning_chair,William Banks,36,1989-04-24,2009-08-31,FALSE,Retired from City Council Aug 31 2009
+zoning_chair,Daniel Solis,25,2009-09-09,2019-01-29,FALSE,Appointed Sep 2009; resigned chairmanship Jan 29 2019
+zoning_chair,James Cappleman,46,2019-01-30,2019-05-28,TRUE,Interim chair following Solis resignation
+zoning_chair,Tom Tunney,44,2019-05-29,2023-05-14,FALSE,City Council committee reorganization May 29 2019
+zoning_chair,Carlos Ramirez-Rosa,35,2023-05-23,2023-11-06,FALSE,Resigned chairmanship Nov 6 2023
+zoning_chair,Bennett Lawson,44,2023-11-07,2024-09-17,TRUE,Vice chair serving as acting chair during vacancy
+zoning_chair,"Walter Burnett, Jr.",27,2024-09-18,2025-07-31,FALSE,Approved Sep 18 2024; left City Council Jul 31 2025
+zoning_chair,Bennett Lawson,44,2025-08-01,2026-04-15,TRUE,Vice chair serving as acting chair after Burnett departure
+zoning_chair,Gilbert Villegas,36,2026-04-16,2026-12-31,FALSE,Appointed Apr 16 2026 (incumbent)

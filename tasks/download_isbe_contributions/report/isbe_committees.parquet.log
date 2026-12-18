@@ -1,0 +1,37 @@
+File: isbe_committees.parquet
+Rows: 34299
+Columns: 27
+SHA-256 (saved bytes): a785fba1167fa46a08c0ef64a2a0ca91f50465eadb5cf9b31d228e751e864fba
+Key: committee_id
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+             column inferred_type non_missing distinct       min        max               mean                 sd
+       committee_id       INTEGER       34299    34299         1      41620 18735.501880521297 12118.530168258596
+  type_of_committee       VARCHAR       15350        6         -          -                  -                  -
+    state_committee       BOOLEAN       34299        2         -          -                  -                  -
+           state_id       VARCHAR       34299    10149         -          -                  -                  -
+    local_committee       BOOLEAN       34299        2         -          -                  -                  -
+           local_id       VARCHAR       34299    16284         -          -                  -                  -
+         refer_name       VARCHAR       34299    22095         -          -                  -                  -
+               name       VARCHAR       34299    33607         -          -                  -                  -
+           address1       VARCHAR       34289    30006         -          -                  -                  -
+           address2       VARCHAR        6633     5990         -          -                  -                  -
+           address3       VARCHAR         166      159         -          -                  -                  -
+               city       VARCHAR       34299     1409         -          -                  -                  -
+              state       VARCHAR       34299       41         -          -                  -                  -
+                zip       VARCHAR       34299    12709         -          -                  -                  -
+             status       VARCHAR       34299        2         -          -                  -                  -
+        status_date          DATE       34299    10453         -          -                  -                  -
+      creation_date          DATE       31589    11090         -          -                  -                  -
+    creation_amount        DOUBLE       34299     6161 -106100.0 4250764.09 1602.1314408583285  37821.05926978528
+  disp_funds_return       VARCHAR       34299        2         -          -                  -                  -
+disp_funds_pol_comm       VARCHAR       34299        2         -          -                  -                  -
+ disp_funds_charity       VARCHAR       34299        2         -          -                  -                  -
+       disp_funds95       VARCHAR       34299        2         -          -                  -                  -
+ disp_funds_descrip       VARCHAR       12051     8176         -          -                  -                  -
+       can_supp_opp       VARCHAR       28457        2         -          -                  -                  -
+    policy_supp_opp       VARCHAR        6472        2         -          -                  -                  -
+  party_affiliation       VARCHAR       16146       45         -          -                  -                  -
+            purpose       VARCHAR       31574    30655         -          -                  -                  -

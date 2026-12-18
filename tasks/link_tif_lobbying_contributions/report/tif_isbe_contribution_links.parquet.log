@@ -1,0 +1,58 @@
+File: tif_isbe_contribution_links.parquet
+Rows: 99586
+Columns: 48
+SHA-256 (saved bytes): 99d900d9f1767e4304cfe65db72d8b149e9f9d7deee4681ea8bd0ed177e8b167
+Key: isbe_link_id
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                          column inferred_type non_missing distinct       min         max                mean                 sd
+                    isbe_link_id       VARCHAR       99586    99586         -           -                   -                  -
+                      receipt_id       INTEGER       99586     8175   1678780     6729123   4528923.064185729 1379098.5830602688
+                       matter_id       VARCHAR       99586      220         -           -                   -                  -
+                   record_number       VARCHAR       99586      220         -           -                   -                  -
+                       file_year       INTEGER       99586       17      2010        2026  2019.6626734681581  4.886074893902606
+                     passed_flag       BOOLEAN       99586        2         -           -                   -                  -
+                            ward       INTEGER       81190       37         1          48   20.90676191649218 15.267179672443454
+                        alderman       VARCHAR       81190       58         -           -                   -                  -
+               introduction_date          DATE       99586      123         -           -                   -                  -
+               final_action_date          DATE       96402      117         -           -                   -                  -
+                      tif_amount        DOUBLE       93342      117 245724.59 551200000.0   46831721.49265781 122028528.39349581
+                   donor_channel       VARCHAR       99586        5         -           -                   -                  -
+                    entity_label       VARCHAR       99586      411         -           -                   -                  -
+                   role_category       VARCHAR       99586       18         -           -                   -                  -
+        is_board_or_officer_only       BOOLEAN       99586        2         -           -                   -                  -
+is_tax_credit_syndicator_or_bank       BOOLEAN       99586        2         -           -                   -                  -
+           in_deal_window_entity       BOOLEAN       99586        2         -           -                   -                  -
+                      match_tier       VARCHAR       99586       17         -           -                   -                  -
+              is_high_confidence       BOOLEAN       99586        2         -           -                   -                  -
+                  is_joint_donor       BOOLEAN       99586        2         -           -                   -                  -
+                  match_evidence       VARCHAR       99586     1734         -           -                   -                  -
+                    committee_id       INTEGER       99586      224        10       40821  18798.747273713172 10392.482875395226
+                  committee_name       VARCHAR       99586      224         -           -                   -                  -
+                   official_name       VARCHAR       99586      181         -           -                   -                  -
+                   official_type       VARCHAR       99586        5         -           -                   -                  -
+                  committee_role       VARCHAR       99586        5         -           -                   -                  -
+                   official_ward       INTEGER       97050       50         1          50  24.787501287995877 15.684455675354844
+       recip_is_sitting_alderman       BOOLEAN       99586        2         -           -                   -                  -
+  recip_is_finance_chair_on_date       BOOLEAN       99586        2         -           -                   -                  -
+   recip_is_zoning_chair_on_date       BOOLEAN       99586        2         -           -                   -                  -
+  recip_is_sitting_mayor_on_date       BOOLEAN       99586        2         -           -                   -                  -
+         recipient_role_for_deal       VARCHAR       99586       10         -           -                   -                  -
+                        rcv_date          DATE       99586     3544         -           -                   -                  -
+                    rcv_date_eff          DATE       99586     3544         -           -                   -                  -
+                        rcv_year       INTEGER       99586       22      2005        2026  2015.8079950997128 5.9551230237049095
+                          amount        DOUBLE       99586      168      2.34    200000.0   863.7527808125669 1141.6953056922073
+                         d2_part       VARCHAR       99586        3         -           -                   -                  -
+                        doc_name       VARCHAR       99586        5         -           -                   -                  -
+                     donor_first       VARCHAR       17452      274         -           -                   -                  -
+                 donor_last_only       VARCHAR       99586     1042         -           -                   -                  -
+                donor_occupation       VARCHAR        7605      139         -           -                   -                  -
+                  donor_employer       VARCHAR        7613      307         -           -                   -                  -
+                      donor_city       VARCHAR       97279      141         -           -                   -                  -
+                     donor_state       VARCHAR       99586       17         -           -                   -                  -
+                      donor_zip5       VARCHAR       99586      162         -           -                   -                  -
+                 days_from_intro       INTEGER       99586    11426     -7953        5865 -1404.3213403490452 2720.8402260018647
+                 days_from_final       INTEGER       96402    11386     -7937        5844 -1367.2376091782328   2703.27749306342
+                   timing_window       VARCHAR       99586        6         -           -                   -                  -

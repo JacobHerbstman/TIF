@@ -1,0 +1,66 @@
+File: lobbyist_registry_2013_hist.csv
+Rows: 6287
+Columns: 56
+SHA-256 (saved bytes): 68da4721e1341333968d29bc9e3f42db75a2da06cce5a3a13b3d5e9c37bc2496
+Key: not declared in this report
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                       column inferred_type non_missing distinct   min        max               mean                 sd
+                  filing_year        BIGINT        6287        1  2013       2013             2013.0                0.0
+                  lobbyist_id        BIGINT        6287      637 10201      20205 14304.567202163194 2632.5140578791106
+          lobbyist_salutation       VARCHAR        4821        5     -          -                  -                  -
+           lobbyist_last_name       VARCHAR        6287      554     -          -                  -                  -
+          lobbyist_first_name       VARCHAR        6287      320     -          -                  -                  -
+      lobbyist_middle_initial       VARCHAR        4363       39     -          -                  -                  -
+             lobbyist_address       VARCHAR        6287      464     -          -                  -                  -
+           lobbyist_address_2       VARCHAR        1422      117     -          -                  -                  -
+                lobbyist_city       VARCHAR        6287      111     -          -                  -                  -
+               lobbyist_state       VARCHAR        6287       25     -          -                  -                  -
+                 lobbyist_zip        BIGINT        6252      157  1915 6065460610  3939870.073416507 153382502.25962013
+             lobbyist_country       VARCHAR        6287        2     -          -                  -                  -
+               lobbyist_phone       VARCHAR        6287      513     -          -                  -                  -
+                 lobbyist_fax       VARCHAR        5441      325     -          -                  -                  -
+               lobbyist_email       VARCHAR        6287      585     -          -                  -                  -
+                        email       VARCHAR        6287      598     -          -                  -                  -
+                employer_name       VARCHAR        6287      342     -          -                  -                  -
+             employer_address       VARCHAR        6287      348     -          -                  -                  -
+           employer_address_2       VARCHAR        1374       95     -          -                  -                  -
+                employer_city       VARCHAR        6287       95     -          -                  -                  -
+               employer_state       VARCHAR        6287       30     -          -                  -                  -
+                 employer_zip        BIGINT        6265      142     0 6065460610 3928717.5936153233 153223438.24557567
+             employer_country       VARCHAR        6287        2     -          -                  -                  -
+               employer_phone       VARCHAR        6287      351     -          -                  -                  -
+                 employer_fax       VARCHAR        5695      268     -          -                  -                  -
+     correspondent_salutation       VARCHAR        4982        5     -          -                  -                  -
+      correspondent_last_name       VARCHAR        6287      503     -          -                  -                  -
+     correspondent_first_name       VARCHAR        6287      308     -          -                  -                  -
+ correspondent_middle_initial       VARCHAR        4053       37     -          -                  -                  -
+        correspondent_address       VARCHAR        6287      450     -          -                  -                  -
+      correspondent_address_2       VARCHAR        1314      122     -          -                  -                  -
+           correspondent_city       VARCHAR        6287      112     -          -                  -                  -
+          correspondent_state       VARCHAR        6287       28     -          -                  -                  -
+            correspondent_zip        BIGINT        6254      155  1915 6065460610 1028585.4828909498  76697400.71473128
+        correspondent_country       VARCHAR        6287        2     -          -                  -                  -
+          correspondent_phone       VARCHAR        6287      465     -          -                  -                  -
+            correspondent_fax       VARCHAR        5418      296     -          -                  -                  -
+          correspondent_email       VARCHAR        6287      508     -          -                  -                  -
+                  client_name       VARCHAR        6287     1150     -          -                  -                  -
+              client_industry       VARCHAR        6287       32     -          -                  -                  -
+        client_other_industry       VARCHAR         286       60     -          -                  -                  -
+               client_address       VARCHAR        6287     1111     -          -                  -                  -
+             client_address_2       VARCHAR        1712      232     -          -                  -                  -
+                  client_city       VARCHAR        6287      245     -          -                  -                  -
+                 client_state       VARCHAR        6287       40     -          -                  -                  -
+                   client_zip        BIGINT        6194      325     0      98134  53486.30674846626 18651.542354162393
+                 client_phone       VARCHAR           0        0     -          -                  -                  -
+         registration_version        BIGINT        6287       13     1         15 3.8056306664545887  3.484762537824051
+      registration_filed_date     TIMESTAMP        6287      172     -          -                  -                  -
+     lobbyist_terminated_date     TIMESTAMP        1188      141     -          -                  -                  -
+      lobbied_department_name       VARCHAR        6287       48     -          -                  -                  -
+other_lobbied_department_name       VARCHAR           0        0     -          -                  -                  -
+         client_contract_date     TIMESTAMP        6287      590     -          -                  -                  -
+             incured_expenses       VARCHAR        6287        2     -          -                  -                  -
+        received_compensation       VARCHAR        6287        2     -          -                  -                  -
+            written_agreement       VARCHAR        6287        2     -          -                  -                  -

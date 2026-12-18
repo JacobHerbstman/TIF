@@ -1,0 +1,25 @@
+File: isbe_chicago_official_committees.parquet
+Rows: 486
+Columns: 15
+SHA-256 (saved bytes): 0d2fa557ca54b58bd109955231883aef36cebb5316809d90be775db882a503c3
+Key: committee_id
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+           column inferred_type non_missing distinct min   max               mean                 sd
+     committee_id       INTEGER         486      486   8 41521 16297.323045267489 12707.813301092627
+    official_name       VARCHAR         486      188   -     -                  -                  -
+    official_type       VARCHAR         486        5   -     -                  -                  -
+   committee_role       VARCHAR         486        5   -     -                  -                  -
+             ward       INTEGER         471       50   1    50 25.337579617834393  14.97368790406809
+     match_source       VARCHAR         486        3   -     -                  -                  -
+   committee_name       VARCHAR         486      459   -     -                  -                  -
+type_of_committee       VARCHAR         279        4   -     -                  -                  -
+           status       VARCHAR         486        2   -     -                  -                  -
+             city       VARCHAR         486        7   -     -                  -                  -
+            state       VARCHAR         486        4   -     -                  -                  -
+    creation_date          DATE         417      371   -     -                  -                  -
+      status_date          DATE         486      434   -     -                  -                  -
+ n_linked_persons       INTEGER         284        4   1    20 1.1654929577464788 1.1966115750043247
+    officers_list       VARCHAR         413      380   -     -                  -                  -

@@ -1,0 +1,32 @@
+File: desc_tif_lobbying_by_alderman.csv
+Rows: 62
+Columns: 22
+SHA-256 (saved bytes): f9ebfef7f84b6133878b4ba29f0d056291a23c51eca73c96d91c0346b7763332
+Key: alderman
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                       column inferred_type non_missing distinct min     max               mean                 sd
+                     alderman       VARCHAR          62       62   -       -                  -                  -
+                        wards        BIGINT          62       38   1      48 23.193548387096776 14.597146262397214
+                n_passed_rdas        BIGINT          62       10   1      22 3.1129032258064515  3.772657621818449
+          n_distinct_projects        BIGINT          62        9   1      22  2.806451612903226  3.647764685740891
+          n_passed_rdas_2014p        BIGINT          62       11   0      15 2.3870967741935485 2.8072204250951494
+                  total_tif_m        DOUBLE          62       61 1.0 1091.25  64.59758064516127 169.69351032043164
+         n_with_lobbyist_pm2y        BIGINT          62        8   0      13  1.967741935483871  2.332716294228711
+       pct_with_lobbyist_pm2y        DOUBLE          62       10 0.0   100.0  62.61129032258064 37.503311787481984
+  n_with_direct_lobbyist_pm2y        BIGINT          62        8   0      10 1.6612903225806452 1.8986064638294524
+n_with_explicit_tif_act_2014p        BIGINT          62        6   0       5  1.032258064516129 1.3053200340634243
+       n_dev_gave_own_ald_win        BIGINT          62        6   0       7 0.5483870967741935 1.2103030287783807
+     pct_dev_gave_own_ald_win        DOUBLE          62       10 0.0   100.0 13.546774193548389 25.317296088383213
+       n_adv_gave_own_ald_win        BIGINT          62        6   0      12                1.0 1.8376749387004954
+     pct_adv_gave_own_ald_win        DOUBLE          62       12 0.0   100.0 29.432258064516127  37.70777966516423
+       n_any_gave_own_ald_win        BIGINT          62        7   0      14 1.2903225806451613 2.1530542299688307
+     pct_any_gave_own_ald_win        DOUBLE          62       10 0.0   100.0  37.64354838709678   38.9936759099861
+            top_lobbying_firm       VARCHAR          51       25   -       -                  -                  -
+                top_firm_rdas        BIGINT          51        5   1       8 1.7647058823529411 1.2897788228082776
+            top_firm_projects        BIGINT          51        5   1       7 1.4901960784313726 1.0653177745557023
+      top_individual_lobbyist       VARCHAR          51       33   -       -                  -                  -
+            top_lobbyist_rdas        BIGINT          51        5   1       8 1.7843137254901962 1.3009800227550932
+        top_lobbyist_projects        BIGINT          51        5   1       7 1.4901960784313726 1.0653177745557023

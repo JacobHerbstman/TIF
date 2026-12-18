@@ -1,0 +1,21 @@
+File: lobbyist_compensation.csv
+Rows: 41801
+Columns: 11
+SHA-256 (saved bytes): dd2b4ff402cb61585dea62c8d9ffd222850b75b617952c2289114d0faac184e6
+Key: not declared in this report
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                 column inferred_type non_missing distinct    min        max               mean                 sd
+        compensation_id        BIGINT       41801    12964 224149 4294812572 2198103195.1871486 1219095393.7999783
+           period_start     TIMESTAMP       41801       52      -          -                  -                  -
+             period_end     TIMESTAMP       41801       52      -          -                  -                  -
+            lobbyist_id        BIGINT       41801     1469   3735      36602 10627.061984163058  8427.433631120886
+    lobbyist_first_name       VARCHAR       41801      619      -          -                  -                  -
+lobbyist_middle_initial       VARCHAR       24235       42      -          -                  -                  -
+     lobbyist_last_name       VARCHAR       41801     1202      -          -                  -                  -
+    compensation_amount        DOUBLE       41801     5651    0.1   350000.0   6874.07656491474 10316.325346058115
+              client_id        BIGINT       41801     7192 714691 4294185305  2169659853.910409 1229445252.0623412
+            client_name       VARCHAR       41801     6409      -          -                  -                  -
+           created_date     TIMESTAMP       41801     2071      -          -                  -                  -

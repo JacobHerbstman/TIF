@@ -1,0 +1,17 @@
+File: desc_tif_donations_summary.csv
+Rows: 316
+Columns: 7
+SHA-256 (saved bytes): d855c2c57837f9acb81c7eaec975a07163dd201ddcc9404e384c51871ac49cb5
+Key: source, donor_channel, recipient_role_for_deal, timing_window
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                 column inferred_type non_missing distinct  min        max              mean                 sd
+                 source       VARCHAR         316        2    -          -                 -                  -
+          donor_channel       VARCHAR         316        5    -          -                 -                  -
+recipient_role_for_deal       VARCHAR         316       15    -          -                 -                  -
+          timing_window       VARCHAR         316        6    -          -                 -                  -
+      n_unique_receipts        BIGINT         316      107    1       2191 74.37341772151899  210.6810568978229
+          total_dollars        DOUBLE         316      233 10.0 1620310.54 62404.21683544304 154720.62798495917
+         median_dollars        DOUBLE         316       28 10.0   100250.0  1279.55667721519  5668.972724910211

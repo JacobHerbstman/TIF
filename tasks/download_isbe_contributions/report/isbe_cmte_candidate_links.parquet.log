@@ -1,0 +1,13 @@
+File: isbe_cmte_candidate_links.parquet
+Rows: 36988
+Columns: 3
+SHA-256 (saved bytes): ccd6719ecf437309e82c85148f2ced9caf21ea13ea72eb113bc76d65c16e2fce
+Key: link_id
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+      column inferred_type non_missing distinct min   max               mean                 sd
+     link_id       INTEGER       36988    36988   1 57837 23060.352736022494   16414.5250991325
+committee_id       INTEGER       36988    25006   2 41619  19940.48026386936 11057.324654658678
+candidate_id       INTEGER       36988    31981   1 54509  21607.50767816589  15054.91624754022

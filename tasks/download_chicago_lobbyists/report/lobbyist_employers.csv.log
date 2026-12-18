@@ -1,0 +1,23 @@
+File: lobbyist_employers.csv
+Rows: 6963
+Columns: 13
+SHA-256 (saved bytes): 2595975389f4f0e88e90c955fc9c446dc2f5b2353ed281e12b402b9c2e1e4cbd
+Key: not declared in this report
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+      column inferred_type non_missing distinct     min        max               mean                 sd
+        year        BIGINT        6963       13    2014       2026 2020.2899612236106 3.6118713321745557
+ employer_id        BIGINT        6963     2702 1560055 4294665065  2153270680.509407 1247701424.2023861
+        name       VARCHAR        6963     1752       -          -                  -                  -
+   address_1       VARCHAR        6963     1936       -          -                  -                  -
+   address_2       VARCHAR        2917      579       -          -                  -                  -
+        city       VARCHAR        6963      326       -          -                  -                  -
+       state       VARCHAR        6963       43       -          -                  -                  -
+         zip       VARCHAR        6963      518       -          -                  -                  -
+     country       VARCHAR        6963        5       -          -                  -                  -
+       phone       VARCHAR        6963     1821       -          -                  -                  -
+         fax       VARCHAR        2403      518       -          -                  -                  -
+created_date     TIMESTAMP        6368     1453       -          -                  -                  -
+      active       VARCHAR        6963        1       -          -                  -                  -

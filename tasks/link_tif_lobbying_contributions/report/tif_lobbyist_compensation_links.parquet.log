@@ -1,0 +1,37 @@
+File: tif_lobbyist_compensation_links.parquet
+Rows: 5299
+Columns: 27
+SHA-256 (saved bytes): 429eaa6d4a93521c382eac5a895bbac44244675cf85459cc8802ab500f0f10be
+Key: comp_link_id
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+               column inferred_type non_missing distinct       min         max               mean                 sd
+         comp_link_id       VARCHAR        5299     5299         -           -                  -                  -
+      comp_record_key       VARCHAR        5299     2277         -           -                  -                  -
+            matter_id       VARCHAR        5299      151         -           -                  -                  -
+        record_number       VARCHAR        5299      151         -           -                  -                  -
+            file_year       INTEGER        5299       17      2010        2026 2019.8331760709568   4.32019950391565
+          passed_flag       BOOLEAN        5299        2         -           -                  -                  -
+                 ward       INTEGER        4135       32         1          48  18.85659008464329 15.412533602444842
+             alderman       VARCHAR        4135       48         -           -                  -                  -
+  portal_project_name       VARCHAR        4135      102         -           -                  -                  -
+      developer_group       VARCHAR        4114       31         -           -                  -                  -
+           tif_amount        DOUBLE        4541       88 245724.59 551200000.0  129090192.2074347  204355433.3035199
+           match_tier       VARCHAR        5299        4         -           -                  -                  -
+is_parent_group_match       BOOLEAN        5299        2         -           -                  -                  -
+        matched_group       VARCHAR        4641       53         -           -                  -                  -
+         period_start          DATE        5299       52         -           -                  -                  -
+           period_end          DATE        5299       52         -           -                  -                  -
+            comp_year       INTEGER        5299       13      2014        2026   2020.27816569164 3.4584298226981884
+  in_deal_window_pm2y       BOOLEAN        5299        2         -           -                  -                  -
+          lobbyist_id       VARCHAR        5299      139         -           -                  -                  -
+        lobbyist_name       VARCHAR        5299      135         -           -                  -                  -
+ lobbyist_person_norm       VARCHAR        5299      133         -           -                  -                  -
+         employer_std       VARCHAR        5299       68         -           -                  -                  -
+            client_id       VARCHAR        5299      202         -           -                  -                  -
+          client_name       VARCHAR        5299      141         -           -                  -                  -
+          client_norm       VARCHAR        5299      116         -           -                  -                  -
+  compensation_amount        DOUBLE        5299      340       1.0    100000.0  5299.906372900546  7766.850285221112
+         created_date          DATE        5299      581         -           -                  -                  -

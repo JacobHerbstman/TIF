@@ -1,0 +1,19 @@
+File: isbe_candidate_elections.parquet
+Rows: 67033
+Columns: 9
+SHA-256 (saved bytes): b2b9f87474ff1348a792feeecf6f4c305a08d0d8a52b34fa9fd38070a81f9768
+Key: can_election_id
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+           column inferred_type non_missing distinct  min    max               mean                 sd
+  can_election_id       INTEGER       67033    67033    1 102155  45480.77354437367   28882.5547665106
+     candidate_id       INTEGER       67033    31030    1  54509  20288.24168693032 14700.232000715358
+    election_type       VARCHAR       67033        6    -      -                  -                  -
+    election_year       INTEGER       67033       49 1980   2028 2007.2136410424716 11.000691267258134
+   inc_chall_open       VARCHAR       46197        4    -      -                  -                  -
+         won_lost       VARCHAR       63715        4    -      -                  -                  -
+    fair_campaign       VARCHAR       67033        2    -      -                  -                  -
+       limits_off       VARCHAR       67033        2    -      -                  -                  -
+limits_off_reason       VARCHAR        1085        4    -      -                  -                  -

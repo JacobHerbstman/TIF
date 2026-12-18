@@ -1,0 +1,51 @@
+File: isbe_chicago_receipts_clean.parquet
+Rows: 280587
+Columns: 41
+SHA-256 (saved bytes): 20f1644146e95bc76ef8b07b8ac99017fe368f6bdfc328d0ad5ecf36fe4f49d3
+Key: receipt_id
+Types: Stored Parquet schema.
+Distinct counts: approximate (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                        column inferred_type non_missing distinct     min       max               mean                 sd
+                    receipt_id       INTEGER      280587   303147 1668989   6729128  4218004.280511927 1473979.8094347145
+                  committee_id       INTEGER      280587      292      10     41057  17788.72663737094 11290.369776341016
+                  filed_doc_id       INTEGER      280587     6746  301737   1031321  607388.4119506606 221579.10308619792
+                      doc_name       VARCHAR      280587        5       -         -                  -                  -
+                  doc_is_amend       BOOLEAN      280587        2       -         -                  -                  -
+               rpt_pd_beg_date          DATE      280587      182       -         -                  -                  -
+               rpt_pd_end_date          DATE      280587      104       -         -                  -                  -
+                last_only_name       VARCHAR      280587    60789       -         -                  -                  -
+                    first_name       VARCHAR      126648    16223       -         -                  -                  -
+                      rcv_date          DATE      280587     6853       -         -                  -                  -
+                        amount        DOUBLE      280587     4763    0.01 1200000.0 1181.6583916400232  6617.434281330678
+                       d2_part       VARCHAR      280587        3       -         -                  -                  -
+                    occupation       VARCHAR       44625     5393       -         -                  -                  -
+                      employer       VARCHAR       44732    13413       -         -                  -                  -
+                      address1       VARCHAR      280083   109646       -         -                  -                  -
+                          city       VARCHAR      277661     2900       -         -                  -                  -
+                         state       VARCHAR      277953       74       -         -                  -                  -
+                           zip       VARCHAR      276816    19931       -         -                  -                  -
+                   description       VARCHAR        9976     4008       -         -                  -                  -
+           redaction_requested       BOOLEAN      280587        2       -         -                  -                  -
+                  rcv_date_eff          DATE      280587     6853       -         -                  -                  -
+                is_interim_doc       BOOLEAN      280587        2       -         -                  -                  -
+            is_dup_of_periodic       BOOLEAN      280587        1       -         -                  -                  -
+                 d2_part_clean       VARCHAR      280587        3       -         -                  -                  -
+          is_contribution_part       BOOLEAN      280587        1       -         -                  -                  -
+                      rcv_year       INTEGER      280587       23    2005      2026  2014.558828456058  6.298577464214084
+             is_individual_row       BOOLEAN      280587        2       -         -                  -                  -
+                      org_norm       VARCHAR      280587    35481       -         -                  -                  -
+                   state_clean       VARCHAR      280587       73       -         -                  -                  -
+                          zip5       VARCHAR      280587     2879       -         -                  -                  -
+                   occ_emp_low       VARCHAR      280587    15854       -         -                  -                  -
+                      addr_key       VARCHAR      280587    57527       -         -                  -                  -
+                committee_name       VARCHAR      280587      304       -         -                  -                  -
+                 official_name       VARCHAR      280587      209       -         -                  -                  -
+                 official_type       VARCHAR      280587        5       -         -                  -                  -
+                committee_role       VARCHAR      280587        5       -         -                  -                  -
+                 official_ward       INTEGER      253017       45       1        50 25.895022864076328 15.131431221988484
+     recip_is_sitting_alderman       BOOLEAN      280587        2       -         -                  -                  -
+recip_is_finance_chair_on_date       BOOLEAN      280587        2       -         -                  -                  -
+ recip_is_zoning_chair_on_date       BOOLEAN      280587        2       -         -                  -                  -
+recip_is_sitting_mayor_on_date       BOOLEAN      280587        2       -         -                  -                  -

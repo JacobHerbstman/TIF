@@ -1,7 +1,7 @@
 File: rda_eds_deal_network.parquet
 Rows: 299
 Columns: 36
-SHA-256 (saved bytes): b6bd7e0ae314b2405caf5d2da406484f413f00928cc55c95e1f402c372d4a17c
+SHA-256 (saved bytes): 038c0690e8f71d6ffad58d501605aff5ea36b9deb704f81bc642fcb857a20995
 Key: matter_id
 Types: Stored Parquet schema.
 Distinct counts: exact (exact up to 100,000 rows).
@@ -18,10 +18,10 @@ Row counts, non-missing counts, and declared-key checks: exact.
              final_action_date          DATE         290      138         -           -                   -                   -
               legislative_days       INTEGER         290       40         0         413  36.251724137931035   36.79319480377144
                  is_substitute       BOOLEAN         299        2         -           -                   -                   -
-                          ward       INTEGER         197       38         1          48  21.131979695431472  14.353512072517727
+                          ward       INTEGER         197       38         1          48    21.0253807106599  14.380200584811812
                       alderman       VARCHAR         197       62         -           -                   -                   -
-                  tif_district       VARCHAR         256      110         -           -                   -                   -
-           portal_project_name       VARCHAR         197      170         -           -                   -                   -
+                  tif_district       VARCHAR         256      111         -           -                   -                   -
+           portal_project_name       VARCHAR         197      174         -           -                   -                   -
               developer_entity       VARCHAR         262      236         -           -                   -                   -
                     tif_amount        DOUBLE         244      140 245724.59 551200000.0  18454055.167991802  65618249.266703196
             total_project_cost        DOUBLE         191      164 1479032.0 561299970.0   48960674.18790576   82995533.54757157
@@ -33,7 +33,7 @@ Row counts, non-missing counts, and declared-key checks: exact.
 delay_days_actual_vs_scheduled        DOUBLE         108       90   -2442.0      2407.0    381.712962962963   648.8142606918564
    clean_single_phase_timeline       BOOLEAN         299        2         -           -                   -                   -
                        has_eds       BOOLEAN         299        2         -           -                   -                   -
-               developer_group       VARCHAR          74       32         -           -                   -                   -
+               developer_group       VARCHAR          76       32         -           -                   -                   -
      is_repeat_developer_group       BOOLEAN         299        2         -           -                   -                   -
               primary_attorney       VARCHAR         133       65         -           -                   -                   -
             primary_consultant       VARCHAR          63       41         -           -                   -                   -

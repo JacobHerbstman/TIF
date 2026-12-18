@@ -1,0 +1,41 @@
+File: isbe_filed_docs.parquet
+Rows: 966969
+Columns: 31
+SHA-256 (saved bytes): e6cec5d8807ade25aa0717629dec87cc5acf03c581e21ba47ddc211282f8c8f0
+Key: filed_doc_id
+Types: Stored Parquet schema.
+Distinct counts: approximate (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                 column inferred_type non_missing distinct min     max               mean                sd
+           filed_doc_id       INTEGER      966969   932620   1 1031378  503164.3704358671 299326.1264066131
+           committee_id       INTEGER      966969    31414   1   41620 17093.135463494695 11900.49589416415
+         filed_doc_type       VARCHAR      400521       10   -       -                  -                 -
+               doc_name       VARCHAR      966969       13   -       -                  -                 -
+                  amend       VARCHAR      966969        2   -       -                  -                 -
+                comment       VARCHAR       30206     9912   -       -                  -                 -
+                  pages       VARCHAR      966969      287   -       -                  -                 -
+          election_type       VARCHAR      198883        6   -       -                  -                 -
+          election_year       INTEGER      198883       41  94    9950    2000.5326800179 22.42661744336894
+        rpt_pd_beg_date          DATE      840416     9994   -       -                  -                 -
+        rpt_pd_end_date          DATE      841075     7144   -       -                  -                 -
+                rcvd_at       VARCHAR      966969        2   -       -                  -                 -
+         rcvd_date_time       VARCHAR      966969   844186   -       -                  -                 -
+                 source       VARCHAR      966969        2   -       -                  -                 -
+               provider       VARCHAR      473562       20   -       -                  -                 -
+  signer_last_only_name       VARCHAR      471012     8444   -       -                  -                 -
+      signer_first_name       VARCHAR      470270     3446   -       -                  -                 -
+  sbmttr_last_only_name       VARCHAR      151747     5294   -       -                  -                 -
+      sbmttr_first_name       VARCHAR      151692     2529   -       -                  -                 -
+        sbmttr_address1       VARCHAR      151748    10187   -       -                  -                 -
+        sbmttr_address2       VARCHAR       24053      878   -       -                  -                 -
+            sbmttr_city       VARCHAR      151339     1193   -       -                  -                 -
+           sbmttr_state       VARCHAR      151339       37   -       -                  -                 -
+             sbmttr_zip       VARCHAR      151339     1130   -       -                  -                 -
+b9signer_last_only_name       VARCHAR       38151     3629   -       -                  -                 -
+    b9signer_first_name       VARCHAR       38067     1454   -       -                  -                 -
+               archived       VARCHAR      966969        2   -       -                  -                 -
+          clarification       VARCHAR       38678    25411   -       -                  -                 -
+    redaction_requested       VARCHAR      966969        2   -       -                  -                 -
+               is_amend       BOOLEAN      966969        2   -       -                  -                 -
+            is_archived       BOOLEAN      966969        2   -       -                  -                 -

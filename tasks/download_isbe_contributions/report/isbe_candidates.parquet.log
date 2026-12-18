@@ -1,0 +1,24 @@
+File: isbe_candidates.parquet
+Rows: 32718
+Columns: 14
+SHA-256 (saved bytes): eb26687d4f2c6f7e3eae06ae4eebc9259c6ed5accc40f077f4ba16fb8e3456bc
+Key: candidate_id
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+             column inferred_type non_missing distinct min   max              mean               sd
+       candidate_id       INTEGER       32718    32718   1 54509 22736.84369460236 15351.6974158966
+          last_name       VARCHAR       32718    14725   -     -                 -                -
+         first_name       VARCHAR       32718     8708   -     -                 -                -
+           address1       VARCHAR       30148    25730   -     -                 -                -
+           address2       VARCHAR        1043      834   -     -                 -                -
+               city       VARCHAR       30306     1213   -     -                 -                -
+              state       VARCHAR       30399       13   -     -                 -                -
+                zip       VARCHAR       29495     1775   -     -                 -                -
+             office       VARCHAR       32718      142   -     -                 -                -
+      district_type       VARCHAR       32718       27   -     -                 -                -
+           district       VARCHAR       32315     1662   -     -                 -                -
+   residence_county       VARCHAR       31639      159   -     -                 -                -
+  party_affiliation       VARCHAR       25576       69   -     -                 -                -
+redaction_requested       BOOLEAN       32718        2   -     -                 -                -

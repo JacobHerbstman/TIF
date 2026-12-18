@@ -1,0 +1,44 @@
+File: tif_lobbying_activity_links.parquet
+Rows: 12890
+Columns: 34
+SHA-256 (saved bytes): fb5f518c6a92ae0d181f8957a35f43b7af443afa88ffefa9ab923a5d5bd24cf1
+Key: activity_link_id
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                        column inferred_type non_missing distinct       min         max               mean                 sd
+              activity_link_id       VARCHAR       12890    12890         -           -                  -                  -
+                     matter_id       VARCHAR       12890      166         -           -                  -                  -
+                 record_number       VARCHAR       12890      166         -           -                  -                  -
+                     file_year       INTEGER       12890       17      2010        2026 2019.6416602017068  3.977942017120832
+                   passed_flag       BOOLEAN       12890        2         -           -                  -                  -
+                          ward       INTEGER        9615       31         1          48 17.389391575663026 15.558255069420518
+                      alderman       VARCHAR        9615       48         -           -                  -                  -
+           portal_project_name       VARCHAR        9615      108         -           -                  -                  -
+               developer_group       VARCHAR       10096       31         -           -                  -                  -
+                    tif_amount        DOUBLE       10477       94 245724.59 551200000.0 139686186.13679785 208961929.81139788
+                    match_tier       VARCHAR       12890        4         -           -                  -                  -
+         is_parent_group_match       BOOLEAN       12890        2         -           -                  -                  -
+                 matched_group       VARCHAR       11346       55         -           -                  -                  -
+                  period_start          DATE       12890       52         -           -                  -                  -
+                    period_end          DATE       12890       52         -           -                  -                  -
+                      act_year       INTEGER       12890       13      2014        2026  2020.178588052754 3.2850565800070304
+               days_from_intro       INTEGER       12890     1978     -4669        5383 153.18277734678045 1623.5917712562323
+           in_deal_window_pm2y       BOOLEAN       12890        2         -           -                  -                  -
+                   lobbyist_id       VARCHAR       12890      163         -           -                  -                  -
+                 lobbyist_name       VARCHAR       12890      154         -           -                  -                  -
+          lobbyist_person_norm       VARCHAR       12890      153         -           -                  -                  -
+                  employer_std       VARCHAR       12890       81         -           -                  -                  -
+                     client_id       VARCHAR       12890      231         -           -                  -                  -
+                   client_name       VARCHAR       12890      161         -           -                  -                  -
+                   client_norm       VARCHAR       12890      131         -           -                  -                  -
+                    department       VARCHAR       12890       46         -           -                  -                  -
+                  agency_group       VARCHAR       12890       16         -           -                  -                  -
+                 is_dev_agency       BOOLEAN       12890        2         -           -                  -                  -
+                        action       VARCHAR       12890        3         -           -                  -                  -
+                 action_sought       VARCHAR       12890     1089         -           -                  -                  -
+       is_explicit_tif_mention       BOOLEAN       12890        2         -           -                  -                  -
+is_zoning_or_financing_mention       BOOLEAN       12890        2         -           -                  -                  -
+  is_project_relevant_activity       BOOLEAN       12890        2         -           -                  -                  -
+                  created_date          DATE       12890      642         -           -                  -                  -

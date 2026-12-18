@@ -1,0 +1,52 @@
+File: tif_lobbyist_contribution_links.parquet
+Rows: 19286
+Columns: 42
+SHA-256 (saved bytes): f24ff12a723b3ef73f3b3fb26ad115836063b8fda0360e5f206f41744e438000
+Key: lob_contrib_link_id
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                        column inferred_type non_missing distinct       min         max                mean                 sd
+           lob_contrib_link_id       VARCHAR       19286    19286         -           -                   -                  -
+            contrib_record_key       VARCHAR       19286     3054         -           -                   -                  -
+           boec_firm_dedup_key       VARCHAR       19286     2858         -           -                   -                  -
+                     matter_id       VARCHAR       19286      168         -           -                   -                  -
+                 record_number       VARCHAR       19286      168         -           -                   -                  -
+                     file_year       INTEGER       19286       17      2010        2026  2020.7228559576895   4.55164052054287
+                   passed_flag       BOOLEAN       19286        2         -           -                   -                  -
+                          ward       INTEGER       15883       33         1          48  19.683561040105772  15.34650278815819
+                      alderman       VARCHAR       15883       51         -           -                   -                  -
+             introduction_date          DATE       19286      104         -           -                   -                  -
+             final_action_date          DATE       18898      100         -           -                   -                  -
+                    tif_amount        DOUBLE       17131       93 245724.59 551200000.0   63385922.21950621 143633763.74750596
+                 lob_best_tier       VARCHAR       19286        4         -           -                   -                  -
+         lob_any_direct_entity       BOOLEAN       19286        2         -           -                   -                  -
+       lob_in_deal_window_pm2y       BOOLEAN       19286        2         -           -                   -                  -
+        lob_clients_for_matter       VARCHAR       19286      194         -           -                   -                  -
+                   lobbyist_id       VARCHAR       19286       92         -           -                   -                  -
+                 lobbyist_name       VARCHAR       19286       90         -           -                   -                  -
+          lobbyist_person_norm       VARCHAR       19286       88         -           -                   -                  -
+                  employer_std       VARCHAR       19286       73         -           -                   -                  -
+             contribution_date          DATE       19286     1569         -           -                   -                  -
+              contrib_date_eff          DATE       19286     1569         -           -                   -                  -
+                  contrib_year       INTEGER       19286       13      2014        2026  2020.1718344913409 3.8886667163020134
+       date_was_two_digit_typo       BOOLEAN       19286        2         -           -                   -                  -
+              date_implausible       BOOLEAN       19286        1         -           -                   -                  -
+                 recipient_raw       VARCHAR       19286      925         -           -                   -                  -
+                recipient_norm       VARCHAR       19286      890         -           -                   -                  -
+                 official_name       VARCHAR       17578      136         -           -                   -                  -
+                recipient_type       VARCHAR       19286       10         -           -                   -                  -
+                 official_ward       INTEGER       16246       50         1          50   24.27440600763265 14.774052224946896
+recip_is_finance_chair_on_date       BOOLEAN       19286        2         -           -                   -                  -
+ recip_is_zoning_chair_on_date       BOOLEAN       19286        2         -           -                   -                  -
+recip_is_sitting_mayor_on_date       BOOLEAN       19286        2         -           -                   -                  -
+       recipient_role_for_deal       VARCHAR       19286       15         -           -                   -                  -
+is_same_ward_sitting_or_former       BOOLEAN       19286        2         -           -                   -                  -
+                        amount        DOUBLE       19286       67       8.0      5300.0   617.0774826298892  433.0347174715966
+          n_same_day_same_firm       INTEGER       19286        4         1           4   1.085243181582495 0.3450347992262896
+           is_firm_or_pac_note       BOOLEAN       19286        2         -           -                   -                  -
+ is_federal_or_non_city_office       BOOLEAN       19286        2         -           -                   -                  -
+               days_from_intro       INTEGER       19286     5972     -4634        5563 -208.13206471015243 2004.0245864114831
+               days_from_final       INTEGER       18898     6013     -4655        5563  -212.8902529368187 2004.5750326073628
+                 timing_window       VARCHAR       19286        6         -           -                   -                  -

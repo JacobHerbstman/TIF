@@ -1,0 +1,39 @@
+File: tif_lobbyist_client_links.parquet
+Rows: 4243
+Columns: 29
+SHA-256 (saved bytes): e2c87e326bf2eff9298e71b3df0a8da4bbffc756f3f1eb7a92458cea510d2851
+Key: client_link_id
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                   column inferred_type non_missing distinct       min         max                mean                 sd
+           client_link_id       VARCHAR        4243     4243         -           -                   -                  -
+                matter_id       VARCHAR        4243      180         -           -                   -                  -
+            record_number       VARCHAR        4243      180         -           -                   -                  -
+                file_year       INTEGER        4243       17      2010        2026   2019.565401838322  4.656939101883492
+              passed_flag       BOOLEAN        4243        2         -           -                   -                  -
+         is_rda_amendment       BOOLEAN        4243        2         -           -                   -                  -
+                     ward       INTEGER        3432       33         1          48    19.7983682983683 15.107141604043225
+                 alderman       VARCHAR        3432       51         -           -                   -                  -
+             tif_district       VARCHAR        3859       70         -           -                   -                  -
+      portal_project_name       VARCHAR        3432      116         -           -                   -                  -
+          developer_group       VARCHAR        3005       32         -           -                   -                  -
+               tif_amount        DOUBLE        3826      100 245724.59 551200000.0   83047887.79751703  170073412.4203325
+               match_tier       VARCHAR        4243        4         -           -                   -                  -
+    is_parent_group_match       BOOLEAN        4243        2         -           -                   -                  -
+            matched_group       VARCHAR        3526       58         -           -                   -                  -
+           match_evidence       VARCHAR        4243      189         -           -                   -                  -
+                 reg_year       INTEGER        4243       17      2010        2026  2018.8529342446382  4.418955114266266
+               reg_source       VARCHAR        4243        5         -           -                   -                  -
+      year_diff_from_file       INTEGER        4243       33       -16          16 -0.7124675936837144  5.565333751048509
+      in_deal_window_pm2y       BOOLEAN        4243        2         -           -                   -                  -
+in_active_lobbyist_window       BOOLEAN        4243        2         -           -                   -                  -
+              lobbyist_id       VARCHAR        3826      261         -           -                   -                  -
+            lobbyist_name       VARCHAR        4243      280         -           -                   -                  -
+     lobbyist_person_norm       VARCHAR        4243      215         -           -                   -                  -
+            employer_name       VARCHAR        4243      181         -           -                   -                  -
+             employer_std       VARCHAR        4243      116         -           -                   -                  -
+                client_id       VARCHAR        3615      297         -           -                   -                  -
+              client_name       VARCHAR        4243      261         -           -                   -                  -
+              client_norm       VARCHAR        4243      159         -           -                   -                  -

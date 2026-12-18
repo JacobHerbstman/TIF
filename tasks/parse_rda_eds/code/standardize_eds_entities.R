@@ -32,7 +32,7 @@ portal_cw <- arrow::read_parquet("../input/portal_tif_crosswalk.parquet") |>
   )
 
 elms_portal_links <- arrow::read_parquet("../input/tif_elms_portal_links.parquet") |>
-  select(matter_id, portal_record_id)
+  select(matter_id, portal_record_id, portal_source, primary_link_method, link_methods, entity_token_overlap)
 
 timelines <- arrow::read_parquet("../input/tif_project_timelines.parquet") |>
   select(portal_record_id, delay_days_actual_vs_scheduled, clean_single_phase_timeline)
@@ -43,9 +43,27 @@ eds_retained <- arrow::read_parquet("../output/rda_eds_retained_parties.parquet"
 eds_gc <- arrow::read_parquet("../output/rda_eds_general_contractors.parquet")
 
 # --- 2. Build Clean Matter-Level Deal Panel (All 299 Post-2010 Private RDAs) ---
+# When an eLMS matter links to multiple Portal rows, prefer the strongest multi-method funded_rda_iga
+# link (prevents weak single-method ties like O2014-6818 -> Legends South overriding Casa Queretaro).
+method_rank <- c(
+  exact_unique_developer_entity = 1L,
+  exact_ordinance_date_and_tif = 2L,
+  address_segment_overlap = 3L,
+  tif_and_entity_tokens = 4L,
+  same_tif_and_distinctive_token = 5L,
+  exact_date_and_entity_token = 6L
+)
+
 portal_by_matter <- elms_portal_links |>
   inner_join(portal_cw, by = "portal_record_id", relationship = "many-to-one") |>
   left_join(timelines, by = "portal_record_id", relationship = "many-to-one") |>
+  mutate(
+    n_methods = if_else(is.na(link_methods) | !nzchar(link_methods), 0L, str_count(link_methods, fixed(";")) + 1L),
+    m_rank = coalesce(unname(method_rank[primary_link_method]), 99L),
+    is_funded = coalesce(portal_source == "funded_rda_iga", FALSE),
+    tok_ov = coalesce(entity_token_overlap, 0L)
+  ) |>
+  arrange(matter_id, desc(n_methods), desc(is_funded), m_rank, desc(tok_ov), portal_record_id) |>
   group_by(matter_id) |>
   summarise(
     portal_project_name = first(project_name[!is.na(project_name)]),
@@ -253,7 +271,7 @@ dev_group_rules <- tribble(
   "michaels\\s+(?:chicago|development|org)|michael\\s+j\\.?\\s*levitt", "The Michaels Organization (Levitt)",
   "holsten|peter\\s+holsten", "Holsten Real Estate (Peter Holsten)",
   "hispanic\\s+housing|hipolito\\s+roldan|paul\\s+roldan", "Hispanic Housing Dev Corp (HHDC)",
-  "related\\s+(?:midwest|chicago|companies)|curt\\s+bailey", "Related Midwest",
+  "related\\s+(?:midwest|chicago|companies)|curt\\s+bailey|roosevelt\\s*/\\s*clark|roosevelt\\s+clark\\s+partners", "Related Midwest",
   "full\\s+circle|joshua\\s+wilmoth", "Full Circle Communities (Wilmoth)",
   "bickerdike|joy\\s+aaronson", "Bickerdike Redevelopment Corp",
   "sterling\\s+bay|andrew\\s+gloor", "Sterling Bay",

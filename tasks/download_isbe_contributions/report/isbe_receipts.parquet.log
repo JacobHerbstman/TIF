@@ -1,0 +1,45 @@
+File: isbe_receipts.parquet
+Rows: 6593484
+Columns: 35
+SHA-256 (saved bytes): fd75abb790dcefce6b6de331512a24978b4af2d6c1b1dae9bab84ac3604f7748
+Key: receipt_id
+Types: Stored Parquet schema.
+Distinct counts: approximate (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+               column inferred_type non_missing distinct     min         max               mean                 sd
+           receipt_id       INTEGER     6593484  6530829       1     6729138 3376714.1268520555 1934152.9115190012
+         committee_id       INTEGER     6593484    17197       4       41582   14907.9583872502  11392.27964567698
+         filed_doc_id       INTEGER     6593484   356767   82298     1031325  510311.3274998468 252671.88767322575
+             doc_name       VARCHAR     6593484        7       -           -                  -                  -
+         doc_is_amend       BOOLEAN     6593484        2       -           -                  -                  -
+      doc_is_archived       BOOLEAN     6593484        2       -           -                  -                  -
+      rpt_pd_beg_date          DATE     6494018     5068       -           -                  -                  -
+      rpt_pd_end_date          DATE     6494018     1431       -           -                  -                  -
+           e_trans_id       VARCHAR       76027    69639       -           -                  -                  -
+       last_only_name       VARCHAR     6593484   670598       -           -                  -                  -
+           first_name       VARCHAR     2805947    97274       -           -                  -                  -
+             rcv_date          DATE     6593484    10433       -           -                  -                  -
+               amount        DOUBLE     6593484   128768     0.0 401638558.0 2442.2305101841757 261471.34151796138
+     aggregate_amount        DOUBLE     6593484    99021 -455.42 152050000.0 7242.1299183943465 204425.35841733895
+          loan_amount        DOUBLE     6593484    11499     0.0   5000000.0  96.47317443312305  5195.901100414792
+           occupation       VARCHAR      945020    27566       -           -                  -                  -
+             employer       VARCHAR      943571    69125       -           -                  -                  -
+             address1       VARCHAR     6565963   833961       -           -                  -                  -
+             address2       VARCHAR      916725    42390       -           -                  -                  -
+                 city       VARCHAR     6526138    16630       -           -                  -                  -
+                state       VARCHAR     6546940      186       -           -                  -                  -
+                  zip       VARCHAR     6516416   122271       -           -                  -                  -
+               d2part       VARCHAR     6593484        5       -           -                  -                  -
+          description       VARCHAR      507305    71997       -           -                  -                  -
+vendor_last_only_name       VARCHAR      375232    51253       -           -                  -                  -
+    vendor_first_name       VARCHAR      141260     4699       -           -                  -                  -
+      vendor_address1       VARCHAR      371357    63187       -           -                  -                  -
+      vendor_address2       VARCHAR       40301     2992       -           -                  -                  -
+          vendor_city       VARCHAR      371350     3579       -           -                  -                  -
+         vendor_state       VARCHAR      373830      113       -           -                  -                  -
+           vendor_zip       VARCHAR      370332     7098       -           -                  -                  -
+             archived       VARCHAR     6593484        2       -           -                  -                  -
+              country       VARCHAR       88896      253       -           -                  -                  -
+  redaction_requested       BOOLEAN     6593484        2       -           -                  -                  -
+          is_archived       BOOLEAN     6593484        2       -           -                  -                  -

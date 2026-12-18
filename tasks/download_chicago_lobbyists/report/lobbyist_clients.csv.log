@@ -1,0 +1,21 @@
+File: lobbyist_clients.csv
+Rows: 22475
+Columns: 11
+SHA-256 (saved bytes): ebd625a1ef8013e865e7fcb10323ebb39b2bd014241c69d9bc33af87ca6611e0
+Key: not declared in this report
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+      column inferred_type non_missing distinct    min        max              mean                 sd
+        year        BIGINT       22475       13   2014       2026 2020.117597330367  3.607871797842412
+   client_id        BIGINT       22475     9739 714691 4294185305 2162820694.518354 1237446458.9947906
+        name       VARCHAR       22475     8374      -          -                 -                  -
+   address_1       VARCHAR       22475     8085      -          -                 -                  -
+   address_2       VARCHAR        7659     1364      -          -                 -                  -
+        city       VARCHAR       22475      753      -          -                 -                  -
+       state       VARCHAR       22475       46      -          -                 -                  -
+         zip       VARCHAR       22475     1205      -          -                 -                  -
+     country       VARCHAR       22475        8      -          -                 -                  -
+created_date     TIMESTAMP       20573     2532      -          -                 -                  -
+      active       VARCHAR       22475        1      -          -                 -                  -

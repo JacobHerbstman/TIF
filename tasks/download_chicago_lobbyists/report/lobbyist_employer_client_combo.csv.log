@@ -1,0 +1,21 @@
+File: lobbyist_employer_client_combo.csv
+Rows: 34364
+Columns: 11
+SHA-256 (saved bytes): ead1e4cbe40beb99d712b34d09b002e1c5fc8186f90bb108e1736a3cf3f4e852
+Key: not declared in this report
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+                 column inferred_type non_missing distinct   min   max               mean                 sd
+                   year        BIGINT       34364       13  2014  2026 2020.0292166220463 3.5852096629481975
+            lobbyist_id        BIGINT       34364     2855  3734 36764 11748.006634850424  8926.667128178318
+            employer_id        BIGINT       34364     3075  4089 36282 17576.688714934233  8305.246213801383
+              client_id        BIGINT       34364    10288 11537 68285  36359.08855197299  14969.45392372734
+    lobbyist_salutation       VARCHAR       25201        8     -     -                  -                  -
+    lobbyist_first_name       VARCHAR       34364     1035     -     -                  -                  -
+lobbyist_middle_initial       VARCHAR       18026       51     -     -                  -                  -
+     lobbyist_last_name       VARCHAR       34364     2190     -     -                  -                  -
+        lobbyist_suffix       VARCHAR        2282      157     -     -                  -                  -
+          employer_name       VARCHAR       34364     1737     -     -                  -                  -
+            client_name       VARCHAR       34364     8374     -     -                  -                  -

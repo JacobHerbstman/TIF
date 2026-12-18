@@ -1,0 +1,21 @@
+File: isbe_officers.parquet
+Rows: 73706
+Columns: 11
+SHA-256 (saved bytes): db553cdb422de4df03d47c48194629ce17a3b3f34ebd1ee8c1b01ccea2ddf168
+Key: officer_id
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+             column inferred_type non_missing distinct min    max               mean                 sd
+         officer_id       INTEGER       73706    73706   1 100831 41845.997340786365 28569.217269877463
+          last_name       VARCHAR       73706    25333   -      -                  -                  -
+         first_name       VARCHAR       73703    14752   -      -                  -                  -
+           address1       VARCHAR       73560    54636   -      -                  -                  -
+           address2       VARCHAR        5306     2929   -      -                  -                  -
+               city       VARCHAR       73218     1920   -      -                  -                  -
+              state       VARCHAR       73218       56   -      -                  -                  -
+                zip       VARCHAR       72413     3250   -      -                  -                  -
+              title       VARCHAR       73706      296   -      -                  -                  -
+              phone       VARCHAR       52689    41333   -      -                  -                  -
+redaction_requested       BOOLEAN       73706        2   -      -                  -                  -

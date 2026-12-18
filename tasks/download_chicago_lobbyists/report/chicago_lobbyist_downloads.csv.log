@@ -1,0 +1,20 @@
+File: chicago_lobbyist_downloads.csv
+Rows: 12
+Columns: 10
+SHA-256 (saved bytes): 9bbce8f40778b78421ad578967d6a8f5cfd999f35a2f478a8c789d2f8175ef19
+Key: slug
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+       column inferred_type non_missing distinct    min      max               mean                 sd
+         slug       VARCHAR          12       12      -        -                  -                  -
+   dataset_id       VARCHAR          12       12      -        -                  -                  -
+  description       VARCHAR          12       12      -        -                  -                  -
+          url       VARCHAR          12       12      -        -                  -                  -
+expected_rows        BIGINT          12       12    785   121904            22366.0   33974.3632651552
+received_rows        BIGINT          12       12    785   121904            22366.0   33974.3632651552
+       n_cols        BIGINT          12        6      7       56 15.416666666666666 13.090304068510425
+        bytes        BIGINT          12       12 147692 30112822  4621575.583333333  8272954.212132958
+       sha256       VARCHAR          12       12      -        -                  -                  -
+ retrieved_on          DATE          12        1      -        -                  -                  -

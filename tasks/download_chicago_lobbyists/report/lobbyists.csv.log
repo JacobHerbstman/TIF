@@ -1,0 +1,29 @@
+File: lobbyists.csv
+Rows: 12016
+Columns: 19
+SHA-256 (saved bytes): 9171bad16a84ab28bc7b1940bdbbfeb7468445a0a059b57afcb2082ff4021863
+Key: not declared in this report
+Types: DuckDB inference from the complete saved CSV.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+        column inferred_type non_missing distinct     min        max               mean                 sd
+          year        BIGINT       12016       13    2014       2026 2020.2886984021304 3.5747706274602153
+   lobbyist_id        BIGINT       12016     2874    3734      36764 15772.963049267642  9517.753094874739
+    salutation       VARCHAR        8155        8       -          -                  -                  -
+    first_name       VARCHAR       12016     1043       -          -                  -                  -
+middle_initial       VARCHAR        4597       51       -          -                  -                  -
+     last_name       VARCHAR       12016     2200       -          -                  -                  -
+        suffix       VARCHAR         803      157       -          -                  -                  -
+     address_1       VARCHAR       12016     2768       -          -                  -                  -
+     address_2       VARCHAR        5729      896       -          -                  -                  -
+          city       VARCHAR       12016      395       -          -                  -                  -
+         state       VARCHAR       12016       39       -          -                  -                  -
+           zip       VARCHAR       12016      640       -          -                  -                  -
+       country       VARCHAR       12016        4       -          -                  -                  -
+         email       VARCHAR       12016     3320       -          -                  -                  -
+         phone       VARCHAR       12016     2832       -          -                  -                  -
+           fax       VARCHAR        4247      639       -          -                  -                  -
+   employer_id        BIGINT       12016     2702 1560055 4294665065  2150724093.095539 1226459754.2096474
+ employer_name       VARCHAR       12016     1752       -          -                  -                  -
+  created_date     TIMESTAMP       12016     2422       -          -                  -                  -

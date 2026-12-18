@@ -1,0 +1,13 @@
+File: isbe_cmte_officer_links.parquet
+Rows: 64111
+Columns: 3
+SHA-256 (saved bytes): 451444863c7bd755a2a3e239d5a39d4badb130341c913cfdc276922d54a80156
+Key: link_id
+Types: Stored Parquet schema.
+Distinct counts: exact (exact up to 100,000 rows).
+Row counts, non-missing counts, and declared-key checks: exact.
+
+      column inferred_type non_missing distinct min    max               mean                 sd
+     link_id       INTEGER       64111    64111   1 110702 47083.488512111806  33006.53652776776
+committee_id       INTEGER       64111    31340   1  41620 20043.195972610003 11637.253557754062
+  officer_id       INTEGER       64111    55159   1 100831  42576.85966526805   28949.5710453072
